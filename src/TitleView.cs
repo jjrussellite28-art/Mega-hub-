@@ -379,7 +379,7 @@ public class TitleView : Grid, IKeyHandler
         if (src.En != null)
         {
             PlayerView.PendingArgs = new List<string> { "--http-header-fields=Authorization: " + Easynews.AuthHeader(s) };
-            _ = Trakt.MarkWatched(s, meta.Type, curId); MarkWatched();
+            PlayerView.PendingScrobble = (s, meta.Type, curId); MarkWatched();
             step?.Invoke("start");
             play(src.En.Url, meta.Name);
             return true;
@@ -390,7 +390,7 @@ public class TitleView : Grid, IKeyHandler
         var (url, note) = await flow.Resolve(st);
         if (url == null) { srcStatus.Text = note; return false; }
         PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, meta.Type, curId);
-        _ = Trakt.MarkWatched(s, meta.Type, curId); MarkWatched();
+        PlayerView.PendingScrobble = (s, meta.Type, curId); MarkWatched();
         step?.Invoke("start");
         play(url, meta.Name + (curLabel.Length > 0 ? "  ·  " + curLabel : ""));
         return true;

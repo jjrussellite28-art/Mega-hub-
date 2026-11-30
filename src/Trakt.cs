@@ -101,4 +101,19 @@ static class Trakt
         }
         catch (Exception ex) { AppLog.Write("trakt mark: " + ex.Message); }
     }
+
+    // start / stop while you watch; Trakt marks it watched itself once you pass about 80%
+    public static async Task Scrobble(AppSettings s, string action, string type, string id, double progress)
+    {
+        if (!SignedIn(s)) return;
+        try
+        {
+            var parts = id.Split(':');
+            object body = type == "movie"
+                ? new { movie = new { ids = new { imdb = parts[0] } }, progress }
+                : new { show = new { ids = new { imdb = parts[0] } }, episode = new { season = parts.Length >= 3 ? int.Parse(parts[1]) : 1, number = parts.Length >= 3 ? int.Parse(parts[2]) : 1 }, progress };
+            using var r = await http.SendAsync(Req(s, HttpMethod.Post, "/scrobble/" + action, body));
+        }
+        catch (Exception ex) { AppLog.Write("trakt scrobble: " + ex.Message); }
+    }
 }
