@@ -234,3 +234,4 @@ Media features and broader store integrations can follow after the first tester 
 - Plugins section in Settings › Add-ons & Plugins (Steam key/ID/disconnect, Discord note); setup page text updated. Untested.
 - Stores tab (StoresScreen.cs): installed counts per store, Steam owned-but-not-installed (steam://install). Untested.
 - Player: round upscaling light by clock; X flips upscaling on/off (U keyboard changes style). Untested.
+- YouTube tab: subscription feed, History, Unsubscribe row (from FreeTube's ideas, own code). Untested.

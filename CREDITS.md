@@ -25,3 +25,5 @@ Mega Hub +'s own code is original work, released under GPL-3.0 (see LICENSE).
 - **TMDB** — This product uses the TMDB API but is not endorsed or certified by TMDB. Used only if you add your own free key.
 - **rclone** (MIT, Copyright (C) 2012 Nick Craig-Wood) — the PikPak sign-in steps were learned from its open-source PikPak backend and written fresh. Full notice in THIRD-PARTY.txt.
 - AllDebrid, Premiumize, Jellyfin, Emby, WebDAV, PikPak and Easynews are your own accounts and servers. Nothing from them is bundled.
+
+- **FreeTube** (https://github.com/FreeTubeApp/FreeTube): its ideas (local subscriptions, history, SponsorBlock) inspired the YouTube tab. No FreeTube code was copied. Not affiliated with YouTube, Google or FreeTube.

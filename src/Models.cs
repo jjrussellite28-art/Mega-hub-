@@ -80,6 +80,7 @@ public class AppSettings
     public string? PpDevice { get; set; }
     public bool UseTmdbCatalog { get; set; }
     public List<MediaLink> YtSaved { get; set; } = new();
+    public List<MediaLink> YtHistory { get; set; } = new();
     public string? AdToken { get; set; }
     public string? PmToken { get; set; }
     public string? JfUrl { get; set; }
