@@ -67,6 +67,7 @@ public class AppSettings
     public int YtQuality { get; set; } = 1080;
     // title pages: false = show the source list, true = search and start the best one
     public bool AutoPlay { get; set; }
+    public List<TrackedShow> Tracked { get; set; } = new();
     public List<string> PinnedSources { get; set; } = new();
     public int AutoQuality { get; set; } = 1080;
     // your own accounts, kept only on this PC
@@ -119,6 +120,7 @@ public class AppSettings
     }
 }
 
+public class TrackedShow { public string Id { get; set; } = ""; public string Type { get; set; } = "series"; public string Name { get; set; } = ""; public string? Poster { get; set; } public List<string> Watched { get; set; } = new(); }
 public class MediaLink { public string Name { get; set; } = ""; public string Url { get; set; } = ""; }
 
 public class CodeEntry { public string Code { get; set; } = ""; public string Action { get; set; } = ""; public string Note { get; set; } = ""; }

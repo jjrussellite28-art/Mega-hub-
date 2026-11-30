@@ -168,6 +168,17 @@ public class MediaFlow
         Avalonia.Threading.Dispatcher.UIThread.Post(() => { refresh(); v.Say(ok ? "Signed in." : "Sign-in did not finish. Try again."); });
     }
 
+    public void Tracker()
+    {
+        var v = new PickView(s, "My tracker", "Pick one to open it. Add titles with the Track button on a title page.", true, home, m => Detail((Meta)m.Tag!, Tracker), hints);
+        show(v);
+        v.SetItems(s.Tracked.Select(t =>
+        {
+            int n = t.Watched.Count;
+            return new PickItem(t.Name, t.Type == "series" ? (n == 0 ? "Not started" : n + " watched") : (n > 0 ? "Watched" : "Movie"), t.Poster, new Meta(t.Id, t.Type, t.Name, t.Poster, null, null));
+        }).ToList(), "Nothing tracked yet. Open a title and press Track.");
+    }
+
     void TraktList(string what)
     {
         var v = new PickView(s, what == "history" ? "Watched" : "Watchlist", "Pick one to find streams.", true, TraktHome, m => Detail((Meta)m.Tag!, () => TraktList(what)), hints);

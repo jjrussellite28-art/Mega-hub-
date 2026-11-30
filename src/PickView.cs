@@ -95,8 +95,8 @@ public class PickView : Grid, IKeyHandler
                 if (posters)
                 {
                     var img = new Image { Height = Landscape ? 150 : 232, Stretch = Stretch.UniformToFill };
-                    var box = new Border { Height = Landscape ? 150 : 232, CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Ui.B("#22FFFFFF"), Child = img };
-                    var sp = new StackPanel { Spacing = 2 }; sp.Children.Add(box); sp.Children.Add(name); sp.Children.Add(note);
+                    var box = new Border { Height = Landscape ? 150 : 232, CornerRadius = new CornerRadius(14), ClipToBounds = true, Background = Ui.B("#22FFFFFF"), Child = img, BoxShadow = BoxShadows.Parse("0 6 16 0 #88000000") };
+                    var sp = new StackPanel { Spacing = 3 }; sp.Children.Add(box); sp.Children.Add(name); sp.Children.Add(note);
                     inner = sp;
                     if (it.Image != null) _ = LoadImage(it.Image, img);
                 }
@@ -105,7 +105,7 @@ public class PickView : Grid, IKeyHandler
                     var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; sp.Children.Add(name); sp.Children.Add(note);
                     inner = sp;
                 }
-                var card = new Border { Width = W, Height = H, Margin = new Thickness(0, 0, Gap, Gap), Padding = new Thickness(posters ? 6 : 16, posters ? 6 : 0), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = inner, Cursor = new Cursor(StandardCursorType.Hand) };
+                var card = new Border { Width = W, Height = H, Margin = new Thickness(0, 0, Gap, Gap), Padding = new Thickness(posters ? 6 : 16, posters ? 6 : 0), CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(3), Child = inner, Cursor = new Cursor(StandardCursorType.Hand) };
                 card.PointerPressed += (_, e) => { sel = idx; Paint(); choose(items[idx]); e.Handled = true; };
                 cards.Add(card); wrap.Children.Add(card);
             }
