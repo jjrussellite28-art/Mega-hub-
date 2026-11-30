@@ -79,6 +79,7 @@ public class MediaView : Grid, IKeyHandler
         items.Add(("Add-ons", "Add your own add-on links", "", "flow:addons"));
         items.Add(("Add a link", "Paste your own web address", "", "add"));
         foreach (var (n, note, url) in Sites) items.Add((n, note, "", url));
+        foreach (var r in s.MediaRecent) items.Add(("Recent: " + r.Name, "Play again", "", "play:" + r.Url));
         foreach (var l in s.MediaLinks) items.Add((l.Name, "Your link (X removes it)", "", l.Url));
         Build(0);
     }
@@ -129,6 +130,7 @@ public class MediaView : Grid, IKeyHandler
         var t = items[sel].target;
         if (t == "files") ShowFiles();
         else if (t == "add") { adder.Box.Text = ""; adder.Show(); }
+        else if (t.StartsWith("play:")) flow?.Invoke(t);
         else if (t.StartsWith("flow:")) flow?.Invoke(t.Substring(5));
         else open(t);
     }
