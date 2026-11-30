@@ -7,6 +7,7 @@ public class AddonLink { public string Name { get; set; } = ""; public string Ba
 
 public record Meta(string Id, string Type, string Name, string? Poster, string? Description, string? Year);
 public record Episode(string Id, string Title, int Season, int Number);
+public record AddonInfo(string Name, string Base, string Desc, bool Streams, bool Subs, bool Catalog);
 public record StreamItem(string Source, string Title, string? Url, string? InfoHash);
 
 // Talks to Stremio-style add-ons: plain web addresses that return JSON lists. The app ships with Cinemeta (the public catalogue) only;
@@ -105,5 +106,30 @@ static class StremioAddons
         }).ToList();
         foreach (var r in await Task.WhenAll(jobs)) all.AddRange(r);
         return all;
+    }
+
+    // Stremio's own published list of community add-ons (the same list the Stremio app shows)
+    public static async Task<List<AddonInfo>> Collection()
+    {
+        var list = new List<AddonInfo>();
+        var j = await Get("https://api.strem.io/addonscollection.json");
+        if (j == null || j.Value.ValueKind != JsonValueKind.Array) return list;
+        foreach (var e in j.Value.EnumerateArray())
+        {
+            var url = Str(e, "transportUrl");
+            if (url == null || !e.TryGetProperty("manifest", out var m)) continue;
+            var b = NormalizeBase(url); var name = Str(m, "name");
+            if (b == null || name == null) continue;
+            bool st = false, su = false, ca = false;
+            if (m.TryGetProperty("resources", out var rs) && rs.ValueKind == JsonValueKind.Array)
+                foreach (var r in rs.EnumerateArray())
+                {
+                    var rn = r.ValueKind == JsonValueKind.String ? r.GetString() : Str(r, "name");
+                    if (rn == "stream") st = true; else if (rn == "subtitles") su = true; else if (rn == "catalog") ca = true;
+                }
+            if (m.TryGetProperty("catalogs", out var cs) && cs.ValueKind == JsonValueKind.Array && cs.GetArrayLength() > 0) ca = true;
+            list.Add(new AddonInfo(name, b, Str(m, "description") ?? "", st, su, ca));
+        }
+        return list;
     }
 }
