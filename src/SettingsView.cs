@@ -136,6 +136,17 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(Pick("Wallpaper", Walls.Select(w => w.name).ToArray(), Math.Max(wi, 0), i => { s.Wall = Walls[i].v; s.Save(); }));
                 var si = Array.FindIndex(Shapes, w => w.v == s.Shape);
                 r.Add(Pick("Tile shape", Shapes.Select(w => w.name).ToArray(), Math.Max(si, 0), i => { s.Shape = Shapes[i].v; s.Save(); }));
+                var bgNames = new List<string> { "None (use the colour theme)" };
+                var bgFiles = Backdrops.Names();
+                bgNames.AddRange(bgFiles.Select(n => (Backdrops.IsFolder(n) ? "\u25B6 " : "") + n));
+                int bgAt = string.IsNullOrEmpty(s.Background) ? 0 : Math.Max(0, bgFiles.IndexOf(s.Background) + 1);
+                r.Add(Pick("Custom background", bgNames.ToArray(), bgAt, i => { s.Background = i == 0 ? null : bgFiles[i - 1]; Backdrops.Current = s.Background; s.Save(); }));
+                r.Add(Pick("Animation speed", new[] { "12 frames a second", "24 frames a second", "30 frames a second" }, s.BgFps <= 12 ? 0 : s.BgFps >= 30 ? 2 : 1, i => { s.BgFps = i == 0 ? 12 : i == 2 ? 30 : 24; Backdrops.Fps = s.BgFps; s.Save(); }));
+                r.Add(new("Open backgrounds folder", "Put your pictures here", () =>
+                {
+                    try { Backdrops.EnsureFolder(); Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Backdrops.Dir + "\"") { UseShellExecute = true }); }
+                    catch (Exception ex) { status.Text = "Could not open the folder: " + ex.Message; Build(); }
+                }));
                 r.Add(Pick("Colour theme", GameRowStyle.Themes.Select(t => t.name).ToArray(), s.Theme, i => { s.Theme = i; GameRowStyle.ThemeIndex = i; s.Save(); }));
                 r.Add(Pick("Menu sounds", new[] { "On", "Off" }, s.SoundsOff ? 1 : 0, i => { s.SoundsOff = i == 1; Sfx.On = !s.SoundsOff; s.Save(); }));
                 r.Add(Pick("Music", new[] { "Off", "On (your files)" }, s.MusicOn ? 1 : 0, i => { s.MusicOn = i == 1; s.Save(); Sfx.MusicStart(s.MusicOn); }));
