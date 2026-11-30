@@ -168,4 +168,9 @@ Media features and broader store integrations can follow after the first tester 
 - Colour themes, menu sounds, music from %AppData%\MegaHubPlus\music, screenshots (F10 or #shot, saved in Pictures\Mega Hub +).
 - On-screen keyboard under the Settings text fields (pad: D-pad, A press, Y shift).
 ## Not moved (needs more than a port)
-- Built-in browser (needs WebView2/Avalonia WebView), Kid mode, voice commands, NordVPN control, controller-as-mouse, second-screen helper, Windows Security watch, kill-switch key chooser.
+- Dropped by Jake (Nov 30): Kid mode, voice commands. Windows Security watch (only the quick scan was moved).
+
+## Also built Nov 30 (untested)
+- Built-in browser (Edge WebView2): Apps > Browser / YouTube, #web. Pad: left stick pointer, A click, B back, Y address with on-screen keyboard, LB/RB back/forward, D-pad scroll. Needs the WebView2 Runtime (normally already on Windows 10/11).
+- Credits screen (Settings > Power > Credits, #credits) and CREDITS.md.
+- Controller mouse (click both sticks), NordVPN connect/disconnect, Defender quick scan, emergency keys choice, second screen helper.
