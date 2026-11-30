@@ -125,17 +125,23 @@ public class PlayerView : Grid, IKeyHandler
 
     void Upscale()
     {
-        up = (up + 1) % 3;
+        up = (up + 1) % 4;
         if (up == 0) { host.Send("set", "glsl-shaders", ""); host.Send("set", "scale", "bilinear"); host.Send("set", "cscale", "bilinear"); Say("Upscaling: Off"); return; }
         if (up == 1)
         {
             host.Send("set", "scale", "ewa_lanczossharp"); host.Send("set", "cscale", "ewa_lanczossharp");
             Say("Upscaling: Sharp (better scaling)"); return;
         }
+        if (up == 3)
+        {
+            var fx = Mpv.Shader("FSRCNNX_x2_8-0-4-1.glsl");
+            if (!File.Exists(fx)) { up = 0; Say("Upscaling files are not installed"); return; }
+            host.Send("set", "glsl-shaders", fx); Say("Upscaling: Smart for movies and shows (FSRCNNX)"); return;
+        }
         var names = new[] { "Anime4K_Clamp_Highlights.glsl", "Anime4K_Restore_CNN_VL.glsl", "Anime4K_Upscale_CNN_x2_VL.glsl", "Anime4K_AutoDownscalePre_x2.glsl", "Anime4K_AutoDownscalePre_x4.glsl", "Anime4K_Upscale_CNN_x2_M.glsl" };
         var paths = names.Select(Mpv.Shader).Where(File.Exists).ToArray();
         if (paths.Length == 0) { up = 0; Say("Upscaling files are not installed"); return; }
-        host.Send("set", "glsl-shaders", string.Join(";", paths)); Say("Upscaling: Smart (CNN, needs a strong GPU)");
+        host.Send("set", "glsl-shaders", string.Join(";", paths)); Say("Upscaling: Smart for anime (Anime4K, needs a strong GPU)");
     }
 
     void OpenBox()
