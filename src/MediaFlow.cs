@@ -32,18 +32,7 @@ public class MediaFlow
 
     static List<PickItem> ToItems(List<Meta> l) => l.Select(m => new PickItem(m.Name, m.Year ?? "", m.Poster, m)).ToList();
 
-    void Detail(Meta m, Action back)
-    {
-        if (m.Type == "movie") { Streams(m.Name, m.Type, m.Id, back); return; }
-        var v = new PickView(s, m.Name, "Pick an episode.", false, back, it => { var e = (Episode)it.Tag!; Streams($"{m.Name} S{e.Season}E{e.Number}", m.Type, e.Id, () => Detail(m, back)); }, hints);
-        show(v);
-        _ = Task.Run(async () =>
-        {
-            v.Say("Loading episodes...");
-            var (_, eps) = await StremioAddons.Detail(m.Type, m.Id);
-            v.SetItems(eps.Select(e => new PickItem($"Season {e.Season}  ·  Episode {e.Number}", e.Title, null, e)).ToList(), "No episodes found.");
-        });
-    }
+    void Detail(Meta m, Action back) { show(new TitleView(s, this, m, back, hints, play, web)); }
 
     void Streams(string name, string type, string id, Action back)
     {
@@ -259,5 +248,15 @@ public class MediaFlow
         show(v);
         if (!Easynews.Ready(s)) v.SetItems(new(), "Not connected. Open Media > Connections and add your Easynews login.");
         else v.SetItems(new(), "Press Y and type what to look for.");
+    }
+
+    // turns a stream into something playable: a direct link, or a link made by your debrid account. url null = note says why
+    public async Task<(string? url, string note)> Resolve(StreamItem st)
+    {
+        if (!string.IsNullOrEmpty(st.Url)) return (st.Url, "");
+        if (string.IsNullOrEmpty(st.InfoHash)) return (null, "Nothing to play for this one.");
+        if (!string.IsNullOrEmpty(s.RdToken)) return await Debrid.RdResolve(s.RdToken!, st.InfoHash!, st.FileIdx);
+        if (!string.IsNullOrEmpty(s.TbToken)) return await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx);
+        return (null, "This one is a torrent. Connect Real-Debrid or TorBox in Media > Connections to play it.");
     }
 }
