@@ -123,6 +123,8 @@ public sealed class PosterLook : LookBase
         var meta = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         meta.Children.Add(PlusParts.Badge(g, 34)); meta.Children.Add(Ui.Text(PlusParts.SourceOf(g) + "  ·  Installed", 20, false, "#E6FFFFFF"));
         mid.Children.Add(meta);
+        if (PlayData.Last(g) is { } lp)
+            mid.Children.Add(Ui.Text("Last played  ·  " + PlayData.Ago(lp), 17, false, "#CCFFFFFF"));
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 6, 0, 0) };
         buttons[0] = PlusParts.PillButton("Play", "", true, true);
         buttons[1] = PlusParts.PillButton("Game details", "", false);
@@ -143,10 +145,12 @@ public sealed class PosterLook : LookBase
         var side = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 14 };
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         head.Children.Add(new Border { Width = 4, Height = 22, Background = Ui.B("#1FB2F5"), CornerRadius = new CornerRadius(2) });
-        head.Children.Add(Ui.Text("From your library", 21, true));
+        var recentIdx = Enumerable.Range(0, view.Length).Where(i => i != Sel && PlayData.Last(view[i]) != null).OrderByDescending(i => PlayData.Last(view[i])).Take(2).ToList();
+        bool recent = recentIdx.Count >= 2;
+        head.Children.Add(Ui.Text(recent ? "Recently played" : "From your library", 21, true));
         side.Children.Add(head);
         var cards = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
-        foreach (int i in Enumerable.Range(0, view.Length).Where(i => i != Sel).OrderBy(i => Math.Abs(i - Sel)).Take(2))
+        foreach (int i in recent ? recentIdx : Enumerable.Range(0, view.Length).Where(i => i != Sel).OrderBy(i => Math.Abs(i - Sel)).Take(2).ToList())
         {
             int idx = i; var o = view[i];
             var art = PlusParts.Art(o, o.CoverPath ?? GameRowStyle.WallPath(o), 16);
@@ -191,6 +195,7 @@ public sealed class PosterLook : LookBase
     {
         if (Cur is not { } g) return;
         if (!GameLibrary.Launch(g)) notice.Text = "Could not start " + g.Title + ".";
+        else PlayData.Reset();
     }
 
     void ToggleFavorite()
