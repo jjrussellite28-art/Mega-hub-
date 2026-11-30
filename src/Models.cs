@@ -36,6 +36,7 @@ public class AppSettings
     public WallFit Wall { get; set; } = WallFit.Fill;
     // false = App mode (normal window). true = Shell mode (full screen, always on top). Switch any time.
     public bool ShellMode { get; set; }
+    public bool AskModeAtStart { get; set; }
     public bool SetupDone { get; set; }
     // "auto" = the plugged-in pad (keyboard when none), or one preset name, e.g. "PS5", "GameCube", "Keyboard"
     // false = the original round icons, true = the glossy picture icons for the bell and settings

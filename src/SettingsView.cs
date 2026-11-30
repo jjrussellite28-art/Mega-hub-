@@ -168,6 +168,7 @@ public class SettingsView : Grid, IKeyHandler
                 else
                 {
                     if (runSetup != null) r.Add(new("Setup assistant", "Run the first-time setup again", runSetup));
+                    r.Add(new("Ask where to go at start", s.AskModeAtStart ? "On: Games, Media, YouTube... shows each time" : "Off: opens Games", () => { s.AskModeAtStart = !s.AskModeAtStart; s.Save(); Build(); }));
                     r.Add(new("Desktop mode (normal Windows)", s.ShellMode ? "" : "On", DesktopMode));
                     r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => { confirmShell = true; confirmUninstall = false; status.Text = ""; Build(); }));
                     if (s.ShellMode && ShellControl.IsRegistered && ShellControl.ExplorerRunning())
