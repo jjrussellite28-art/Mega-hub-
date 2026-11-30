@@ -217,3 +217,4 @@ Media features and broader store integrations can follow after the first tester 
 - Movies/Shows: X switches catalogue Cinemeta/TMDB (needs your TMDB key). Easynews plays now also load add-on subtitles (OpenSubtitles etc.). Untested.
 - PikPak (experimental): email+password login the way rclone's MIT PikPak backend does; torrents are added to your PikPak, polled up to ~60 s, then played. Credits added. Untested, may break if PikPak changes things.
 - Report a problem: Settings > Power and Settings > About both have "Report a problem". It saves MegaHubPlus-log.txt on the Desktop (secrets removed, plus which services are connected yes/no). Send it to Claude. No pop-up button, no controller button. Untested.
+- "Send report to GitHub" (Settings > Power/About): opens a ready-made GitHub issue in the browser with the scrubbed log; user presses Submit (needs a GitHub login). Issues on this repo are PUBLIC. Untested.

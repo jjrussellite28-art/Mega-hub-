@@ -27,19 +27,33 @@ public static class AppLog
     }
 
     // a safe copy for sending: secrets removed, plus which things are connected (yes/no only)
-    public static string SaveReport(AppSettings s)
+    public static string BuildReport(AppSettings s, int lines = 300)
     {
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("Mega Hub + log report  " + DateTime.Now);
         sb.AppendLine("Version: " + (System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "?"));
         sb.AppendLine($"Connected: RealDebrid={!string.IsNullOrEmpty(s.RdToken)} TorBox={!string.IsNullOrEmpty(s.TbToken)} AllDebrid={!string.IsNullOrEmpty(s.AdToken)} Premiumize={!string.IsNullOrEmpty(s.PmToken)} PikPak={!string.IsNullOrEmpty(s.PpToken)} Easynews={Easynews.Ready(s)} Jellyfin={!string.IsNullOrEmpty(s.JfToken)} WebDAV={!string.IsNullOrEmpty(s.DavUrl)} IPTV={!string.IsNullOrEmpty(s.IptvUrl)} TMDB={!string.IsNullOrEmpty(s.TmdbKey)} Trakt={!string.IsNullOrEmpty(s.TraktToken)} Addons={s.Addons.Count}");
         sb.AppendLine("---");
-        var txt = Tail(300);
+        var txt = Tail(lines);
         txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(?i)(apikey|api_key|access_token|token|password|pw|key)=[^&\s""]+", "$1=***");
         txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(?i)(Bearer|Basic)\s+[A-Za-z0-9._\-+/=]+", "$1 ***");
         sb.Append(txt);
+        return sb.ToString();
+    }
+
+    public static string SaveReport(AppSettings s)
+    {
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "MegaHubPlus-log.txt");
-        System.IO.File.WriteAllText(path, sb.ToString());
+        System.IO.File.WriteAllText(path, BuildReport(s));
         return path;
+    }
+
+    // opens a ready-filled GitHub issue in the browser; you only press "Submit new issue" (needs a free GitHub login)
+    public static void OpenIssue(AppSettings s)
+    {
+        var body = BuildReport(s, 30);
+        if (body.Length > 5000) body = body.Substring(body.Length - 5000);
+        var url = "https://github.com/jjrussellite28-art/Mega-hub-/issues/new?title=" + Uri.EscapeDataString("Problem report") + "&body=" + Uri.EscapeDataString("What happened (please describe):\n\n\n```\n" + body + "\n```");
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
     }
 }
