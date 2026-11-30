@@ -158,3 +158,14 @@ Media features and broader store integrations can follow after the first tester 
 - Home looked right in the running app; opening a game crashed (bad colour code), fixed in 3be4bc2, not yet seen running.
 - Needs a first look: game page, Settings panel (fit), Info panel, Y favorite, hover select, LB/RB (not used in this layout), backdrop crossfade.
 - Not in Game Row yet: Media/Store/Friends/News tabs and the bell (still in Dashboard layout), "Choose background" manual art.
+
+## Old MegaHub features moved in (Nov 30) — built, NOT tested on a PC yet
+- Apps screen (X): your own myapps.json list (%AppData%\MegaHubPlus), Start menu apps, Web browser, YouTube.
+- Settings › Power: Windows Settings, Task Manager, Lock, Sleep, Restart, Shut down, Sign out (press A twice), Windows desktop, Shortcut words.
+- Top bar: Wi-Fi / Bluetooth / VPN icons (open the Windows pages).
+- Shortcut words: type # + word + Enter (#home #apps #settings #codes #shell #update #shot #kill), custom words in settings.json (CustomCodes).
+- Escape hatch: Ctrl+Alt+F12 toggles Windows desktop; Back+Start 3 s on the pad quits; Ctrl+Alt+Q quits.
+- Colour themes, menu sounds, music from %AppData%\MegaHubPlus\music, screenshots (F10 or #shot, saved in Pictures\Mega Hub +).
+- On-screen keyboard under the Settings text fields (pad: D-pad, A press, Y shift).
+## Not moved (needs more than a port)
+- Built-in browser (needs WebView2/Avalonia WebView), Kid mode, voice commands, NordVPN control, controller-as-mouse, second-screen helper, Windows Security watch, kill-switch key chooser.
