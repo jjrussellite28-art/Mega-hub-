@@ -40,6 +40,7 @@ public class MainWindow : Window
         GameLibrary.Configure(st); Igdb.Init(st); _ = Weather.RefreshAsync(st); Sgdb.Init(st); _ = Sgdb.PrefetchAsync(GameLibrary.Games);
         _ = Igdb.PrefetchAsync(GameLibrary.Games);
         GameRowStyle.ThemeIndex = st.Theme; Sfx.On = !st.SoundsOff; if (!Startup.Smoke) Sfx.MusicStart(st.MusicOn);
+        LookBase.PadOn = () => pad.Connected;
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
@@ -104,6 +105,27 @@ public class MainWindow : Window
             hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"));
             return;
         }
+        if (st.Layout == HomeLayout.Library || st.Layout == HomeLayout.Poster)
+        {
+            void Browse(bool searching)
+            {
+                if (searching) hints.Set(("A", "Enter", "Press key"), ("B", "Esc", "Close search"));
+                else if (st.Layout == HomeLayout.Library) hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"), ("X", "X", "Filter"), ("Y", "Y", "Search"), ("≡", "S", "Menu"));
+                else hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"), ("X", "X", "Filter"), ("Y", "Y", "Search"), ("≡", "S", "Menu"));
+            }
+            if (st.Layout == HomeLayout.Library)
+            {
+                var lib = new LibraryLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, OpenGame = ShowGame, OpenHome = () => ShowHome(), Hints = Browse };
+                Content = lib;
+            }
+            else
+            {
+                var po = new PosterLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, OpenGame = ShowGame, OpenHome = () => ShowHome(), Hints = Browse };
+                Content = po;
+            }
+            Browse(false);
+            return;
+        }
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
         look.OpenApps = ShowApps;
@@ -119,9 +141,17 @@ public class MainWindow : Window
 
     void ShowBrowser(string url) { Content = new BrowserView(st, url, ShowApps, hints); }
 
+    // Home from the Library / Poster layouts: the Game Row, without changing your saved choice
+    void ShowHome()
+    {
+        var row = new GameRowLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, OpenGame = ShowGame };
+        Content = row;
+        hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("B", "Esc", "Back"));
+    }
+
     void ShowGame(Game g)
     {
-        if (st.Layout == HomeLayout.GameRow) Content = new GameRowPage(g, st, ShowLook, hints);
+        if (st.Layout != HomeLayout.Dashboard) Content = new GameRowPage(g, st, ShowLook, hints);
         else Content = new GameView(g, ShowLook, hints);
     }
 

@@ -4,12 +4,12 @@ namespace MegaHubPlus;
 
 public enum LookKind { ConsoleRow, Blades, WideHome }
 // saved as a number: Dashboard = the original home, GameRow = the one-row layout
-public enum HomeLayout { Dashboard, GameRow }
+public enum HomeLayout { Dashboard, GameRow, Library, Poster }
 public enum WallFit { Fill, Crop, Fit, Cover }   // Cover = the game's cover art, softly blurred, full screen   // wallpaper: stretch to the screen, crop to the screen, or show whole picture
 // saved as numbers, so keep this order: Wide 16:9, Short = Box cover 3:4, Poster = Steam poster 2:3, then the rest
 public enum TileShape { Wide, Short, Poster, Square, Retro, Slim, Original }
 
-public record Game(string Title, string C1, string C2, string? AppId = null, string? CoverPath = null, string? HeroPath = null, string? LogoPath = null, string? Folder = null, long SizeBytes = 0, string? Exe = null);
+public record Game(string Title, string C1, string C2, string? AppId = null, string? CoverPath = null, string? HeroPath = null, string? LogoPath = null, string? Folder = null, long SizeBytes = 0, string? Exe = null, string? Source = null);
 
 public static class Demo
 {
