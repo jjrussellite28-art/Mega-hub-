@@ -62,6 +62,7 @@ public class ControlCenter : Grid, IKeyHandler
         Icon(bar, "", "Volume (left and right), A mutes", () => Tap(0xAD), d => { Tap((byte)(d > 0 ? 0xAF : 0xAE)); });
         Icon(bar, "", "Mute Discord mic", () => { DiscordTools.ToggleMute(); caption.Text = "Sent your Mute shortcut (set it in Discord > Keybinds)"; });
         Icon(bar, "", "Deafen Discord", () => { DiscordTools.ToggleDeafen(); caption.Text = "Sent your Deafen shortcut (set it in Discord > Keybinds)"; });
+        Icon(bar, "\uE962", "Mouse mode: sticks move the pointer (click both sticks to turn off)", () => { PcTools.ToggleMouse(); caption.Text = PcTools.MouseOn ? "Mouse mode ON. Click both sticks to turn it off." : "Mouse mode OFF. Controller mode is back."; });
         Icon(bar, "", "Profile and settings", a.Settings);
         Icon(bar, "", "Power (in Settings)", a.Settings);
         Grid.SetRow(bar, 3); Children.Add(bar);
