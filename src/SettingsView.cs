@@ -203,6 +203,10 @@ public class SettingsView : Grid, IKeyHandler
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
                 break;
             default:
+                r.Add(new("Controller mouse", PcTools.MouseOn ? "On (click both sticks to turn off)" : "Off (click both sticks to turn on)", () => { PcTools.ToggleMouse(); Build(); }));
+                r.Add(new("NordVPN connect", "", () => { status.Text = PcTools.Vpn(true); Build(); }));
+                r.Add(new("NordVPN disconnect", "", () => { status.Text = PcTools.Vpn(false); Build(); }));
+                r.Add(new("Windows Security quick scan", "", () => { status.Text = PcTools.QuickScan(); Build(); }));
                 r.Add(new("Windows desktop", "Ctrl + Alt + F12 brings Mega Hub + back", () => toggleDesktop?.Invoke()));
                 r.Add(new("Shortcut words", "Type # and a word anywhere", () => { openCodes?.Invoke(); }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));

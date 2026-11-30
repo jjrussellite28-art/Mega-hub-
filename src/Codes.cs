@@ -19,6 +19,7 @@ public static class Codes
         new("codes", "Show this list of shortcut words"),
         new("shell", "Switch between App mode and Shell mode"),
         new("update", "Open Settings › Power to update"),
+        new("mouse", "Turn the controller mouse on or off"),
         new("shot", "Take a screenshot (saved in Pictures › Mega Hub +)"),
         new("kill", "Close Mega Hub + right away. Nothing is deleted"),
     };

@@ -41,6 +41,7 @@ public class MainWindow : Window
         _ = Igdb.PrefetchAsync(GameLibrary.Games);
         GameRowStyle.ThemeIndex = st.Theme; Sfx.On = !st.SoundsOff; if (!Startup.Smoke) Sfx.MusicStart(st.MusicOn);
         Hatch.Start(ToggleDesktop);
+        PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         if (Startup.SafeMode) ShowSafe();
         else if (!st.SetupDone) ShowSetup();
@@ -204,6 +205,7 @@ public class MainWindow : Window
                 case "codes": Content = new CodesView(st, ShowLook, hints); break;
                 case "shell": st.ShellMode = !st.ShellMode; st.Save(); ApplyMode(); break;
                 case "shot": Screenshot(); break;
+                case "mouse": PcTools.ToggleMouse(); break;
                 case "kill": Environment.Exit(0); break;
             }
         }, m => chip.Flash(m));
