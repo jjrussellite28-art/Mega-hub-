@@ -39,6 +39,29 @@ static class YtDlp
         return await Search2("ytsearch" + count + ":" + query, count, false);
     }
 
+    // top comments of a video (read only)
+    public static async Task<List<(string who, int likes, string text)>> Comments(string url, int count = 40)
+    {
+        var res = new List<(string, int, string)>();
+        if (!Available) return res;
+        try
+        {
+            var psi = new ProcessStartInfo(Exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8 };
+            foreach (var a in new[] { "-J", "--skip-download", "--write-comments", "--no-warnings", "--extractor-args", "youtube:max_comments=" + count + "," + count + ",0,0" }) psi.ArgumentList.Add(a);
+            if (File.Exists(Js)) { psi.ArgumentList.Add("--js-runtimes"); psi.ArgumentList.Add("quickjs:" + Js); }
+            psi.ArgumentList.Add(url);
+            using var p = Process.Start(psi)!;
+            var outTask = p.StandardOutput.ReadToEndAsync(); _ = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(60000)) { try { p.Kill(true); } catch { } return res; }
+            using var d = JsonDocument.Parse(await outTask);
+            if (!d.RootElement.TryGetProperty("comments", out var cs)) return res;
+            foreach (var c in cs.EnumerateArray())
+                res.Add((c.TryGetProperty("author", out var a) ? a.GetString() ?? "" : "", c.TryGetProperty("like_count", out var l) && l.ValueKind == JsonValueKind.Number ? l.GetInt32() : 0, c.TryGetProperty("text", out var t) ? t.GetString() ?? "" : ""));
+        }
+        catch (Exception ex) { AppLog.Write("yt comments: " + ex.Message); }
+        return res;
+    }
+
     // search with a YouTube filter code (the sp= part of a results link): length, upload date, sort order
     public static Task<List<YtItem>> SearchFiltered(string query, string sp, int count = 24) =>
         Search2("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(query) + "&sp=" + sp, count, true);

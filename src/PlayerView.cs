@@ -32,6 +32,7 @@ class MpvHost : NativeControlHost
     public Action<string>? Failed;
     public List<string> Extra = new();
     public volatile float Pos, Dur;
+    public volatile int Chapters;
     CancellationTokenSource? pollCts;
 
     public MpvHost(string source) { this.source = source; }
@@ -69,7 +70,8 @@ class MpvHost : NativeControlHost
                 {
                     SendRaw("{\"command\":[\"get_property\",\"time-pos\"],\"request_id\":101}");
                     SendRaw("{\"command\":[\"get_property\",\"duration\"],\"request_id\":102}");
-                    try { await Task.Delay(8000, ct); } catch { break; }
+                    SendRaw("{\"command\":[\"get_property\",\"chapters\"],\"request_id\":103}");
+                    try { await Task.Delay(1000, ct); } catch { break; }
                 }
             });
         }
@@ -146,7 +148,7 @@ class MpvHost : NativeControlHost
                 using var d = System.Text.Json.JsonDocument.Parse(line);
                 var r = d.RootElement;
                 if (!r.TryGetProperty("request_id", out var rid) || !r.TryGetProperty("data", out var dt) || dt.ValueKind != System.Text.Json.JsonValueKind.Number) continue;
-                if (rid.GetInt32() == 101) Pos = (float)dt.GetDouble(); else if (rid.GetInt32() == 102) Dur = (float)dt.GetDouble();
+                if (rid.GetInt32() == 101) Pos = (float)dt.GetDouble(); else if (rid.GetInt32() == 102) Dur = (float)dt.GetDouble(); else if (rid.GetInt32() == 103) Chapters = (int)dt.GetDouble();
             }
         }
         catch { }
@@ -184,7 +186,7 @@ public class PlayerView : Grid, IKeyHandler
     {
         this.close = close;
         Background = Ui.B("#000000");
-        RowDefinitions = new RowDefinitions("Auto,Auto,*");
+        RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto");
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(18, 8) };
         var t = Ui.Text(name, 18, true); t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis; top.Children.Add(t);
         var clock = Ui.Clock(); clock.FontSize = 16;
@@ -207,6 +209,15 @@ public class PlayerView : Grid, IKeyHandler
         if (!string.IsNullOrEmpty(s.GpuName)) host.Extra.Add("--d3d11-adapter=" + s.GpuName);
         if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
         Grid.SetRow(host, 2); Children.Add(host);
+        // seek bar and time under the video (updates once a second)
+        var bar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, Margin = new Thickness(18, 8, 18, 2) };
+        var clockText = Ui.Text("", 14, false, "#CCFFFFFF"); clockText.Margin = new Thickness(18, 0, 18, 8);
+        var bottom = new StackPanel(); bottom.Children.Add(bar); bottom.Children.Add(clockText);
+        Grid.SetRow(bottom, 3); Children.Add(bottom);
+        static string Fmt(double x) { var ts = TimeSpan.FromSeconds(Math.Max(0, x)); return ts.TotalHours >= 1 ? ts.ToString(@"h\:mm\:ss") : ts.ToString(@"m\:ss"); }
+        var ui = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        ui.Tick += (_, _) => { if (host.Dur > 1) { bar.Maximum = host.Dur; bar.Value = host.Pos; clockText.Text = Fmt(host.Pos) + " / " + Fmt(host.Dur) + (host.Chapters > 1 ? "   ·   " + host.Chapters + " chapters" : ""); } };
+        ui.Start(); DetachedFromVisualTree += (_, _) => ui.Stop();
         // SponsorBlock: skip sponsor / self-promo parts of YouTube videos
         var vid = s.SponsorSkip ? SponsorBlock.VideoId(source) : null;
         if (vid != null)
@@ -222,7 +233,7 @@ public class PlayerView : Grid, IKeyHandler
             tm.Start();
             DetachedFromVisualTree += (_, _) => tm.Stop();
         }
-        hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling on/off"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));
+        hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling on/off"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "Back 1 min / chapter"), ("RB", "PageDown", "Forward 1 min / chapter"), ("B", "Esc", "Close"));
     }
 
     void Say(string m) => host.Send("show-text", m, "2500");
@@ -276,8 +287,8 @@ public class PlayerView : Grid, IKeyHandler
             case Key.Enter: case Key.Space: host.Send("cycle", "pause"); break;
             case Key.Left: host.Send("seek", "-10"); break;
             case Key.Right: host.Send("seek", "10"); break;
-            case Key.PageUp: host.Send("seek", "-60"); break;
-            case Key.PageDown: host.Send("seek", "60"); break;
+            case Key.PageUp: if (host.Chapters > 1) { host.Send("add", "chapter", "-1"); Say("Previous chapter"); } else host.Send("seek", "-60"); break;
+            case Key.PageDown: if (host.Chapters > 1) { host.Send("add", "chapter", "1"); Say("Next chapter"); } else host.Send("seek", "60"); break;
             case Key.Up: host.Send("add", "volume", "5"); break;
             case Key.Down: host.Send("add", "volume", "-5"); break;
             case Key.X: Toggle(); break;

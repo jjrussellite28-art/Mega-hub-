@@ -238,3 +238,4 @@ Media features and broader store integrations can follow after the first tester 
 - SponsorBlock skip in player (YouTube), setting in Add-ons & Plugins. Untested. YouTube plan in YOUTUBE_PLAN.md.
 - Settings › Power: Graphics card for video (mpv --d3d11-adapter, name match unverified). Dev-only: Memory in use row. Untested.
 - YouTube: Watch later (LB), search filter (RB), open on youtube.com (Start), import subscriptions (paste csv/json path in Y box), family-friendly + DeArrow toggles. Filter codes unverified. Untested.
+- Player: seek bar + time under video, chapters on LB/RB (when video has chapters), position polled every 1 s. YouTube: Start opens comments (read only) with 'open on youtube.com' row. Untested.
