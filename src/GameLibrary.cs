@@ -16,7 +16,7 @@ public static class GameLibrary
     public static void Configure(AppSettings s) => settings = s;
     public static void Reload() => cached = null;
 
-    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(LoadManual()).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
+    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(LoadManual()).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
 
     // Epic Games Launcher keeps one small file per installed game
     static IEnumerable<Game> LoadEpic()
@@ -67,6 +67,88 @@ public static class GameLibrary
             }
         }
         catch (Exception e) { AppLog.Write("gog: " + e.Message); }
+        return list;
+    }
+
+    // Xbox app / Microsoft Store games installed in a "XboxGames" folder on any drive
+    static IEnumerable<Game> LoadXbox()
+    {
+        var list = new List<Game>();
+        try
+        {
+            int n = 0;
+            foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady))
+            {
+                var root = Path.Combine(drive.RootDirectory.FullName, "XboxGames");
+                if (!Directory.Exists(root)) continue;
+                foreach (var dir in Directory.EnumerateDirectories(root))
+                {
+                    try
+                    {
+                        var cfg = Path.Combine(dir, "Content", "MicrosoftGame.config");
+                        if (!File.Exists(cfg)) continue;
+                        var x = System.Xml.Linq.XDocument.Load(cfg).Root; if (x == null) continue;
+                        var ident = x.Element("Identity")?.Attribute("Name")?.Value;
+                        var exe = x.Descendants("Executable").FirstOrDefault();
+                        var appId = exe?.Attribute("Id")?.Value ?? "Game";
+                        var name = x.Descendants("ShellVisuals").FirstOrDefault()?.Attribute("DefaultDisplayName")?.Value;
+                        if (string.IsNullOrEmpty(name) || name.StartsWith("ms-resource")) name = Path.GetFileName(dir);
+                        if (ident == null) continue;
+                        var pal = Palette[(n++) % Palette.Length];
+                        list.Add(new Game(name, pal[0], pal[1], ident + "|" + appId, null, null, null, Path.Combine(dir, "Content"), 0, null, "Xbox"));
+                    }
+                    catch { }
+                }
+            }
+        }
+        catch (Exception e) { AppLog.Write("xbox: " + e.Message); }
+        return list;
+    }
+
+    // Ubisoft Connect lists each install in the registry (launched through its own link)
+    static IEnumerable<Game> LoadUbisoft()
+    {
+        var list = new List<Game>();
+        try
+        {
+            using var installs = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs");
+            if (installs == null) return list;
+            int n = 0;
+            foreach (var id in installs.GetSubKeyNames())
+            {
+                using var k = installs.OpenSubKey(id);
+                var dir = (k?.GetValue("InstallDir") as string)?.Replace('/', '\\');
+                if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                var name = Path.GetFileName(dir.TrimEnd('\\'));
+                var pal = Palette[(n++) % Palette.Length];
+                list.Add(new Game(name, pal[0], pal[1], id, null, null, null, dir, 0, null, "Ubisoft"));
+            }
+        }
+        catch (Exception e) { AppLog.Write("ubisoft: " + e.Message); }
+        return list;
+    }
+
+    // EA app / Origin: games register in the registry with an install folder
+    static IEnumerable<Game> LoadEa()
+    {
+        var list = new List<Game>();
+        try
+        {
+            using var root = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Origin Games");
+            if (root == null) return list;
+            int n = 0;
+            foreach (var id in root.GetSubKeyNames())
+            {
+                using var k = root.OpenSubKey(id);
+                var dir = k?.GetValue("InstallDir") as string; var exe = k?.GetValue("DiPManifestPath") as string;
+                if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                var game = Directory.EnumerateFiles(dir, "*.exe", SearchOption.TopDirectoryOnly).Where(f => !SkipExe.Any(s => Path.GetFileName(f).Contains(s, StringComparison.OrdinalIgnoreCase))).OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
+                if (game == null) continue;
+                var pal = Palette[(n++) % Palette.Length];
+                list.Add(new Game(Path.GetFileName(dir.TrimEnd('\\')), pal[0], pal[1], null, null, null, null, dir, 0, game, "EA"));
+            }
+        }
+        catch (Exception e) { AppLog.Write("ea: " + e.Message); }
         return list;
     }
 
@@ -234,6 +316,17 @@ public static class GameLibrary
     {
         try
         {
+            if (g.Source == "Ubisoft" && g.AppId != null) { Process.Start(new ProcessStartInfo("uplay://launch/" + g.AppId + "/0") { UseShellExecute = true }); return true; }
+            if (g.Source == "Xbox" && g.AppId != null)
+            {
+                var parts = g.AppId.Split('|');
+                var ps = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+                ps.ArgumentList.Add("-NoProfile"); ps.ArgumentList.Add("-Command"); ps.ArgumentList.Add("(Get-AppxPackage -Name '" + parts[0].Replace("'", "") + "' | Select-Object -First 1).PackageFamilyName");
+                using var p = Process.Start(ps)!; var pfn = p.StandardOutput.ReadToEnd().Trim(); p.WaitForExit(8000);
+                if (string.IsNullOrEmpty(pfn)) return false;
+                Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\\" + pfn + "!" + (parts.Length > 1 ? parts[1] : "Game")) { UseShellExecute = true });
+                return true;
+            }
             if (g.Exe != null) Process.Start(new ProcessStartInfo(g.Exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Exe) ?? "" });
             else if (g.AppId != null) Process.Start(new ProcessStartInfo("steam://rungameid/" + g.AppId) { UseShellExecute = true });
             else return false;
