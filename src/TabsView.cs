@@ -63,7 +63,6 @@ public class TabsView : Grid, IKeyHandler
 
     void Choose()
     {
-        if (Tabs[sel].name is "Store") { notice.Text = Tabs[sel].name + " is coming soon. Nothing is behind it yet."; return; }
         pick(sel);
     }
 
