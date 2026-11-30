@@ -38,6 +38,8 @@ public static class AppLibrary
     {
         var list = new List<AppEntry>();
         EnsureSample();
+        list.Add(new AppEntry("Web browser", "https://www.google.com", null, "Opens your default browser", true));
+        list.Add(new AppEntry("YouTube", "https://www.youtube.com/tv", null, "YouTube for the big screen", true));
         try
         {
             var mine = JsonSerializer.Deserialize<List<Mine>>(File.ReadAllText(ListFile)) ?? new();
