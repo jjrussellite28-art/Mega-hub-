@@ -84,20 +84,24 @@ public class MainWindow : Window
         {
             var row = new GameRowLook(st);
             row.OpenSettings = ShowSettings;
+            row.OpenApps = ShowApps;
             row.OpenGame = ShowGame;
             Content = row;
-            hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"));
+            hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"));
             return;
         }
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
+        look.OpenApps = ShowApps;
         if (look is ConsoleRowLook c0) c0.OpenGame = ShowGame;
         Content = look;
-        void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("LB", "PageUp", "Tab"), ("RB", "PageDown", "Tab"));
+        void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tab"), ("RB", "PageDown", "Tab"));
         BrowseHints();
         if (look is ConsoleRowLook crl)
             crl.MenuChanged = open => { if (open) hints.Set(("A", "Enter", "Choose"), ("B", "Esc", "Close")); else BrowseHints(); };
     }
+
+    void ShowApps() { Content = new AppsView(st, ShowLook, hints); }
 
     void ShowGame(Game g)
     {

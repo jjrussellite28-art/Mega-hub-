@@ -422,6 +422,7 @@ public class ConsoleRowLook : LookBase
         if (notifOpen) { if (key == Key.Escape || key == Key.Enter) CloseNotifications(); return; }
         if (menuOpen) { MenuKey(key); return; }
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
+        if (key == Key.X) { OpenApps?.Invoke(); return; }
         if (key == Key.PageUp || key == Key.Q) { SetTab(tab - 1); return; }
         if (key == Key.PageDown || key == Key.E) { SetTab(tab + 1); return; }
         if (TabNames[tab] == "News")
