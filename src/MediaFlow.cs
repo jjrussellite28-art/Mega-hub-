@@ -10,9 +10,10 @@ public class MediaFlow
     readonly Action<Control> show;
     readonly Action home;           // back to the Media tab
     readonly Action<string, string> play;   // play a direct link (link, name)
+    readonly Action<string> web;            // open a page in the built-in browser
 
-    public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string, string> play)
-    { this.s = s; this.hints = hints; this.show = show; this.home = home; this.play = play; }
+    public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string, string> play, Action<string> web)
+    { this.s = s; this.hints = hints; this.show = show; this.home = home; this.play = play; this.web = web; }
 
     public void Browse(string type)
     {
@@ -50,7 +51,12 @@ public class MediaFlow
         v = new PickView(s, name, "Streams from your add-ons.", false, back, it =>
         {
             var st = (StreamItem)it.Tag!;
-            if (!string.IsNullOrEmpty(st.Url)) { _ = Trakt.MarkWatched(s, type, id); play(st.Url!, name); }
+            if (!string.IsNullOrEmpty(st.Url))
+            {
+                _ = Trakt.MarkWatched(s, type, id);
+                _ = Task.Run(async () => { PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, type, id); Avalonia.Threading.Dispatcher.UIThread.Post(() => play(st.Url!, name)); });
+            }
+            else if (!string.IsNullOrEmpty(st.ExternalUrl)) web(st.ExternalUrl!);
             else v!.Say("This one is a torrent. It needs an add-on that is set up with your debrid service, so it hands back a normal link.");
         }, hints);
         show(v);
@@ -59,31 +65,59 @@ public class MediaFlow
         {
             v.Say("Asking your add-ons...");
             var list = await StremioAddons.Streams(s.Addons, type, id);
-            v.SetItems(list.Select(x => new PickItem(x.Title, x.Source + (string.IsNullOrEmpty(x.Url) ? "  ·  torrent (needs debrid add-on)" : "  ·  link"), null, x)).ToList(), "No streams found for this title.");
+            v.SetItems(list.Select(x => new PickItem(x.Title, x.Source + (!string.IsNullOrEmpty(x.Url) ? "  ·  link" : !string.IsNullOrEmpty(x.ExternalUrl) ? "  ·  opens a website" : "  ·  torrent (needs debrid add-on)"), null, x)).ToList(), "No streams found for this title.");
         });
     }
+
+    int addonTab;   // 0 installed, 1 official, 2 community
+    static readonly string[] TabNames = { "Installed", "Official", "Community" };
 
     public void AddonList()
     {
         PickView? v = null;
-        v = new PickView(s, "Add-ons", "Add-ons give your streams. Stremio keeps a public list of them. You choose what to add.", false, home, it =>
+        List<AddonInfo> community = new();
+        bool loaded = false;
+
+        void Fill()
         {
-            switch (it.Tag as string)
+            v!.SetTitle("Add-ons  ·  " + TabNames[addonTab], addonTab == 0 ? "A turns one on or off, Y removes it." : "A adds one. Add-ons are links you choose yourself.");
+            var l = new List<PickItem>();
+            if (addonTab == 0)
             {
-                case "rec": AddonBrowse(true); break;
-                case "all": AddonBrowse(false); break;
-                case "mine": AddonMine(); break;
-                case "link": v!.AskText("Paste the add-on address, then choose Done", async text => await Install(v, text)); break;
+                l.Add(new PickItem("+ Add addon", "Paste an add-on address (stremio:// or https://)", null, "link"));
+                foreach (var a in s.Addons)
+                    l.Add(new PickItem(a.Name, (a.Enabled ? "ON" : "OFF") + (a.Badges().Length > 0 ? "   ·   " + a.Badges() : ""), null, a));
+                v.SetItems(l);
+            }
+            else if (addonTab == 1)
+            {
+                foreach (var o in StremioAddons.Official) l.Add(Row(o));
+                v.SetItems(l);
+            }
+            else
+            {
+                if (!loaded) { v.SetItems(new(), "Loading Stremio's public list..."); return; }
+                v.SetItems(community.Select(Row).ToList(), "Could not load the list. Check your internet.");
+            }
+        }
+
+        PickItem Row(AddonInfo x) => new(x.Name + (s.Addons.Any(a => a.Base == x.Base) ? "   (added)" : ""),
+            string.Join(" · ", new[] { x.Streams ? "STREAMS" : null, x.Subs ? "SUBTITLES" : null, x.Catalog ? "LISTS" : null, x.NeedsDebrid ? "NEEDS DEBRID" : null }.Where(y => y != null)) + (x.Desc.Length > 0 ? "  —  " + x.Desc : ""), null, x);
+
+        v = new PickView(s, "Add-ons", "", false, home, it =>
+        {
+            if (it.Tag is string) { v!.AskText("Paste the add-on address, then choose Done", async text => { await Install(v, text); Fill(); }); return; }
+            if (it.Tag is AddonLink a) { a.Enabled = !a.Enabled; s.Save(); var keep = addonTab; Fill(); return; }
+            if (it.Tag is AddonInfo x)
+            {
+                if (s.Addons.Any(y => y.Base == x.Base)) { v!.Say(x.Name + " is already added."); return; }
+                s.Addons.Add(x.ToLink()); s.Save(); Fill(); v!.Say("Added " + x.Name + ".");
             }
         }, hints);
-        show(v);
-        v.SetItems(new List<PickItem>
-        {
-            new("Recommended", "Add-ons that give streams (from Stremio's public list)", null, "rec"),
-            new("Community add-ons", "Everything on Stremio's public list", null, "all"),
-            new("My add-ons (" + s.Addons.Count + ")", "Installed. X removes the selected one", null, "mine"),
-            new("Add by link", "Paste an add-on address (stremio:// or https://)", null, "link"),
-        });
+        v.OnX = () => { addonTab = (addonTab + 1) % 3; Fill(); if (addonTab == 2 && !loaded) _ = Task.Run(async () => { community = await StremioAddons.Collection(); loaded = true; Avalonia.Threading.Dispatcher.UIThread.Post(Fill); }); };
+        v.OnY = () => { if (addonTab == 0 && v!.Current?.Tag is AddonLink a) { s.Addons.Remove(a); s.Save(); Fill(); } };
+        v.SetCustomHints(("A", "Enter", "Open / add"), ("X", "X", "Installed / Official / Community"), ("Y", "Y", "Remove"), ("B", "Esc", "Back"));
+        show(v); Fill();
     }
 
     async Task Install(PickView v, string text)
@@ -91,38 +125,10 @@ public class MediaFlow
         var b = StremioAddons.NormalizeBase(text);
         if (b == null) { v.Say("That is not a web address."); return; }
         v.Say("Checking the add-on...");
-        var name = await StremioAddons.ManifestName(b);
-        if (name == null) { v.Say("Could not read that add-on. Check the address."); return; }
-        if (s.Addons.Any(a => a.Base == b)) { v.Say(name + " is already added."); return; }
-        s.Addons.Add(new AddonLink { Name = name, Base = b }); s.Save(); v.Say("Added " + name + ".");
-    }
-
-    void AddonMine()
-    {
-        PickView? v = null;
-        void Refresh() => v!.SetItems(s.Addons.Select(a => new PickItem(a.Name, a.Base, null, a)).ToList(), "No add-ons yet. Open Recommended or Community add-ons to add some.");
-        v = new PickView(s, "My add-ons", "Press X to remove the selected one.", false, AddonList, _ => { }, hints, null, "Remove");
-        v.OnX = () => { if (v!.Current?.Tag is AddonLink a) { s.Addons.Remove(a); s.Save(); Refresh(); } };
-        show(v); Refresh();
-    }
-
-    void AddonBrowse(bool streamsOnly)
-    {
-        PickView? v = null;
-        v = new PickView(s, streamsOnly ? "Recommended" : "Community add-ons", "Press A on one to add it.", false, AddonList, it =>
-        {
-            var a = (AddonInfo)it.Tag!;
-            if (s.Addons.Any(x => x.Base == a.Base)) { v!.Say(a.Name + " is already added."); return; }
-            s.Addons.Add(new AddonLink { Name = a.Name, Base = a.Base }); s.Save(); v!.Say("Added " + a.Name + ".");
-        }, hints);
-        show(v);
-        _ = Task.Run(async () =>
-        {
-            v.Say("Loading Stremio's list...");
-            var l = await StremioAddons.Collection();
-            if (streamsOnly) l = l.Where(x => x.Streams).ToList();
-            v.SetItems(l.Select(x => new PickItem(x.Name, string.Join(" · ", new[] { x.Streams ? "streams" : null, x.Catalog ? "lists" : null, x.Subs ? "subtitles" : null }.Where(y => y != null)) + (x.Desc.Length > 0 ? "  —  " + x.Desc : ""), null, x)).ToList(), "Could not load the list. Check your internet.");
-        });
+        var info = await StremioAddons.Manifest(b);
+        if (info == null) { v.Say("Could not read that add-on. Check the address."); return; }
+        if (s.Addons.Any(a => a.Base == b)) { v.Say(info.Name + " is already added."); return; }
+        s.Addons.Add(info.ToLink()); s.Save(); v.Say("Added " + info.Name + ".");
     }
 
     public void TraktHome()

@@ -166,7 +166,7 @@ public class MainWindow : Window
 
     void ShowMedia()
     {
-        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, PlayMedia);
+        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, PlayMedia, u => Content = new BrowserView(st, u, ShowMedia, hints));
         Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
         {
             if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }

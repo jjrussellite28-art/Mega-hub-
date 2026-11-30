@@ -3,12 +3,23 @@ using System.Text.Json;
 
 namespace MegaHubPlus;
 
-public class AddonLink { public string Name { get; set; } = ""; public string Base { get; set; } = ""; }
+public class AddonLink
+{
+    public string Name { get; set; } = ""; public string Base { get; set; } = "";
+    public bool Enabled { get; set; } = true;
+    public bool Known { get; set; }      // flags below were read from its manifest
+    public bool Streams { get; set; } public bool Subs { get; set; } public bool Catalog { get; set; } public bool NeedsDebrid { get; set; }
+    public string Badges() => string.Join(" · ", new[] { Streams ? "STREAMS" : null, Subs ? "SUBTITLES" : null, Catalog ? "LISTS" : null, NeedsDebrid ? "NEEDS DEBRID" : null }.Where(x => x != null));
+}
 
 public record Meta(string Id, string Type, string Name, string? Poster, string? Description, string? Year);
 public record Episode(string Id, string Title, int Season, int Number);
-public record AddonInfo(string Name, string Base, string Desc, bool Streams, bool Subs, bool Catalog);
-public record StreamItem(string Source, string Title, string? Url, string? InfoHash);
+public record AddonInfo(string Name, string Base, string Desc, bool Streams, bool Subs, bool Catalog)
+{
+    public bool NeedsDebrid => Desc.Contains("debrid", StringComparison.OrdinalIgnoreCase);
+    public AddonLink ToLink() => new() { Name = Name, Base = Base, Known = true, Streams = Streams, Subs = Subs, Catalog = Catalog, NeedsDebrid = NeedsDebrid };
+}
+public record StreamItem(string Source, string Title, string? Url, string? InfoHash, string? ExternalUrl = null);
 
 // Talks to Stremio-style add-ons: plain web addresses that return JSON lists. The app ships with Cinemeta (the public catalogue) only;
 // any other add-on is a link the person adds themselves.
@@ -41,13 +52,29 @@ static class StremioAddons
         catch (Exception ex) { AppLog.Write("addon get: " + ex.Message); return null; }
     }
 
-    // reads the add-on's name from its manifest, so the list shows something readable
-    public static async Task<string?> ManifestName(string baseUrl)
+    // reads an add-on's manifest: name and what it offers
+    public static async Task<AddonInfo?> Manifest(string baseUrl)
     {
         var j = await Get(baseUrl + "/manifest.json");
         if (j == null || j.Value.ValueKind != JsonValueKind.Object) return null;
-        return j.Value.TryGetProperty("name", out var n) ? n.GetString() ?? "Add-on" : "Add-on";
+        var m = j.Value;
+        bool st = false, su = false, ca = false;
+        if (m.TryGetProperty("resources", out var rs) && rs.ValueKind == JsonValueKind.Array)
+            foreach (var r in rs.EnumerateArray())
+            {
+                var rn = r.ValueKind == JsonValueKind.String ? r.GetString() : Str(r, "name");
+                if (rn == "stream") st = true; else if (rn == "subtitles") su = true; else if (rn == "catalog") ca = true;
+            }
+        if (m.TryGetProperty("catalogs", out var cs) && cs.ValueKind == JsonValueKind.Array && cs.GetArrayLength() > 0) ca = true;
+        return new AddonInfo(Str(m, "name") ?? "Add-on", baseUrl, Str(m, "description") ?? "", st, su, ca);
     }
+
+    // add-ons made by Stremio itself
+    public static readonly AddonInfo[] Official =
+    {
+        new("OpenSubtitles v3", "https://opensubtitles-v3.strem.io", "Subtitles for movies and series.", false, true, false),
+        new("WatchHub", "https://watchhub.strem.io", "Shows which streaming services carry a title (opens their site).", true, false, false),
+    };
 
     static string? Str(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
@@ -91,7 +118,7 @@ static class StremioAddons
     public static async Task<List<StreamItem>> Streams(IEnumerable<AddonLink> addons, string type, string id)
     {
         var all = new List<StreamItem>();
-        var jobs = addons.Select(async a =>
+        var jobs = addons.Where(a => a.Enabled && (!a.Known || a.Streams)).Select(async a =>
         {
             var j = await Get($"{a.Base}/stream/{type}/{Uri.EscapeDataString(id)}.json");
             var got = new List<StreamItem>();
@@ -99,7 +126,7 @@ static class StremioAddons
                 foreach (var s in ss.EnumerateArray())
                 {
                     var title = (Str(s, "title") ?? Str(s, "description") ?? Str(s, "name") ?? "Stream").Replace("\n", " · ");
-                    got.Add(new StreamItem(a.Name, title, Str(s, "url"), Str(s, "infoHash")));
+                    got.Add(new StreamItem(a.Name, title, Str(s, "url"), Str(s, "infoHash"), Str(s, "externalUrl")));
                     if (got.Count >= 40) break;
                 }
             return got;
@@ -131,5 +158,27 @@ static class StremioAddons
             list.Add(new AddonInfo(name, b, Str(m, "description") ?? "", st, su, ca));
         }
         return list;
+    }
+
+    // subtitle links from your subtitle add-ons (English first), at most 3
+    public static async Task<List<string>> Subtitles(IEnumerable<AddonLink> addons, string type, string id)
+    {
+        var found = new List<(string url, bool eng)>();
+        var jobs = addons.Where(a => a.Enabled && (!a.Known || a.Subs)).Select(async a =>
+        {
+            var j = await Get($"{a.Base}/subtitles/{type}/{Uri.EscapeDataString(id)}.json");
+            var got = new List<(string, bool)>();
+            if (j != null && j.Value.TryGetProperty("subtitles", out var ss) && ss.ValueKind == JsonValueKind.Array)
+                foreach (var s in ss.EnumerateArray())
+                {
+                    var u = Str(s, "url"); if (u == null) continue;
+                    var l = (Str(s, "lang") ?? "").ToLowerInvariant();
+                    got.Add((u, l.StartsWith("en")));
+                    if (got.Count >= 12) break;
+                }
+            return got;
+        }).ToList();
+        foreach (var r in await Task.WhenAll(jobs)) found.AddRange(r);
+        return found.OrderByDescending(f => f.eng).Select(f => f.url).Take(3).ToList();
     }
 }
