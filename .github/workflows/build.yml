@@ -65,6 +65,14 @@ jobs:
             Write-Host "Anime4K files: $($n.Count)"
             $n | Copy-Item -Destination out-mpv\mpv\shaders\
           } catch { Write-Host "Anime4K failed: $_" }
+          try {
+            gh release download 1.1 -R igv/FSRCNN-TensorFlow -p 'FSRCNNX_x2_8-0-4-1.glsl' -D out-mpv\mpv\shaders --clobber
+            Write-Host "FSRCNNX header:"
+            Get-Content out-mpv\mpv\shaders\FSRCNNX_x2_8-0-4-1.glsl -TotalCount 25
+          } catch { Write-Host "FSRCNNX failed: $_" }
+          Write-Host "mpv license files:"
+          Get-ChildItem mpv-tmp -Recurse | Where-Object { $_.Name -match 'LICENSE|COPYING' } | Select-Object -ExpandProperty FullName
+          Copy-Item a4k-src\LICENSE out-mpv\mpv\shaders\LICENSE-Anime4K.txt -ErrorAction SilentlyContinue
           Get-ChildItem -Recurse out-mpv | Select-Object -First 40 FullName
 
       - name: Build installer
