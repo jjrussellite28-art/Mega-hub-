@@ -27,14 +27,14 @@ class WebViewHost : NativeControlHost
 
     public CoreWebView2? Web => ctl?.CoreWebView2;
 
-    protected override IPlatformHandle CreateNativeControl(IPlatformHandle parent)
+    protected override IPlatformHandle CreateNativeControlCore(IPlatformHandle parent)
     {
         child = CreateWindowEx(0, "static", "", 0x40000000 | 0x10000000 | 0x02000000, 0, 0, 10, 10, parent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         _ = InitAsync();
         return new PlatformHandle(child, "HWND");
     }
 
-    protected override void DestroyNativeControl(IPlatformHandle control)
+    protected override void DestroyNativeControlCore(IPlatformHandle control)
     {
         try { ctl?.Close(); } catch { }
         ctl = null;
