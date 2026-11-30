@@ -37,3 +37,14 @@ AMD: Radeon cards and Ryzen processors with Radeon graphics use AMD's own driver
 - Home is an Apps-style page with random apps and shortcuts. Games shows only games. Media shows only media. YouTube shows only YouTube, and so on.
 - Open question: replace the Tabs screen (LB) with the logo menu, or keep both.
 - Open question: an optional "ask me which mode each time I start" screen, like the one in the old Mega Hub fork.
+
+## Feedback list (nothing here gets built until the owner says "build")
+Rule: I do not build or change the app until the owner says build. Every item is placed where the owner says, not where I guess.
+1. Keep the owner's real name out of the repo. Use the GitHub username (jjrussellite28-art) or the Reddit username. Files that still have it: CREDITS.md, THIRD-PARTY.txt, BUILD_STATUS.md, src/CreditsView.cs, docs/old-megahub. Waiting for a yes before changing them.
+2. Logo menu and section pages (see the idea above): decide where it lives and what replaces the Tabs screen.
+3. Posters: the 4:3 and 16:9 shapes seem stuck and the pictures cannot be moved (Playnite can). Need to see it and agree on how it should work.
+4. Credits screen should be widescreen (a first version is already pushed: wider and taller). Check it.
+5. Animation speed setting: may not be needed. Decide later. Do not add 45 / 60 yet.
+6. Placement review: go through the things added this stretch and ask where each belongs (Plugins rows in Settings, Stores tab, YouTube keys such as LB / RB / Start, Ask where to go at start, graphics card row, NVIDIA app row).
+7. "Ask where to go at start": check that it is what the owner meant.
+8. Still to test: everything in BUILD_STATUS.md under Beta 1.1.
