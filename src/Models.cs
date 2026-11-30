@@ -105,9 +105,7 @@ public class AppSettings
     public string? IgdbId { get; set; }
     public string? IgdbSecret { get; set; }
 
-    static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "MegaHubPlus", "settings.json");
+    static string FilePath => Profiles.SettingsPath;
 
     public static AppSettings Load()
     {

@@ -48,8 +48,18 @@ public class MainWindow : Window
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         if (Startup.SafeMode) ShowSafe();
+        else if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
         else if (!st.SetupDone) ShowSetup();
         else ShowLook();
+    }
+
+    // who is playing? only shown when there is more than one profile
+    void ShowProfilePicker()
+    {
+        PickView? v = null;
+        v = new PickView(st, "Who is playing?", "Pick a profile.", false, () => { }, it => { var n = (string)it.Tag!; if (n == Profiles.Active) { if (!st.SetupDone) ShowSetup(); else ShowLook(); } else Profiles.SwitchTo(n); }, hints);
+        Content = v;
+        v.SetItems(Profiles.Names.Select(n => new PickItem(n, n == Profiles.Active ? "Last used" : "", null, n)).ToList(), "");
     }
 
     // Windows desktop <-> Mega Hub +. Leaves the app running in the background.
