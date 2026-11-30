@@ -23,6 +23,8 @@ jobs:
         run: >
           dotnet publish src/MegaHubPlus.csproj -c Release -r win-x64
           --self-contained true
+          -p:Version=0.1.${{ github.run_number }}
+          -p:InformationalVersion=0.1.${{ github.run_number }}+${{ github.sha }}
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -o out
