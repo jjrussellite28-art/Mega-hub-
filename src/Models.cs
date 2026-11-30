@@ -50,6 +50,9 @@ public class AppSettings
     public bool UseSteam { get; set; } = true;
     public bool UseEpic { get; set; } = true;
     public bool UseGog { get; set; } = true;
+    public bool UseXbox { get; set; } = true;
+    public bool UseUbisoft { get; set; } = true;
+    public bool UseEa { get; set; } = true;
     public List<string> GameFolders { get; set; } = new();
     public List<string> Favorites { get; set; } = new();
     // your own shortcut words: type # then the word. Action: open:Apps, open:Settings, open:Home, say:text, or a program/link
