@@ -57,6 +57,8 @@ public class MainWindow : Window
     // opened from a running game with View + Menu held on the pad
     void ShowControlCenter()
     {
+        // only from other programs and games; inside Mega Hub + itself the normal screens and buttons are used
+        if (IsActive) return;
         var g = GameLibrary.Running;
         if (g != null && !GameLibrary.IsRunning(g)) g = null;
         if (g != null) DiscordTools.RememberGame(g);
