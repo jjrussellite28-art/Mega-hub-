@@ -75,3 +75,5 @@ Rule: I do not build or change the app until the owner says build. Every item is
  - Game page Settings: it should not only be about pictures. Put real game options in it, like other launchers (favorite, hide, rename, launch options, install folder, uninstall or install, play time, notes). Pictures are not changed there.
  - Pictures: the owner will make the game pictures like the media pictures, in one go with a different app, later. No picture settings needed for now.
  Ask where each option goes before building.
+30. IDEAS (not decided), game posters: small optional badges on the poster that can be turned off in Settings: game rating, and an input tag (controller / keyboard and mouse only / both). Where the data comes from: Steam's store data lists controller support, to check. Other stores may not say.
+31. IDEA (not decided): PlayStation 5 (DualSense) features: use the light bar, rumble and the mic in Mega Hub + menus. Adaptive triggers and the mic inside games only work if the game supports them, so the app cannot add them to games. Needs research (how Windows talks to the DualSense) before promising anything.
