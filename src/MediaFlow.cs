@@ -301,7 +301,6 @@ public class MediaFlow
                 new("Jellyfin and Emby", string.IsNullOrEmpty(s.JfToken) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "jf"),
                 new("Live TV (IPTV)", string.IsNullOrEmpty(s.IptvUrl) ? "Not set. Press A and paste your M3U playlist link" : "Playlist saved. Open Live TV from the Media tab", null, "iptv"),
                 new("TMDB (studios and networks)", string.IsNullOrEmpty(s.TmdbKey) ? "Not set. Press A and paste your own free TMDB API key" : "Connected", null, "tmdb"),
-                new("PikPak", "Not possible yet: PikPak has no public sign-in for apps", null, "later"),
                 new("Trakt", "Open Trakt in the Media tab", null, "later"),
             });
         }
