@@ -40,6 +40,7 @@ public class MainWindow : Window
         GameLibrary.Configure(st); Igdb.Init(st); _ = Weather.RefreshAsync(st); Sgdb.Init(st); _ = Sgdb.PrefetchAsync(GameLibrary.Games);
         _ = Igdb.PrefetchAsync(GameLibrary.Games);
         GameRowStyle.ThemeIndex = st.Theme; Sfx.On = !st.SoundsOff; if (!Startup.Smoke) Sfx.MusicStart(st.MusicOn);
+        Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();

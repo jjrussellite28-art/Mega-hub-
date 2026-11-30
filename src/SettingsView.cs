@@ -207,6 +207,8 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("NordVPN connect", "", () => { status.Text = PcTools.Vpn(true); Build(); }));
                 r.Add(new("NordVPN disconnect", "", () => { status.Text = PcTools.Vpn(false); Build(); }));
                 r.Add(new("Windows Security quick scan", "", () => { status.Text = PcTools.QuickScan(); Build(); }));
+                r.Add(Pick("Emergency keys (hold 1.5 s to close)", Hatch.KillNames, s.KillKeys, i => { s.KillKeys = i; Hatch.Kill = i; s.Save(); }));
+                r.Add(new("Second screen helper", SecondScreenWindow.Current != null ? "On" : "Off", () => { status.Text = SecondScreenWindow.Toggle((TopLevel.GetTopLevel(this) as Window)!, SecondScreenWindow.Current == null); Build(); }));
                 r.Add(new("Windows desktop", "Ctrl + Alt + F12 brings Mega Hub + back", () => toggleDesktop?.Invoke()));
                 r.Add(new("Shortcut words", "Type # and a word anywhere", () => { openCodes?.Invoke(); }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
