@@ -54,12 +54,6 @@ jobs:
           Copy-Item mpv-tmp\mpv.exe out-mpv\mpv\
           Get-ChildItem mpv-tmp -Filter *.dll | Copy-Item -Destination out-mpv\mpv\
           try {
-            git clone --depth 1 https://github.com/agyild/FSR fsr-src
-            $f = Get-ChildItem fsr-src -Recurse -Filter FSR.glsl | Select-Object -First 1
-            Write-Host "FSR file: $($f.FullName)"
-            Copy-Item $f.FullName out-mpv\mpv\shaders\FSR.glsl
-          } catch { Write-Host "FSR failed: $_" }
-          try {
             git clone --depth 1 https://github.com/bloc97/Anime4K a4k-src
             $n = Get-ChildItem a4k-src -Recurse -Filter 'Anime4K_*.glsl'
             Write-Host "Anime4K files: $($n.Count)"
