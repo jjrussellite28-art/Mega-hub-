@@ -93,6 +93,7 @@ class MpvHost : NativeControlHost
 // Pad: A pause, D-pad left/right jump 10 s, up/down volume, LB/RB jump a minute, X upscaling, Y subtitles, Start audio track, B close.
 public class PlayerView : Grid, IKeyHandler
 {
+    public static List<string> PendingSubs = new();
     readonly MpvHost host;
     readonly Action close;
     readonly StackPanel box = new() { IsVisible = false };
@@ -116,7 +117,9 @@ public class PlayerView : Grid, IKeyHandler
             if (e.Key == Key.Enter) { e.Handled = true; Commit(); }
             else if (e.Key == Key.Escape) { e.Handled = true; CloseBox(); }
         };
+        var subs = PendingSubs; PendingSubs = new();
         host = new MpvHost(source);
+        if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
         Grid.SetRow(host, 2); Children.Add(host);
         hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));
     }

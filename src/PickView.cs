@@ -63,15 +63,19 @@ public class PickView : Grid, IKeyHandler
     }
 
     readonly string? extraHint;
+    (string, string, string)[]? customHints;
+    public void SetTitle(string head, string note) { Dispatcher.UIThread.Post(() => { title.Text = head; sub.Text = note; }); }
+    public void SetCustomHints(params (string, string, string)[] h) { customHints = h; SetHints(); }
     void SetHints()
     {
+        if (customHints != null) { hints.Set(customHints); return; }
         var l = new List<(string, string, string)> { ("A", "Enter", "Open"), ("B", "Esc", "Back") };
         if (onSearch != null) l.Insert(1, ("Y", "Y", "Search"));
         if (extraHint != null) l.Insert(1, ("X", "X", extraHint));
         hints.Set(l.ToArray());
     }
 
-    public Action? OnX;
+    public Action? OnX, OnY;
 
     public void Say(string text) => Dispatcher.UIThread.Post(() => { notice.Text = text; });
 
@@ -140,6 +144,7 @@ public class PickView : Grid, IKeyHandler
     {
         if (search.IsOpen) { search.OnKey(key); return; }
         if (key == Key.Escape || key == Key.Back) { back(); return; }
+        if (key == Key.Y && OnY != null) { OnY(); return; }
         if (key == Key.Y && onSearch != null) { AskText("Search, then choose Done", _ => { }); return; }
         if (key == Key.X && OnX != null) { OnX(); return; }
         int n = items.Count; if (n == 0) return;

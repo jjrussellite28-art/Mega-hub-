@@ -22,3 +22,5 @@ LIBRARIES
 - Avalonia UI (MIT), Microsoft.Web.WebView2 (Microsoft license), .NET 8 (MIT). See CREDITS.md for the rest.
 
 Mega Hub + is not affiliated with or endorsed by any of the above.
+
+TAKE-DOWN PROMISE: if you are the creator of Stremio, Trakt, an add-on, or any other part used here and you do not want it used this way, contact Jake on GitHub (jjrussellite28-art) and it will be removed right away.

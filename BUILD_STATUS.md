@@ -201,4 +201,4 @@ Media features and broader store integrations can follow after the first tester 
 - Media: Recent tiles (last 8 played; replay). Untested.
 - Player: resumes where you stopped (mpv watch-later). Untested.
 - Player: FSRCNNX upscaling mode (4 modes on X). Credits + THIRD-PARTY.txt updated. Untested.
-- Media: Add-ons screen now has Recommended (add-ons that give streams), Community add-ons (Stremio's public list, loaded live), My add-ons, Add by link. Untested.
+- Media: Add-ons screen like Nuvio: Installed / Official / Community (X switches), ON/OFF toggle, badges STREAMS / SUBTITLES / LISTS / NEEDS DEBRID, Y removes. Subtitle add-ons feed the player automatically. WatchHub links open in the browser. Untested.
