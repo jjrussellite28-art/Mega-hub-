@@ -31,6 +31,8 @@ class MpvHost : NativeControlHost
     readonly string source, pipeName = "megahubplus-mpv-" + Environment.ProcessId;
     public Action<string>? Failed;
     public List<string> Extra = new();
+    public volatile float Pos, Dur;
+    CancellationTokenSource? pollCts;
 
     public MpvHost(string source) { this.source = source; }
 
@@ -59,6 +61,17 @@ class MpvHost : NativeControlHost
             foreach (var a in Extra) psi.ArgumentList.Add(a);
             psi.ArgumentList.Add("--"); psi.ArgumentList.Add(source);
             proc = Process.Start(psi);
+            pollCts = new CancellationTokenSource(); var ct = pollCts.Token;
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(4000);
+                while (!ct.IsCancellationRequested)
+                {
+                    SendRaw("{\"command\":[\"get_property\",\"time-pos\"],\"request_id\":101}");
+                    SendRaw("{\"command\":[\"get_property\",\"duration\"],\"request_id\":102}");
+                    try { await Task.Delay(8000, ct); } catch { break; }
+                }
+            });
         }
         catch (Exception ex) { AppLog.Write("mpv start: " + ex.Message); Failed?.Invoke("The player could not start."); }
         return new PlatformHandle(child, "HWND");
@@ -66,6 +79,7 @@ class MpvHost : NativeControlHost
 
     protected override void DestroyNativeControlCore(IPlatformHandle control)
     {
+        try { pollCts?.Cancel(); } catch { }
         Send("quit-watch-later");
         try { pipe?.Dispose(); } catch { }
         try { if (proc != null && !proc.WaitForExit(800)) proc.Kill(true); } catch { }
@@ -86,8 +100,9 @@ class MpvHost : NativeControlHost
                     if (pipe == null || !pipe.IsConnected)
                     {
                         pipe?.Dispose();
-                        pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out);
+                        pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
                         pipe.Connect(3000);
+                        var pp = pipe; _ = Task.Run(() => ReadLoop(pp));
                     }
                     var json = "{\"command\":[" + string.Join(",", cmd.Select(c => System.Text.Json.JsonSerializer.Serialize(c))) + "]}\n";
                     var b = Encoding.UTF8.GetBytes(json);
@@ -97,6 +112,45 @@ class MpvHost : NativeControlHost
             catch (Exception ex) { AppLog.Write("mpv ipc: " + ex.Message); }
         });
     }
+
+    // sends a ready-made JSON line (used for position questions)
+    void SendRaw(string json)
+    {
+        try
+        {
+            lock (this)
+            {
+                if (pipe == null || !pipe.IsConnected)
+                {
+                    pipe?.Dispose();
+                    pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+                    pipe.Connect(3000);
+                    var pp = pipe; _ = Task.Run(() => ReadLoop(pp));
+                }
+                var b = Encoding.UTF8.GetBytes(json + "\n");
+                pipe.Write(b, 0, b.Length); pipe.Flush();
+            }
+        }
+        catch (Exception ex) { AppLog.Write("mpv ipc: " + ex.Message); }
+    }
+
+    async Task ReadLoop(NamedPipeClientStream p)
+    {
+        try
+        {
+            using var rd = new StreamReader(p, Encoding.UTF8, false, 4096, true);
+            string? line;
+            while ((line = await rd.ReadLineAsync()) != null)
+            {
+                if (!line.Contains("request_id")) continue;
+                using var d = System.Text.Json.JsonDocument.Parse(line);
+                var r = d.RootElement;
+                if (!r.TryGetProperty("request_id", out var rid) || !r.TryGetProperty("data", out var dt) || dt.ValueKind != System.Text.Json.JsonValueKind.Number) continue;
+                if (rid.GetInt32() == 101) Pos = (float)dt.GetDouble(); else if (rid.GetInt32() == 102) Dur = (float)dt.GetDouble();
+            }
+        }
+        catch { }
+    }
 }
 
 // Pad: A pause, D-pad left/right jump 10 s, up/down volume, LB/RB jump a minute, X upscaling, Y subtitles, Start audio track, B close.
@@ -104,6 +158,16 @@ public class PlayerView : Grid, IKeyHandler
 {
     public static List<string> PendingSubs = new();
     public static List<string> PendingArgs = new();
+    // set by the title page: (settings, type, id) so Trakt hears start and stop with real progress
+    public static (AppSettings s, string type, string id)? PendingScrobble;
+    (AppSettings s, string type, string id)? scrobble;
+    void Stop()
+    {
+        if (scrobble == null) return;
+        var sc = scrobble.Value; scrobble = null;
+        double pct = host.Dur > 1 ? Math.Clamp(host.Pos * 100.0 / host.Dur, 0, 100) : 0;
+        _ = Trakt.Scrobble(sc.s, "stop", sc.type, sc.id, pct);
+    }
     readonly MpvHost host;
     readonly Action close;
     readonly StackPanel box = new() { IsVisible = false };
@@ -127,6 +191,8 @@ public class PlayerView : Grid, IKeyHandler
             if (e.Key == Key.Enter) { e.Handled = true; Commit(); }
             else if (e.Key == Key.Escape) { e.Handled = true; CloseBox(); }
         };
+        scrobble = PendingScrobble; PendingScrobble = null;
+        if (scrobble != null) _ = Trakt.Scrobble(scrobble.Value.s, "start", scrobble.Value.type, scrobble.Value.id, 0);
         var subs = PendingSubs; PendingSubs = new();
         host = new MpvHost(source) { Extra = PendingArgs }; PendingArgs = new();
         if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
@@ -192,7 +258,7 @@ public class PlayerView : Grid, IKeyHandler
             case Key.S: host.Send("cycle", "audio"); break;
             case Key.L: OpenBox(); break;
             case Key.M: host.Send("cycle", "mute"); break;
-            case Key.Escape: case Key.Back: close(); break;
+            case Key.Escape: case Key.Back: Stop(); close(); break;
         }
     }
 }
