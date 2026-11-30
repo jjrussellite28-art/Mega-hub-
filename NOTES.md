@@ -54,3 +54,5 @@ Rule: I do not build or change the app until the owner says build. Every item is
 12. Web browser: the owner likes how clean it is and that the mouse works on pages. The "Tubi is better on the app" bar is Tubi's own website banner, not ours.
 13. Shell mode: check that the browser goes full screen with no top bar, and that no Windows taskbar shows. The shell taskbar replacement ("Mega Couch") still has to be made.
 14. Windows Xbox Game Bar pops up over Mega Hub + (photo: "Launch a game with controller" tip). Add a setup step and a Settings row to turn it off (the Xbox button opening Game Bar, plus the Game Bar itself) so it does not cover our own controller menu. It changes a Windows setting, so it must ask first and be reversible. Ask where it goes.
+15. Hide the mouse pointer while the controller is being used, and show it again as soon as the mouse moves.
+16. The button hints at the bottom (A Open, X Remove link, B Back) look good to the owner, but the button badges are rounded squares. Real controller buttons are round, so decide whether to make them circles.
