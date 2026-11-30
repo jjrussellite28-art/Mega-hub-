@@ -20,3 +20,8 @@ Mega Hub +'s own code is original work, released under GPL-3.0 (see LICENSE).
 - Player and upscaling shaders: mpv (GPL), Anime4K (MIT), FSRCNNX (LGPL-3.0+). See THIRD-PARTY.txt.
 
 - Full list of third-party software and licences: THIRD-PARTY.txt (shown in the app under Credits).
+
+## Added with the Media tab
+- **TMDB** — This product uses the TMDB API but is not endorsed or certified by TMDB. Used only if you add your own free key.
+- **rclone** (MIT, Copyright (C) 2012 Nick Craig-Wood) — the PikPak sign-in steps were learned from its open-source PikPak backend and written fresh. Full notice in THIRD-PARTY.txt.
+- AllDebrid, Premiumize, Jellyfin, Emby, WebDAV, PikPak and Easynews are your own accounts and servers. Nothing from them is bundled.
