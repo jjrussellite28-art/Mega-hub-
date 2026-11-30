@@ -13,6 +13,7 @@ public static class PcTools
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
 
     public static bool MouseOn { get; private set; }
+    public static bool RightClick = true;
     public static Action<string>? Say;
     static DispatcherTimer? timer;
     static bool comboWas, aWas, bWas;
@@ -30,6 +31,7 @@ public static class PcTools
     public static void ToggleMouse()
     {
         MouseOn = !MouseOn;
+        if (!RightClick) return;   // inside the browser: no message
         Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right stick scrolls, A click, B right-click). Click both sticks to turn off." : "Controller mouse OFF");
     }
 
@@ -54,7 +56,7 @@ public static class PcTools
             if ((x != 0 || y != 0) && GetCursorPos(out var p)) SetCursorPos(p.X + (int)Math.Round(x * 24), p.Y + (int)Math.Round(y * 24));
             bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;
             if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
-            if (r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
+            if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
             aWas = a; bWas = r;
             if (++ticks % 3 == 0)
             {

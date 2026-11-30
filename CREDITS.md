@@ -1,0 +1,18 @@
+# Credits and licences
+
+Mega Hub +'s own code is original work, released under GPL-3.0 (see LICENSE).
+
+## Made by
+- **Jake (Russellite Studio)**: the idea, the direction and the testing.
+- **Claude** (an AI made by Anthropic): wrote the code from Jake's instructions. Design mock-ups by **ChatGPT** (OpenAI).
+
+## Inspiration
+- **CouchHUD** by kewe87 (https://github.com/kewe87/CouchHUD) and **Playnite** (https://playnite.link) inspired the look and the library features. Mega Hub + is a separate app with its own code and is not affiliated with or endorsed by either.
+
+## Parts used
+- **Avalonia UI** (MIT): the user interface. https://avaloniaui.net
+- **Silk.NET** (MIT): controller input through SDL. https://github.com/dotnet/Silk.NET
+- **Microsoft Edge WebView2**: the web engine of the built-in browser. Free to use and redistribute under Microsoft's WebView2 licence terms. https://developer.microsoft.com/microsoft-edge/webview2/
+- **Open-Meteo** (CC BY 4.0): weather data and city search. https://open-meteo.com
+- **SteamGridDB** and **IGDB** (Twitch): optional game pictures and descriptions, with your own keys. Pictures belong to their artists and owners.
+- **Steam**, **Epic Games**, **GOG**, **Xbox**, **PlayStation**, **Nintendo** and **NordVPN** are trademarks of their owners. Mega Hub + is not affiliated with them. It only reads your installed games and starts the programs you installed.
