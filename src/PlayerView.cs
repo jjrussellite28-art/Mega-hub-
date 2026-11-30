@@ -51,7 +51,7 @@ class MpvHost : NativeControlHost
                 "--wid=" + child.ToInt64(), "--input-ipc-server=\\\\.\\pipe\\" + pipeName,
                 "--no-osc", "--no-input-default-bindings", "--input-vo-keyboard=no", "--no-terminal", "--force-window=yes",
                 "--keep-open=yes", "--hwdec=auto-safe", "--vo=gpu", "--sub-auto=fuzzy", "--slang=eng,en", "--osd-level=1", "--osd-font-size=38",
-                "--resume-playback=yes", "--watch-later-directory=" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "watchlater"), "--volume=80",
+                "--demuxer-max-bytes=64MiB", "--demuxer-max-back-bytes=24MiB", "--resume-playback=yes", "--watch-later-directory=" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "watchlater"), "--volume=80",
             }) psi.ArgumentList.Add(a);
             if (source.Contains("youtube.com") || source.Contains("youtu.be"))
             {
