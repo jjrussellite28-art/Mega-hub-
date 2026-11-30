@@ -17,3 +17,16 @@ Other notes
 - DLSS (games) needs an RTX card. FSR works on most cards.
 - Laptops with two graphics cards: pick the stronger one in Settings › Power › Graphics card for video.
 - Target: Mega Hub + should run well on an 8 GB RAM PC.
+
+## Laptops and handhelds (rough guide, lowest to best)
+Mega Hub + is Windows only. Handhelds that run Windows work. A Steam Deck runs SteamOS (Linux) by default, so it can only run Mega Hub + if Windows is installed on it.
+
+| Tier | Examples | Upscaling in our player |
+|---|---|---|
+| Basic | Intel UHD / Iris Xe laptops | Sharp only. |
+| Entry handheld | Steam Deck (with Windows), AMD Radeon 680M laptops | Sharp. Smart for movies may work at 1080p. |
+| Mid handheld | ROG Ally, Legion Go (Radeon 780M class), Intel Core Ultra (Arc graphics) | Smart for movies works. Anime4K (medium) may work. |
+| Strong integrated | AMD Ryzen AI Max (Strix Halo) | Roughly a mid laptop graphics card. Most styles work. |
+| Laptop graphics cards | RTX 4050 / 4060 / 4070 / 4080 / 4090 Laptop | Better than integrated. A laptop card with the same name as a desktop card is weaker than the desktop one. |
+
+AMD: Radeon cards and Ryzen processors with Radeon graphics use AMD's own driver app (AMD Software: Adrenalin). Updates and upscaling (FSR, "Radeon Super Resolution") are set there, like the NVIDIA app for NVIDIA cards. NVIDIA's browser-video upscaling (RTX Video Super Resolution) is NVIDIA only.
