@@ -195,7 +195,8 @@ Media features and broader store integrations can follow after the first tester 
 - Add-on catalogues and search beyond Cinemeta; add-on settings pages; "continue watching" resume point.
 - Subtitle search/download (only your own file/link via L, plus subtitles inside the file).
 - Real AI upscaling (Topaz/RTX Video). Have: sharp scaling and Anime4K (live GPU shaders). FSR shader file not found, skipped.
-- Player: seek bar, on-screen controls, audio/subtitle pickers (cycle keys only), playlists, resume.
+- Player: seek bar, on-screen controls, audio/subtitle pickers (cycle keys only), playlists.
 - Trakt: scrobbling live progress, ratings, lists, posters come from metahub.
 - Not run on a real PC yet: player embedding, controller keys while the video has focus.
 - Media: Recent tiles (last 8 played; replay). Untested.
+- Player: resumes where you stopped (mpv watch-later). Untested.
