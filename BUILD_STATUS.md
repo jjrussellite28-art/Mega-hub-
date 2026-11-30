@@ -235,3 +235,4 @@ Media features and broader store integrations can follow after the first tester 
 - Stores tab (StoresScreen.cs): installed counts per store, Steam owned-but-not-installed (steam://install). Untested.
 - Player: round upscaling light by clock; X flips upscaling on/off (U keyboard changes style). Untested.
 - YouTube tab: subscription feed, History, Unsubscribe row (from FreeTube's ideas, own code). Untested.
+- SponsorBlock skip in player (YouTube), setting in Add-ons & Plugins. Untested. YouTube plan in YOUTUBE_PLAN.md.
