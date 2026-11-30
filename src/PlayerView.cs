@@ -30,6 +30,7 @@ class MpvHost : NativeControlHost
     NamedPipeClientStream? pipe;
     readonly string source, pipeName = "megahubplus-mpv-" + Environment.ProcessId;
     public Action<string>? Failed;
+    public List<string> Extra = new();
 
     public MpvHost(string source) { this.source = source; }
 
@@ -55,6 +56,7 @@ class MpvHost : NativeControlHost
                 psi.ArgumentList.Add("--ytdl-format=bestvideo[height<=?" + YtDlp.Quality + "]+bestaudio/best");
             }
             else psi.ArgumentList.Add("--ytdl=no");
+            foreach (var a in Extra) psi.ArgumentList.Add(a);
             psi.ArgumentList.Add("--"); psi.ArgumentList.Add(source);
             proc = Process.Start(psi);
         }
@@ -101,6 +103,7 @@ class MpvHost : NativeControlHost
 public class PlayerView : Grid, IKeyHandler
 {
     public static List<string> PendingSubs = new();
+    public static List<string> PendingArgs = new();
     readonly MpvHost host;
     readonly Action close;
     readonly StackPanel box = new() { IsVisible = false };
@@ -125,7 +128,7 @@ public class PlayerView : Grid, IKeyHandler
             else if (e.Key == Key.Escape) { e.Handled = true; CloseBox(); }
         };
         var subs = PendingSubs; PendingSubs = new();
-        host = new MpvHost(source);
+        host = new MpvHost(source) { Extra = PendingArgs }; PendingArgs = new();
         if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
         Grid.SetRow(host, 2); Children.Add(host);
         hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));

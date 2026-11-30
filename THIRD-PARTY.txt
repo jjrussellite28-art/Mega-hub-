@@ -23,6 +23,9 @@ DATA SERVICES (you use them with your own accounts or free public access; nothin
 - Trakt, https://trakt.tv  - you create your own free Trakt app and use your own Client ID. Follow Trakt's API terms.
 - Stremio-style add-ons: Mega Hub + ships with none. Links you add are your own choice and your own responsibility.
 
+YOUR OWN ACCOUNTS (nothing bundled; you sign in with your own keys, which stay on your PC)
+- Real-Debrid, TorBox, Easynews. Mega Hub + is not affiliated with them. Follow each service's own terms.
+
 LIBRARIES
 - Avalonia UI (MIT), Microsoft.Web.WebView2 (Microsoft license), .NET 8 (MIT). See CREDITS.md for the rest.
 
