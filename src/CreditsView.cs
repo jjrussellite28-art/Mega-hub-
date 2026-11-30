@@ -27,7 +27,7 @@ public class CreditsView : Grid, IKeyHandler
         ("Your own keys", "Xbox friends (OpenXBL, xbl.io), itch.io games and Discord game status use a key or Application ID that each person makes for themselves and pastes in Settings. Nothing is shipped with the app. Not affiliated with Microsoft, itch.io or Discord."),
         ("YouTube tab", "The subscriptions, history and SponsorBlock ideas come from FreeTube (github.com/FreeTubeApp/FreeTube). No FreeTube code was copied; this is our own code. DeArrow titles come from dearrow.ajay.app (CC BY-NC-SA 4.0). Skipping sponsor parts uses SponsorBlock by Ajay Ramachandran (sponsor.ajay.app, data CC BY-NC-SA 4.0). Videos are fetched with yt-dlp (Unlicense) and played with mpv. Not affiliated with YouTube, Google or FreeTube."),
         ("Game stores", "Steam, Epic, GOG, Xbox app, Ubisoft Connect and EA app are read from your own PC (files and Windows registry) and started through their own launchers. Nothing from them is bundled and you sign in inside each launcher. The idea of reading installed games this way is the same one the MIT-licensed Playnite project uses (github.com/JosefNemec/Playnite); no Playnite code was copied."),
-        ("Discord", "The Discord tab opens Discord's own website (discord.com/app) inside the built-in browser. You sign in yourself. Discord is a trademark of Discord Inc.; Mega Hub + is not affiliated with or endorsed by Discord."),
+        ("Discord", "The Discord tile opens the real Discord app on your PC (nothing from Discord is bundled), and the in-game menu can send its mute and deafen shortcuts. You sign in inside Discord yourself. Discord is a trademark of Discord Inc.; Mega Hub + is not affiliated with or endorsed by Discord."),
         ("Steam Web API", "Friends, playtime and achievements use Steam's own Web API with a key you make yourself (free). The key stays on your PC. Powered by Steam. Steam is a trademark of Valve; Mega Hub + is not affiliated with or endorsed by Valve."),
         ("Take-down promise", "If you made Stremio, Trakt, an add-on or anything else used here and you do not want it used this way, message Jake on GitHub (jjrussellite28-art) and it will be removed right away."),
         ("Open-Meteo (CC BY 4.0)", "Weather data and city search. open-meteo.com"),
@@ -51,9 +51,10 @@ public class CreditsView : Grid, IKeyHandler
             var sp = new StackPanel { Spacing = 4 };
             sp.Children.Add(Ui.Text(h, 18, true, "#69B8FF"));
             var t = Ui.Text(b, 16, false, "#E6FFFFFF"); t.TextWrapping = TextWrapping.Wrap; sp.Children.Add(t);
-            list.Children.Add(new Border { Padding = new Thickness(18, 12), CornerRadius = new CornerRadius(12), Background = Ui.B("#CC101C30"), Child = sp, MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left });
+            list.Children.Add(new Border { Padding = new Thickness(18, 12), CornerRadius = new CornerRadius(12), Background = Ui.B("#CC101C30"), Child = sp, MaxWidth = 1500, HorizontalAlignment = HorizontalAlignment.Left });
         }
         scroll = new ScrollViewer { Content = list, MaxHeight = 470 };
+        SizeChanged += (_, e) => scroll.MaxHeight = Math.Max(300, e.NewSize.Height - 190);
         page.Children.Add(scroll);
         Children.Add(page);
         hints.Set(("▲▼", "↑↓", "Scroll"), ("B", "Esc", "Back"));
