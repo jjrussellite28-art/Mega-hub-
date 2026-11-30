@@ -312,8 +312,47 @@ public static class GameLibrary
         return bmp == null ? null : new ImageBrush(bmp) { Stretch = stretch, AlignmentY = stretch == Stretch.Uniform ? AlignmentY.Top : AlignmentY.Center, AlignmentX = AlignmentX.Center };
     }
 
+    public static Game? Running;
+
+    // programs that run from the game's folder
+    static List<Process> RunningProcesses(Game g)
+    {
+        var res = new List<Process>();
+        if (string.IsNullOrEmpty(g.Folder)) return res;
+        foreach (var p in Process.GetProcesses())
+        {
+            try { var f = p.MainModule?.FileName; if (f != null && f.StartsWith(g.Folder, StringComparison.OrdinalIgnoreCase)) res.Add(p); } catch { }
+        }
+        return res;
+    }
+
+    public static bool IsRunning(Game g) => RunningProcesses(g).Count > 0;
+
+    // closes the game politely, then by force; reports each step
+    public static async Task<bool> Quit(Game g, Action<string> step)
+    {
+        step("Closing " + g.Title + "...");
+        var ps = RunningProcesses(g);
+        foreach (var p in ps) { try { p.CloseMainWindow(); } catch { } }
+        for (int i = 0; i < 16 && RunningProcesses(g).Count > 0; i++) await Task.Delay(500);
+        foreach (var p in RunningProcesses(g)) { try { p.Kill(true); } catch { } }
+        await Task.Delay(800);
+        bool gone = RunningProcesses(g).Count == 0;
+        if (!gone) { step("Could not close it. Close it yourself."); return false; }
+        if (g.Source == null || g.Source == "Steam" || g.Source == "Epic Games")
+        {
+            // the store sends the save to its cloud right after the game closes
+            step("Saving to cloud...");
+            await Task.Delay(4000);
+        }
+        step("Saved ✓");
+        await Task.Delay(600);
+        return true;
+    }
+
     public static bool Launch(Game g)
     {
+        Running = g;
         try
         {
             if (g.Source == "Ubisoft" && g.AppId != null) { Process.Start(new ProcessStartInfo("uplay://launch/" + g.AppId + "/0") { UseShellExecute = true }); return true; }

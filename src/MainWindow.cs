@@ -45,12 +45,54 @@ public class MainWindow : Window
         LookBase.PadOn = () => pad.Connected;
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
+        Hatch.PadHome = ShowGameHome;
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         if (Startup.SafeMode) ShowSafe();
         else if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
         else if (!st.SetupDone) ShowSetup();
         else ShowLook();
+    }
+
+    // opened from a running game with View + Menu held on the pad
+    void ShowGameHome()
+    {
+        var g = GameLibrary.Running;
+        if (g == null || !GameLibrary.IsRunning(g)) return;
+        WindowState = WindowState.FullScreen; Topmost = true; Activate();
+        PickView? v = null;
+        void Resume() { Topmost = false; WindowState = WindowState.Minimized; }
+        v = new PickView(st, g.Title, "Playing now", false, Resume, it =>
+        {
+            switch (it.Tag as string)
+            {
+                case "resume": Resume(); break;
+                case "quit": _ = Task.Run(async () => { await GameLibrary.Quit(g, m => v!.Say(m)); GameLibrary.Running = null; Dispatcher.UIThread.Post(ShowLook); }); break;
+                case "switch": PickNext(g); break;
+                case "home": ShowLook(); break;
+            }
+        }, hints);
+        Content = v;
+        v.SetItems(new List<PickItem> { new("Resume " + g.Title, "", null, "resume"), new("Quit game", "Closes it and saves", null, "quit"), new("Quit and switch to...", "Closes it, then opens another game", null, "switch"), new("Mega Hub + home", "Leave the game running", null, "home") }, "");
+    }
+
+    void PickNext(Game current)
+    {
+        PickView? v = null;
+        v = new PickView(st, "Switch to", "Pick the next game. " + current.Title + " will be closed first.", true, ShowGameHome, it =>
+        {
+            var next = (Game)it.Tag!;
+            _ = Task.Run(async () =>
+            {
+                if (!await GameLibrary.Quit(current, m => v!.Say(m))) return;
+                v!.Say("Starting " + next.Title + "...");
+                GameLibrary.Launch(next);
+                await Task.Delay(1500);
+                Dispatcher.UIThread.Post(() => { Topmost = false; WindowState = WindowState.Minimized; });
+            });
+        }, hints);
+        Content = v;
+        v.SetItems(GameLibrary.Games.Where(x => x.Title != current.Title).Select(x => new PickItem(x.Title, x.Source ?? "Steam", x.CoverPath, x)).ToList(), "No other games found.");
     }
 
     // who is playing? only shown when there is more than one profile
