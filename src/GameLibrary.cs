@@ -39,7 +39,7 @@ public static class GameLibrary
                     var exe = Path.Combine(loc, launch);
                     if (!File.Exists(exe)) continue;
                     var pal = Palette[(n++) % Palette.Length];
-                    list.Add(new Game(name, pal[0], pal[1], null, null, null, null, loc, 0, exe));
+                    list.Add(new Game(name, pal[0], pal[1], null, null, null, null, loc, 0, exe, "Epic Games"));
                 }
                 catch { }
             }
@@ -63,7 +63,7 @@ public static class GameLibrary
                 var name = k?.GetValue("gameName") as string; var exe = k?.GetValue("exe") as string; var path = k?.GetValue("path") as string;
                 if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(exe) || !File.Exists(exe)) continue;
                 var pal = Palette[(n++) % Palette.Length];
-                list.Add(new Game(name, pal[0], pal[1], null, null, null, null, path, 0, exe));
+                list.Add(new Game(name, pal[0], pal[1], null, null, null, null, path, 0, exe, "GOG"));
             }
         }
         catch (Exception e) { AppLog.Write("gog: " + e.Message); }
