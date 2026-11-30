@@ -11,7 +11,7 @@ public record StreamItem(string Source, string Title, string? Url, string? InfoH
 
 // Talks to Stremio-style add-ons: plain web addresses that return JSON lists. The app ships with Cinemeta (the public catalogue) only;
 // any other add-on is a link the person adds themselves.
-static class Addons
+static class StremioAddons
 {
     public const string Cinemeta = "https://v3-cinemeta.strem.io";
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(20) };

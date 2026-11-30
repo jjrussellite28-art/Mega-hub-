@@ -16,3 +16,5 @@ Mega Hub +'s own code is original work, released under GPL-3.0 (see LICENSE).
 - **Open-Meteo** (CC BY 4.0): weather data and city search. https://open-meteo.com
 - **SteamGridDB** and **IGDB** (Twitch): optional game pictures and descriptions, with your own keys. Pictures belong to their artists and owners.
 - **Steam**, **Epic Games**, **GOG**, **Xbox**, **PlayStation**, **Nintendo** and **NordVPN** are trademarks of their owners. Mega Hub + is not affiliated with them. It only reads your installed games and starts the programs you installed.
+
+- mpv (video player, GPL) and shaders FSR (MIT) and Anime4K (MIT) are downloaded at build time and bundled.

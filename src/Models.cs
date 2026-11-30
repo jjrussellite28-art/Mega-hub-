@@ -58,6 +58,10 @@ public class AppSettings
     public List<MediaLink> MediaLinks { get; set; } = new();
     // Stremio-style add-ons you added yourself
     public List<AddonLink> Addons { get; set; } = new();
+    // your own Trakt app (free at trakt.tv/oauth/applications) and the sign-in it gave
+    public string? TraktClientId { get; set; }
+    public string? TraktSecret { get; set; }
+    public string? TraktToken { get; set; }
     public int Theme { get; set; }
     // your own background: a file or a folder of frames inside %AppData%\MegaHubPlus\backgrounds (null = colour theme)
     public string? Background { get; set; }

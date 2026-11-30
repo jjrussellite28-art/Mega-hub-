@@ -19,12 +19,12 @@ public class MediaFlow
         PickView? v = null;
         string label = type == "movie" ? "Movies" : "Shows";
         v = new PickView(s, label, "Popular titles. Press Y to search.", true, home, m => Detail((Meta)m.Tag!, () => Browse(type)), hints,
-            async q => { v!.Say("Searching..."); v.SetItems(ToItems(await Addons.Catalog(type, q)), "No results."); });
+            async q => { v!.Say("Searching..."); v.SetItems(ToItems(await StremioAddons.Catalog(type, q)), "No results."); });
         show(v);
         _ = Task.Run(async () =>
         {
             v.Say("Loading...");
-            var list = await Addons.Catalog(type);
+            var list = await StremioAddons.Catalog(type);
             v.SetItems(ToItems(list), "Could not load the catalogue. Check your internet connection.");
         });
     }
@@ -39,7 +39,7 @@ public class MediaFlow
         _ = Task.Run(async () =>
         {
             v.Say("Loading episodes...");
-            var (_, eps) = await Addons.Detail(m.Type, m.Id);
+            var (_, eps) = await StremioAddons.Detail(m.Type, m.Id);
             v.SetItems(eps.Select(e => new PickItem($"Season {e.Season}  ·  Episode {e.Number}", e.Title, null, e)).ToList(), "No episodes found.");
         });
     }
@@ -50,7 +50,7 @@ public class MediaFlow
         v = new PickView(s, name, "Streams from your add-ons.", false, back, it =>
         {
             var st = (StreamItem)it.Tag!;
-            if (!string.IsNullOrEmpty(st.Url)) play(st.Url!);
+            if (!string.IsNullOrEmpty(st.Url)) { _ = Trakt.MarkWatched(s, type, id); play(st.Url!); }
             else v!.Say("This one is a torrent. It needs an add-on that is set up with your debrid service, so it hands back a normal link.");
         }, hints);
         show(v);
@@ -58,7 +58,7 @@ public class MediaFlow
         _ = Task.Run(async () =>
         {
             v.Say("Asking your add-ons...");
-            var list = await Addons.Streams(s.Addons, type, id);
+            var list = await StremioAddons.Streams(s.Addons, type, id);
             v.SetItems(list.Select(x => new PickItem(x.Title, x.Source + (string.IsNullOrEmpty(x.Url) ? "  ·  torrent (needs debrid add-on)" : "  ·  link"), null, x)).ToList(), "No streams found for this title.");
         });
     }
@@ -72,10 +72,10 @@ public class MediaFlow
             if (it.Tag != null) return;
             v!.AskText("Paste the add-on address, then choose Done", async text =>
             {
-                var b = Addons.NormalizeBase(text);
+                var b = StremioAddons.NormalizeBase(text);
                 if (b == null) { v.Say("That is not a web address."); return; }
                 v.Say("Checking the add-on...");
-                var name = await Addons.ManifestName(b);
+                var name = await StremioAddons.ManifestName(b);
                 if (name == null) { v.Say("Could not read that add-on. Check the address."); return; }
                 s.Addons.Add(new AddonLink { Name = name, Base = b }); s.Save(); Refresh(); v.Say("Added " + name + ".");
             });
@@ -85,5 +85,62 @@ public class MediaFlow
             if (v!.Current?.Tag is AddonLink a) { s.Addons.Remove(a); s.Save(); Refresh(); }
         };
         show(v); Refresh();
+    }
+
+    public void TraktHome()
+    {
+        PickView? v = null;
+        void Refresh()
+        {
+            var l = new List<PickItem>();
+            if (!Trakt.Ready(s))
+            {
+                l.Add(new PickItem("Set Client ID", string.IsNullOrEmpty(s.TraktClientId) ? "From trakt.tv/oauth/applications" : "Saved", null, "id"));
+                l.Add(new PickItem("Set Client Secret", string.IsNullOrEmpty(s.TraktSecret) ? "From the same page" : "Saved", null, "secret"));
+            }
+            else if (!Trakt.SignedIn(s)) l.Add(new PickItem("Sign in", "Shows a code to type on trakt.tv/activate", null, "signin"));
+            else
+            {
+                l.Add(new PickItem("Watchlist", "Movies and shows you saved", null, "watchlist"));
+                l.Add(new PickItem("Watched", "Recently watched", null, "history"));
+                l.Add(new PickItem("Sign out", "Forget this sign-in", null, "signout"));
+            }
+            if (!Trakt.SignedIn(s) && Trakt.Ready(s)) l.Add(new PickItem("Change Client ID / Secret", "", null, "reset"));
+            v!.SetItems(l);
+        }
+        v = new PickView(s, "Trakt", "Your watchlist and what you watched. You use your own free Trakt app.", false, home, it =>
+        {
+            switch (it.Tag as string)
+            {
+                case "id": v!.AskText("Paste your Client ID, then Done", x => { s.TraktClientId = x; s.Save(); Refresh(); }); break;
+                case "secret": v!.AskText("Paste your Client Secret, then Done", x => { s.TraktSecret = x; s.Save(); Refresh(); }); break;
+                case "reset": s.TraktClientId = null; s.TraktSecret = null; s.Save(); Refresh(); break;
+                case "signout": s.TraktToken = null; s.Save(); Refresh(); break;
+                case "signin": _ = SignIn(v!, Refresh); break;
+                case "watchlist": case "history": TraktList((string)it.Tag!); break;
+            }
+        }, hints);
+        show(v); Refresh();
+    }
+
+    async Task SignIn(PickView v, Action refresh)
+    {
+        v.Say("Contacting Trakt...");
+        var d = await Trakt.StartDevice(s);
+        if (d == null) { v.Say("Could not start sign-in. Check the Client ID."); return; }
+        v.Say($"On your phone or PC open {d.Value.url} and type: {d.Value.code}   (waiting...)");
+        var ok = await Trakt.WaitForApproval(s, d.Value.device, d.Value.interval, d.Value.expires, CancellationToken.None);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { refresh(); v.Say(ok ? "Signed in." : "Sign-in did not finish. Try again."); });
+    }
+
+    void TraktList(string what)
+    {
+        var v = new PickView(s, what == "history" ? "Watched" : "Watchlist", "Pick one to find streams.", true, TraktHome, m => Detail((Meta)m.Tag!, () => TraktList(what)), hints);
+        show(v);
+        _ = Task.Run(async () =>
+        {
+            v.Say("Loading...");
+            v.SetItems((await Trakt.List(s, what)).Select(m => new PickItem(m.Name, m.Year ?? "", m.Poster, m)).ToList(), "Nothing here yet.");
+        });
     }
 }

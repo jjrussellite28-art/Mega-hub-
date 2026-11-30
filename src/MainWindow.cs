@@ -150,12 +150,19 @@ public class MainWindow : Window
         }, hints);
     }
 
+    // play a link or file: the built-in video player if it is installed, else the web engine
+    void PlayMedia(string src)
+    {
+        if (Mpv.Available) Content = new PlayerView(st, src.StartsWith("file:") ? new Uri(src).LocalPath : src, "Now playing", ShowMedia, hints);
+        else Content = new BrowserView(st, src, ShowMedia, hints);
+    }
+
     void ShowMedia()
     {
-        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, u => Content = new BrowserView(st, u, ShowMedia, hints));
-        Content = new MediaView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMedia, hints), hints, k =>
+        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, PlayMedia);
+        Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
         {
-            if (k == "addons") f.AddonList(); else f.Browse(k);
+            if (k == "addons") f.AddonList(); else if (k == "trakt") f.TraktHome(); else f.Browse(k);
         });
     }
 

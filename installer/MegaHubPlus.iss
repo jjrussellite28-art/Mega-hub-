@@ -23,6 +23,7 @@ DisableProgramGroupPage=yes
 
 [Files]
 Source: "..\out\MegaHubPlus.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\out-mpv\mpv\*"; DestDir: "{app}\mpv"; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\MegaHubPlus.exe"

@@ -1,0 +1,180 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Platform;
+using Avalonia.Threading;
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace MegaHubPlus;
+
+// mpv (a free open-source video player) runs inside this window. Plays almost any file or link, with subtitles and upscaling shaders.
+static class Mpv
+{
+    public static string Dir => Path.Combine(AppContext.BaseDirectory, "mpv");
+    public static string Exe => Path.Combine(Dir, "mpv.exe");
+    public static bool Available => File.Exists(Exe);
+    public static string Shader(string name) => Path.Combine(Dir, "shaders", name);
+}
+
+class MpvHost : NativeControlHost
+{
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateWindowEx(int ex, string cls, string name, int style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr inst, IntPtr param);
+    [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr h);
+
+    IntPtr child;
+    Process? proc;
+    NamedPipeClientStream? pipe;
+    readonly string source, pipeName = "megahubplus-mpv-" + Environment.ProcessId;
+    public Action<string>? Failed;
+
+    public MpvHost(string source) { this.source = source; }
+
+    protected override IPlatformHandle CreateNativeControlCore(IPlatformHandle parent)
+    {
+        child = CreateWindowEx(0, "static", "", 0x40000000 | 0x10000000 | 0x02000000, 0, 0, 10, 10, parent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        try
+        {
+            var psi = new ProcessStartInfo(Mpv.Exe)
+            {
+                UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Mpv.Dir,
+            };
+            foreach (var a in new[]
+            {
+                "--wid=" + child.ToInt64(), "--input-ipc-server=\\\\.\\pipe\\" + pipeName,
+                "--no-osc", "--no-input-default-bindings", "--input-vo-keyboard=no", "--no-terminal", "--force-window=yes",
+                "--keep-open=yes", "--hwdec=auto-safe", "--vo=gpu", "--sub-auto=fuzzy", "--slang=eng,en", "--osd-level=1", "--osd-font-size=38",
+                "--save-position-on-quit=no", "--ytdl=no", "--volume=80", "--", source,
+            }) psi.ArgumentList.Add(a);
+            proc = Process.Start(psi);
+        }
+        catch (Exception ex) { AppLog.Write("mpv start: " + ex.Message); Failed?.Invoke("The player could not start."); }
+        return new PlatformHandle(child, "HWND");
+    }
+
+    protected override void DestroyNativeControlCore(IPlatformHandle control)
+    {
+        Send("quit");
+        try { pipe?.Dispose(); } catch { }
+        try { if (proc != null && !proc.WaitForExit(800)) proc.Kill(true); } catch { }
+        proc = null;
+        if (child != IntPtr.Zero) DestroyWindow(child);
+        child = IntPtr.Zero;
+    }
+
+    // sends one mpv command, for example Send("cycle", "pause")
+    public void Send(params string[] cmd)
+    {
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                lock (this)
+                {
+                    if (pipe == null || !pipe.IsConnected)
+                    {
+                        pipe?.Dispose();
+                        pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out);
+                        pipe.Connect(3000);
+                    }
+                    var json = "{\"command\":[" + string.Join(",", cmd.Select(c => System.Text.Json.JsonSerializer.Serialize(c))) + "]}\n";
+                    var b = Encoding.UTF8.GetBytes(json);
+                    pipe.Write(b, 0, b.Length); pipe.Flush();
+                }
+            }
+            catch (Exception ex) { AppLog.Write("mpv ipc: " + ex.Message); }
+        });
+    }
+}
+
+// Pad: A pause, D-pad left/right jump 10 s, up/down volume, LB/RB jump a minute, X upscaling, Y subtitles, Start audio track, B close.
+public class PlayerView : Grid, IKeyHandler
+{
+    readonly MpvHost host;
+    readonly Action close;
+    readonly StackPanel box = new() { IsVisible = false };
+    readonly TextBox text = new() { FontSize = 18, Watermark = "Paste a subtitle file path or web address, then Done", Margin = new Thickness(0, 6, 0, 0) };
+    OskPanel? osk;
+    int up;
+
+    public PlayerView(AppSettings s, string source, string name, Action close, HintBar hints)
+    {
+        this.close = close;
+        Background = Ui.B("#000000");
+        RowDefinitions = new RowDefinitions("Auto,Auto,*");
+        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(18, 8) };
+        var t = Ui.Text(name, 18, true); t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis; top.Children.Add(t);
+        var clock = Ui.Clock(); clock.FontSize = 16; Grid.SetColumn(clock, 1); top.Children.Add(clock);
+        Children.Add(top);
+        box.Margin = new Thickness(18, 0); box.Children.Add(text);
+        Grid.SetRow(box, 1); Children.Add(box);
+        text.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter) { e.Handled = true; Commit(); }
+            else if (e.Key == Key.Escape) { e.Handled = true; CloseBox(); }
+        };
+        host = new MpvHost(source);
+        Grid.SetRow(host, 2); Children.Add(host);
+        hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));
+    }
+
+    void Say(string m) => host.Send("show-text", m, "2500");
+
+    void Upscale()
+    {
+        up = (up + 1) % 3;
+        if (up == 0) { host.Send("set", "glsl-shaders", ""); Say("Upscaling: Off"); return; }
+        if (up == 1)
+        {
+            var f = Mpv.Shader("FSR.glsl");
+            if (!File.Exists(f)) { up = 0; Say("Upscaling files are not installed"); return; }
+            host.Send("set", "glsl-shaders", f); Say("Upscaling: Sharp (FSR)"); return;
+        }
+        var names = new[] { "Anime4K_Clamp_Highlights.glsl", "Anime4K_Restore_CNN_VL.glsl", "Anime4K_Upscale_CNN_x2_VL.glsl", "Anime4K_AutoDownscalePre_x2.glsl", "Anime4K_AutoDownscalePre_x4.glsl", "Anime4K_Upscale_CNN_x2_M.glsl" };
+        var paths = names.Select(Mpv.Shader).Where(File.Exists).ToArray();
+        if (paths.Length == 0) { up = 0; Say("Upscaling files are not installed"); return; }
+        host.Send("set", "glsl-shaders", string.Join(";", paths)); Say("Upscaling: Smart (CNN, needs a strong GPU)");
+    }
+
+    void OpenBox()
+    {
+        box.IsVisible = true; text.Text = "";
+        box.Children.Remove(osk!);
+        osk = new OskPanel(text, Commit, CloseBox);
+        box.Children.Add(osk);
+        Dispatcher.UIThread.Post(() => text.Focus());
+    }
+
+    void CloseBox() { box.IsVisible = false; osk = null; }
+
+    void Commit()
+    {
+        var p = (text.Text ?? "").Trim().Trim('"'); CloseBox();
+        if (p.Length == 0) return;
+        host.Send("sub-add", p, "select"); Say("Subtitles added");
+    }
+
+    public void OnKey(Key key)
+    {
+        if (box.IsVisible) { osk?.OnKey(key); return; }
+        switch (key)
+        {
+            case Key.Enter: case Key.Space: host.Send("cycle", "pause"); break;
+            case Key.Left: host.Send("seek", "-10"); break;
+            case Key.Right: host.Send("seek", "10"); break;
+            case Key.PageUp: host.Send("seek", "-60"); break;
+            case Key.PageDown: host.Send("seek", "60"); break;
+            case Key.Up: host.Send("add", "volume", "5"); break;
+            case Key.Down: host.Send("add", "volume", "-5"); break;
+            case Key.X: Upscale(); break;
+            case Key.Y: host.Send("cycle", "sub"); break;
+            case Key.S: host.Send("cycle", "audio"); break;
+            case Key.L: OpenBox(); break;
+            case Key.M: host.Send("cycle", "mute"); break;
+            case Key.Escape: case Key.Back: close(); break;
+        }
+    }
+}

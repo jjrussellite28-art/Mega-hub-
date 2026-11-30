@@ -39,6 +39,26 @@ jobs:
           if (Test-Path "$env:APPDATA\MegaHubPlus\logs\run.log") { Get-Content "$env:APPDATA\MegaHubPlus\logs\run.log" -Tail 20 }
           if ($p.ExitCode -ne 0) { exit 1 }
 
+      - name: Fetch the video player (mpv) and upscaling shaders
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force out-mpv\mpv\shaders | Out-Null
+          $rel = Invoke-RestMethod https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest -Headers @{Authorization="Bearer $env:GH_TOKEN"}
+          $a = $rel.assets | Where-Object { $_.name -match '^mpv-x86_64-\d{8}' } | Select-Object -First 1
+          Write-Host "mpv asset: $($a.name)"
+          Invoke-WebRequest $a.browser_download_url -OutFile mpv.7z
+          7z x mpv.7z -ompv-tmp -y | Out-Null
+          Copy-Item mpv-tmp\mpv.exe out-mpv\mpv\
+          Get-ChildItem mpv-tmp -Filter *.dll | Copy-Item -Destination out-mpv\mpv\
+          Invoke-WebRequest https://raw.githubusercontent.com/agyild/FSR/main/FSR.glsl -OutFile out-mpv\mpv\shaders\FSR.glsl
+          Invoke-WebRequest https://github.com/bloc97/Anime4K/releases/download/v4.0.1/GLSL_Mac_Linux_High-end.zip -OutFile a4k.zip
+          Expand-Archive a4k.zip -DestinationPath a4k -Force
+          Get-ChildItem a4k -Recurse -Filter *.glsl | Copy-Item -Destination out-mpv\mpv\shaders\
+          Get-ChildItem -Recurse out-mpv | Select-Object -First 40 FullName
+
       - name: Build installer
         shell: pwsh
         run: |
