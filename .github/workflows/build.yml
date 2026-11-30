@@ -53,10 +53,21 @@ jobs:
           7z x mpv.7z -ompv-tmp -y | Out-Null
           Copy-Item mpv-tmp\mpv.exe out-mpv\mpv\
           Get-ChildItem mpv-tmp -Filter *.dll | Copy-Item -Destination out-mpv\mpv\
-          Invoke-WebRequest https://raw.githubusercontent.com/agyild/FSR/main/FSR.glsl -OutFile out-mpv\mpv\shaders\FSR.glsl
-          Invoke-WebRequest https://github.com/bloc97/Anime4K/releases/download/v4.0.1/GLSL_Mac_Linux_High-end.zip -OutFile a4k.zip
-          Expand-Archive a4k.zip -DestinationPath a4k -Force
-          Get-ChildItem a4k -Recurse -Filter *.glsl | Copy-Item -Destination out-mpv\mpv\shaders\
+          $h = @{Authorization="Bearer $env:GH_TOKEN"}
+          try {
+            $tree = Invoke-RestMethod https://api.github.com/repos/agyild/FSR/git/trees/HEAD?recursive=1 -Headers $h
+            $f = $tree.tree | Where-Object { $_.path -like '*FSR.glsl' } | Select-Object -First 1
+            Write-Host "FSR path: $($f.path)"
+            Invoke-WebRequest "https://raw.githubusercontent.com/agyild/FSR/HEAD/$($f.path)" -OutFile out-mpv\mpv\shaders\FSR.glsl
+          } catch { Write-Host "FSR failed: $_" }
+          try {
+            $r2 = Invoke-RestMethod https://api.github.com/repos/bloc97/Anime4K/releases -Headers $h
+            $z = $r2 | ForEach-Object { $_.assets } | Where-Object { $_.name -like 'GLSL_Mac_Linux_High-end*.zip' } | Select-Object -First 1
+            Write-Host "Anime4K asset: $($z.name)"
+            Invoke-WebRequest $z.browser_download_url -OutFile a4k.zip
+            Expand-Archive a4k.zip -DestinationPath a4k -Force
+            Get-ChildItem a4k -Recurse -Filter *.glsl | Copy-Item -Destination out-mpv\mpv\shaders\
+          } catch { Write-Host "Anime4K failed: $_" }
           Get-ChildItem -Recurse out-mpv | Select-Object -First 40 FullName
 
       - name: Build installer
