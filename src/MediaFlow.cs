@@ -177,6 +177,17 @@ public class MediaFlow
             int n = t.Watched.Count;
             return new PickItem(t.Name, t.Type == "series" ? (n == 0 ? "Not started" : n + " watched") : (n > 0 ? "Watched" : "Movie"), t.Poster, new Meta(t.Id, t.Type, t.Name, t.Poster, null, null));
         }).ToList(), "Nothing tracked yet. Open a title and press Track.");
+        v.SetCustomHints(("A", "Enter", "Open"), ("Y", "Y", "Import from Trakt"), ("B", "Esc", "Back"));
+        v.OnY = async () =>
+        {
+            if (string.IsNullOrEmpty(s.TraktToken)) { v.Say("Sign in to Trakt first (Media > Trakt). Debrify can sync to Trakt too, so your shows come across."); return; }
+            v.Say("Importing from Trakt...");
+            int n = 0;
+            foreach (var m in await Trakt.List(s, "history"))
+                if (!s.Tracked.Any(x => x.Id == m.Id)) { s.Tracked.Add(new TrackedShow { Id = m.Id, Type = m.Type, Name = m.Name, Poster = m.Poster }); n++; }
+            s.Save();
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => { Tracker(); });
+        };
     }
 
     void TraktList(string what)
