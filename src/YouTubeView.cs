@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using System.IO;
 
 namespace MegaHubPlus;
 
@@ -8,7 +9,7 @@ public static class YouTubeScreen
     static List<YtItem> last = new();
     static string lastQ = "";
 
-    public static PickView Create(AppSettings s, Action back, Action<string, string> play0, HintBar hints)
+    public static PickView Create(AppSettings s, Action back, Action<string, string> play0, HintBar hints, Action<string>? web = null)
     {
         // remember what you watched (newest first, 50 kept)
         void play(string u, string n)
@@ -19,14 +20,17 @@ public static class YouTubeScreen
         }
         MediaLink? current = null;   // the saved channel being looked at, so it can be removed
         PickView? v = null;
-        YtDlp.Quality = s.YtQuality;
+        YtDlp.Quality = s.YtQuality; YtDlp.Safe = s.YtSafe;
+        Task<List<YtItem>> Post(Task<List<YtItem>> tk) => s.DeArrow ? tk.ContinueWith(x => DeArrow.Apply(x.Result)).Unwrap() : tk;
+        var filters = new (string name, string sp)[] { ("Any", ""), ("Under 4 min", "EgQQARgB"), ("4 to 20 min", "EgQQARgD"), ("Over 20 min", "EgQQARgC"), ("This week", "EgQIAxAB"), ("Newest first", "CAI%253D"), ("Most viewed", "CAM%253D") };
+        int fi = 0;
         void Title() => v!.SetTitle("YouTube", (YtDlp.Available ? "Y searches, or paste a channel or playlist link (it gets saved). X changes quality (now " + s.YtQuality + "p)." : "The YouTube part is not installed in this build."));
         bool showSaved = true;
         void Fill(string empty)
         {
             var l = new List<PickItem>();
             if (current != null) l.Add(new PickItem("Unsubscribe from " + current.Name, "Removes it from your saved list", null, "unsub"));
-            if (showSaved) { l.Add(new PickItem("Latest from my subscriptions", s.YtSaved.Count == 0 ? "Paste a channel link first (Y) and it is saved" : s.YtSaved.Count + " saved channels", null, "feed")); l.Add(new PickItem("History", s.YtHistory.Count + " watched", null, "history")); }
+            if (showSaved) { l.Add(new PickItem("Latest from my subscriptions", s.YtSaved.Count == 0 ? "Paste a channel link first (Y) and it is saved" : s.YtSaved.Count + " saved channels", null, "feed")); l.Add(new PickItem("Watch later", s.YtLater.Count + " saved. LB adds the video you are on.", null, "later")); l.Add(new PickItem("History", s.YtHistory.Count + " watched", null, "history")); }
             if (showSaved) l.AddRange(s.YtSaved.Select(c => new PickItem("★ " + c.Name, "Saved channel or playlist", null, c)));
             l.AddRange(last.Select(i => new PickItem(i.Title, i.Channel + (i.Length.Length > 0 ? "  ·  " + i.Length : ""), i.Thumb, i)));
             v!.SetItems(l, empty);
@@ -37,6 +41,7 @@ public static class YouTubeScreen
                 {
                     if (cmd == "unsub" && current != null) { s.YtSaved.RemoveAll(c => c.Url == current.Url); s.Save(); current = null; showSaved = true; last = new(); Fill("Press Y to search YouTube."); v!.Say("Unsubscribed."); }
                     else if (cmd == "feed") _ = Feed();
+                    else if (cmd == "later") { showSaved = false; current = null; last = s.YtLater.Select(h => new YtItem(h.Url.Contains("v=") ? h.Url.Substring(h.Url.IndexOf("v=") + 2) : h.Url, h.Name, "", null, 0)).ToList(); Fill("Watch later is empty. Press LB on a video to add it."); }
                     else if (cmd == "history") { showSaved = false; current = null; last = s.YtHistory.Select(h => new YtItem(h.Url.Contains("v=") ? h.Url.Substring(h.Url.IndexOf("v=") + 2) : h.Url, h.Name, "", null, 0)).ToList(); Fill("Nothing watched yet."); }
                     return;
                 }
@@ -47,9 +52,16 @@ public static class YouTubeScreen
             {
                 q = q.Trim();
                 if (q.StartsWith("http", StringComparison.OrdinalIgnoreCase)) { await Open(q, null); return; }
+                if (File.Exists(q.Trim('"')))
+                {
+                    var imp = SubImport.Read(q.Trim('"')); int added = 0;
+                    foreach (var c in imp) if (!s.YtSaved.Any(x => x.Url == c.Url)) { s.YtSaved.Add(c); added++; }
+                    s.Save(); showSaved = true; Fill("Press Y to search YouTube."); v!.Say("Imported " + added + " channels."); return;
+                }
                 v!.Say("Searching...");
                 showSaved = false;
-                last = await YtDlp.Search(q, 24); lastQ = q;
+                lastQ = q;
+                last = await Post(fi == 0 ? YtDlp.Search(q, 24) : YtDlp.SearchFiltered(q, filters[fi].sp, 24));
                 Fill("Nothing found, or the search could not run.");
             });
         async Task Feed()
@@ -65,7 +77,7 @@ public static class YouTubeScreen
         {
             v!.Say("Loading...");
             showSaved = false;
-            last = await YtDlp.Listing(url, 40);
+            last = await Post(YtDlp.Listing(url, 40));
             if (last.Count > 0 && !url.Contains("/watch") && !s.YtSaved.Any(c => c.Url == url))
             {
                 current = new MediaLink { Name = name ?? (last[0].Channel.Length > 0 ? last[0].Channel : url), Url = url }; s.YtSaved.Add(current); s.Save();
@@ -73,8 +85,19 @@ public static class YouTubeScreen
             Fill("Nothing found at that link.");
         }
         v.Landscape = true;
+        v.OnLb = () =>
+        {
+            if (v!.Current?.Tag is YtItem y && !s.YtLater.Any(x => x.Url == y.Url)) { s.YtLater.Insert(0, new MediaLink { Name = y.Title, Url = y.Url }); s.Save(); v.Say("Added to Watch later."); }
+        };
+        v.OnRb = () =>
+        {
+            fi = (fi + 1) % filters.Length;
+            if (lastQ.Length > 0 && !showSaved) { var q0 = lastQ; v!.Say("Filter: " + filters[fi].name + ". Searching..."); _ = Task.Run(async () => { last = await Post(fi == 0 ? YtDlp.Search(q0, 24) : YtDlp.SearchFiltered(q0, filters[fi].sp, 24)); Fill("Nothing found with that filter."); }); }
+            else v!.Say("Search filter: " + filters[fi].name + ". It is used on your next search.");
+        };
+        v.OnStart = () => { if (v!.Current?.Tag is YtItem y && web != null) web(y.Url); };
         v.OnX = () => { s.YtQuality = s.YtQuality switch { 720 => 1080, 1080 => 1440, 1440 => 2160, _ => 720 }; YtDlp.Quality = s.YtQuality; s.Save(); Title(); };
-        v.SetCustomHints(("A", "Enter", "Watch"), ("Y", "Y", "Search"), ("X", "X", "Quality"), ("B", "Esc", "Back"));
+        v.SetCustomHints(("A", "Enter", "Watch"), ("Y", "Y", "Search"), ("X", "X", "Quality"), ("LB", "PageUp", "Watch later"), ("RB", "PageDown", "Filter"), ("≡", "S", "On youtube.com"), ("B", "Esc", "Back"));
         Title();
         Fill("Press Y to search YouTube.");
         if (last.Count == 0 && YtDlp.Available)

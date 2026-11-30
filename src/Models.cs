@@ -80,6 +80,9 @@ public class AppSettings
     public string? PpDevice { get; set; }
     public bool UseTmdbCatalog { get; set; }
     public List<MediaLink> YtSaved { get; set; } = new();
+    public List<MediaLink> YtLater { get; set; } = new();
+    public bool YtSafe { get; set; }
+    public bool DeArrow { get; set; }
     public string? GpuName { get; set; }
     public bool SponsorSkip { get; set; } = true;
     public List<MediaLink> YtHistory { get; set; } = new();
