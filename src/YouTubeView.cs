@@ -29,8 +29,10 @@ public static class YouTubeScreen
         void Fill(string empty)
         {
             var l = new List<PickItem>();
+            if (current != null) l.Add(new PickItem("Group: " + (string.IsNullOrEmpty(current.Group) ? "none" : current.Group), "A changes the group of this channel", null, "group"));
             if (current != null) l.Add(new PickItem("Unsubscribe from " + current.Name, "Removes it from your saved list", null, "unsub"));
-            if (showSaved) { l.Add(new PickItem("Latest from my subscriptions", s.YtSaved.Count == 0 ? "Paste a channel link first (Y) and it is saved" : s.YtSaved.Count + " saved channels", null, "feed")); l.Add(new PickItem("Watch later", s.YtLater.Count + " saved. LB adds the video you are on.", null, "later")); l.Add(new PickItem("History", s.YtHistory.Count + " watched", null, "history")); }
+            if (showSaved) { l.Add(new PickItem("Latest from my subscriptions", s.YtSaved.Count == 0 ? "Paste a channel link first (Y) and it is saved" : s.YtSaved.Count + " saved channels", null, "feed")); foreach (var gname in s.YtSaved.Select(c => c.Group).Where(g => !string.IsNullOrEmpty(g)).Distinct()) l.Add(new PickItem("Feed: " + gname, s.YtSaved.Count(c => c.Group == gname) + " channels", null, "feed:" + gname));
+                l.Add(new PickItem("Watch later", s.YtLater.Count + " saved. LB adds the video you are on.", null, "later")); l.Add(new PickItem("History", s.YtHistory.Count + " watched", null, "history")); }
             if (showSaved) l.AddRange(s.YtSaved.Select(c => new PickItem("★ " + c.Name, "Saved channel or playlist", null, c)));
             l.AddRange(last.Select(i => new PickItem(i.Title, i.Channel + (i.Length.Length > 0 ? "  ·  " + i.Length : ""), i.Thumb, i)));
             v!.SetItems(l, empty);
@@ -40,7 +42,12 @@ public static class YouTubeScreen
                 if (it.Tag is string cmd)
                 {
                     if (cmd == "unsub" && current != null) { s.YtSaved.RemoveAll(c => c.Url == current.Url); s.Save(); current = null; showSaved = true; last = new(); Fill("Press Y to search YouTube."); v!.Say("Unsubscribed."); }
-                    else if (cmd == "feed") _ = Feed();
+                    else if (cmd == "group" && current != null)
+                    {
+                        var gs = new[] { "", "Favorites", "News", "Music", "Gaming", "Learning" };
+                        current.Group = gs[(Array.IndexOf(gs, current.Group ?? "") + 1) % gs.Length]; s.Save(); Fill("");
+                    }
+                    else if (cmd.StartsWith("feed")) _ = Feed(cmd.Length > 5 ? cmd.Substring(5) : null);
                     else if (cmd == "later") { showSaved = false; current = null; last = s.YtLater.Select(h => new YtItem(h.Url.Contains("v=") ? h.Url.Substring(h.Url.IndexOf("v=") + 2) : h.Url, h.Name, "", null, 0)).ToList(); Fill("Watch later is empty. Press LB on a video to add it."); }
                     else if (cmd == "history") { showSaved = false; current = null; last = s.YtHistory.Select(h => new YtItem(h.Url.Contains("v=") ? h.Url.Substring(h.Url.IndexOf("v=") + 2) : h.Url, h.Name, "", null, 0)).ToList(); Fill("Nothing watched yet."); }
                     return;
@@ -64,11 +71,11 @@ public static class YouTubeScreen
                 last = await Post(fi == 0 ? YtDlp.Search(q, 24) : YtDlp.SearchFiltered(q, filters[fi].sp, 24));
                 Fill("Nothing found, or the search could not run.");
             });
-        async Task Feed()
+        async Task Feed(string? group = null)
         {
             v!.Say("Loading your subscriptions...");
             showSaved = false; current = null;
-            var lists = await Task.WhenAll(s.YtSaved.Take(12).Select(c => YtDlp.Listing(c.Url, 4)));
+            var lists = await Task.WhenAll(s.YtSaved.Where(c => group == null || c.Group == group).Take(12).Select(c => YtDlp.Listing(c.Url, 4)));
             var mix = new List<YtItem>();
             for (int r = 0; r < 4; r++) foreach (var l in lists) if (r < l.Count) mix.Add(l[r]);
             last = mix; Fill("Nothing found. Save a channel first by pasting its link with Y.");

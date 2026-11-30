@@ -27,3 +27,5 @@ Mega Hub +'s own code is original work, released under GPL-3.0 (see LICENSE).
 - AllDebrid, Premiumize, Jellyfin, Emby, WebDAV, PikPak and Easynews are your own accounts and servers. Nothing from them is bundled.
 
 - **FreeTube** (https://github.com/FreeTubeApp/FreeTube): its ideas (local subscriptions, history, SponsorBlock) inspired the YouTube tab. No FreeTube code was copied. Not affiliated with YouTube, Google or FreeTube.
+
+- **OpenXBL** (xbl.io), **itch.io API** and **Discord Rich Presence** are used with the key or Application ID that each person creates for themselves. Nothing is shipped with the app. Not affiliated with Microsoft, itch.io or Discord.

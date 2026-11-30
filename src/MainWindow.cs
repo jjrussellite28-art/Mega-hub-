@@ -20,6 +20,7 @@ public class MainWindow : Window
         Height = 720;
         Background = Brushes.Black;
         KeyDown += OnKeyDown;
+        DiscordRpc.Start(st);
         TextInput += OnText;
         base.Content = root;
         pad = new Gamepad(k => { if (IsActive) { Sfx.ForKey(k); hints.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));

@@ -22,6 +22,7 @@ public static class StoresScreen
         new("Ubisoft", "Ubisoft", "uplay://"),
         new("EA", "EA", ""),
         new("Rockstar", "Rockstar", ""),
+        new("itch.io", "itch.io", "https://itch.io/my-purchases"),
     };
 
     static void Run(string u) { try { if (u != "") Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch { } }
@@ -41,12 +42,21 @@ public static class StoresScreen
             PickView? sub = null;
             sub = new PickView(s, st.Name, "Installed games. X opens the store app.", false, () => show(v!), it2 =>
             {
-                if (it2.Tag is SteamGame sg) { Run("steam://install/" + sg.AppId); sub!.Say("Opening Steam's install window for " + sg.Name + "."); }
+                if (it2.Tag is ItchGame ig) { Run(ig.Url); sub!.Say("Opening " + ig.Title + " on itch.io."); }
+                else if (it2.Tag is SteamGame sg) { Run("steam://install/" + sg.AppId); sub!.Say("Opening Steam's install window for " + sg.Name + "."); }
                 else if (it2.Tag is Game) sub!.Say("Already installed. Launch it from Games.");
             }, hints);
             sub.OnX = () => Run(st.Open);
             sub.SetCustomHints(("A", "Enter", "Install"), ("X", "X", "Open store"), ("B", "Esc", "Back"));
             show(sub);
+            if (st.Source == "itch.io")
+            {
+                if (string.IsNullOrEmpty(s.ItchKey)) { sub.SetItems(new(), "Add your itch.io API key in Settings › Add-ons & Plugins to see the games you own."); return; }
+                sub.SetCustomHints(("A", "Enter", "Open page"), ("X", "X", "My purchases"), ("B", "Esc", "Back"));
+                sub.Say("Loading your itch.io games...");
+                _ = Task.Run(async () => { var og = await Itch.Owned(s); Avalonia.Threading.Dispatcher.UIThread.Post(() => { sub!.SetItems(og.Select(x => new PickItem(x.Title, "Owned  ·  A opens its page", x.Cover, x)).ToList(), "No itch.io games found."); }); });
+                return;
+            }
             var inst = GameLibrary.Games.Where(g => g.Source == st.Source).ToList();
             var items = inst.Select(g => new PickItem(g.Title, "Installed", g.CoverPath, g)).ToList();
             sub.SetItems(items, "Nothing installed from " + st.Name + " was found.");
