@@ -61,6 +61,7 @@ public class MainWindow : Window
         if (g == null || !GameLibrary.IsRunning(g)) return;
         WindowState = WindowState.FullScreen; Topmost = true; Activate();
         PickView? v = null;
+        DiscordTools.RememberGame(g);
         void Resume() { Topmost = false; WindowState = WindowState.Minimized; }
         v = new PickView(st, g.Title, "Playing now", false, Resume, it =>
         {
@@ -70,10 +71,14 @@ public class MainWindow : Window
                 case "quit": _ = Task.Run(async () => { await GameLibrary.Quit(g, m => v!.Say(m)); GameLibrary.Running = null; Dispatcher.UIThread.Post(ShowLook); }); break;
                 case "switch": PickNext(g); break;
                 case "home": ShowLook(); break;
+                case "discord": if (DiscordTools.Open()) { Topmost = false; WindowState = WindowState.Minimized; } else v!.Say("Discord is not installed on this PC."); break;
+                case "back": Topmost = false; WindowState = WindowState.Minimized; Task.Run(async () => { await Task.Delay(400); DiscordTools.BackToGame(); }); break;
+                case "mute": DiscordTools.ToggleMute(); v!.Say("Sent your Mute shortcut (Ctrl+Shift+M). Set it in Discord > Keybinds."); break;
+                case "deafen": DiscordTools.ToggleDeafen(); v!.Say("Sent your Deafen shortcut (Ctrl+Shift+D). Set it in Discord > Keybinds."); break;
             }
         }, hints);
         Content = v;
-        v.SetItems(new List<PickItem> { new("Resume " + g.Title, "", null, "resume"), new("Quit game", "Closes it and saves", null, "quit"), new("Quit and switch to...", "Closes it, then opens another game", null, "switch"), new("Mega Hub + home", "Leave the game running", null, "home") }, "");
+        v.SetItems(new List<PickItem> { new("Resume " + g.Title, "", null, "resume"), new("Quit game", "Closes it and saves", null, "quit"), new("Quit and switch to...", "Closes it, then opens another game", null, "switch"), new("Open Discord", "Chat and voice, then come back", null, "discord"), new("Back to game", "After Discord", null, "back"), new("Mute / unmute Discord", "Needs the shortcut set in Discord", null, "mute"), new("Deafen / undeafen Discord", "Needs the shortcut set in Discord", null, "deafen"), new("Mega Hub + home", "Leave the game running", null, "home") }, "");
     }
 
     void PickNext(Game current)
