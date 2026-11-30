@@ -99,11 +99,12 @@ public class MainWindow : Window
         if (st.Layout == HomeLayout.GameRow)
         {
             var row = new GameRowLook(st);
+            row.ShowTabs = ShowTabsScreen;
             row.OpenSettings = ShowSettings;
             row.OpenApps = ShowApps;
             row.OpenGame = ShowGame;
             Content = row;
-            hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"));
+            hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
             return;
         }
         if (st.Layout == HomeLayout.Library || st.Layout == HomeLayout.Poster)
@@ -116,12 +117,12 @@ public class MainWindow : Window
             }
             if (st.Layout == HomeLayout.Library)
             {
-                var lib = new LibraryLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, OpenGame = ShowGame, OpenHome = () => ShowHome(), Hints = Browse };
+                var lib = new LibraryLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, ShowTabs = ShowTabsScreen, OpenGame = ShowGame, OpenHome = () => ShowHome(), Hints = Browse };
                 Content = lib;
             }
             else
             {
-                var po = new PosterLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, OpenGame = ShowGame, OpenHome = () => ShowHome(), Hints = Browse };
+                var po = new PosterLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, ShowTabs = ShowTabsScreen, OpenGame = ShowGame, OpenHome = () => ShowHome(), Hints = Browse };
                 Content = po;
             }
             Browse(false);
@@ -138,6 +139,16 @@ public class MainWindow : Window
             crl.MenuChanged = open => { if (open) hints.Set(("A", "Enter", "Choose"), ("B", "Esc", "Close")); else BrowseHints(); };
     }
 
+    // the Tabs screen for the layouts without a tab row: Games goes home, News opens the headlines
+    void ShowTabsScreen()
+    {
+        Content = new TabsView(st, 0, ShowLook, i =>
+        {
+            if (i == 4) { Content = new NewsView(st, ShowTabsScreen, hints); }
+            else ShowLook();
+        }, hints);
+    }
+
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 
     void ShowBrowser(string url) { Content = new BrowserView(st, url, ShowApps, hints); }
@@ -145,7 +156,7 @@ public class MainWindow : Window
     // Home from the Library / Poster layouts: the Game Row, without changing your saved choice
     void ShowHome()
     {
-        var row = new GameRowLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, OpenGame = ShowGame };
+        var row = new GameRowLook(st) { OpenSettings = ShowSettings, OpenApps = ShowApps, ShowTabs = ShowTabsScreen, OpenGame = ShowGame };
         Content = row;
         hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("B", "Esc", "Back"));
     }

@@ -14,6 +14,7 @@ public class TabsView : Grid, IKeyHandler
     readonly Action<int> pick;
     readonly List<Border> cards = new();
     int sel;
+    readonly TextBlock notice = Ui.Text("", 16, false, "#FFD0A0");
 
     static readonly (string name, string note, string glyph)[] Tabs =
     {
@@ -47,13 +48,21 @@ public class TabsView : Grid, IKeyHandler
             text.Children.Add(Ui.Text(Tabs[i].note, 13, false, "#99FFFFFF"));
             var row = new StackPanel { Orientation = Orientation.Horizontal }; row.Children.Add(badge); row.Children.Add(text);
             var card = new Border { Width = TileW, Height = TileH, Margin = new Thickness(0, 0, Gap, Gap), Padding = new Thickness(14, 0), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), Child = row, Cursor = new Cursor(StandardCursorType.Hand) };
-            card.PointerPressed += (_, e) => { sel = idx; Paint(); pick(idx); e.Handled = true; };
+            card.PointerPressed += (_, e) => { sel = idx; Paint(); Choose(); e.Handled = true; };
             cards.Add(card); wrap.Children.Add(card);
         }
-        Grid.SetRow(wrap, 2); page.Children.Add(wrap);
+        notice.Margin = new Thickness(4, 6, 0, 0);
+        var below = new StackPanel(); below.Children.Add(wrap); below.Children.Add(notice);
+        Grid.SetRow(below, 2); page.Children.Add(below);
         Children.Add(page);
         Paint();
         hints.Set(("A", "Enter", "Open"), ("B", "Esc", "Back"));
+    }
+
+    void Choose()
+    {
+        if (Tabs[sel].name is "Media" or "Store" or "Friends") { notice.Text = Tabs[sel].name + " is coming soon. Nothing is behind it yet."; return; }
+        pick(sel);
     }
 
     int Cols => Math.Max(1, (int)((Bounds.Width - 128 + Gap) / (TileW + Gap)));
@@ -76,7 +85,7 @@ public class TabsView : Grid, IKeyHandler
         else if (key == Key.Left && sel > 0) sel--;
         else if (key == Key.Down) sel = Math.Min(Tabs.Length - 1, sel + c);
         else if (key == Key.Up) sel = Math.Max(0, sel - c);
-        else if (key == Key.Enter || key == Key.Space) { pick(sel); return; }
+        else if (key == Key.Enter || key == Key.Space) { Choose(); return; }
         else return;
         Paint();
     }

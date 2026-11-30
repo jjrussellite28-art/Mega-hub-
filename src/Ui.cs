@@ -145,6 +145,7 @@ public abstract class LookBase : Grid, IKeyHandler
     protected Game[] Games = GameLibrary.Games;
     public Action? OpenSettings;
     public Action? OpenApps;
+    public Action? ShowTabs;
     // set by the main window: true while a controller is connected
     public static Func<bool> PadOn = () => false;
 
