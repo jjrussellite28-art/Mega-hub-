@@ -211,4 +211,4 @@ Media features and broader store integrations can follow after the first tester 
 - My tracker (Media tile): follow shows/movies from the title page (+ Track), watched episodes get a check mark, tracker lists them with posters. Poster cards got rounder corners and shadows. Untested.
 - Tracker: Y imports your Trakt watched list (Debrify itself can't be read; if Debrify syncs to Trakt, shows come across). Untested.
 - Connections: AllDebrid + Premiumize (cached only) play torrents like Real-Debrid/TorBox; WebDAV browser; Jellyfin/Emby library + episodes (play by direct stream); Live TV from an M3U link (search with Y); TMDB key -> "Studios and networks" row on title pages. Media tiles: Live TV, Jellyfin / Emby, WebDAV. Tracker is now "Continue watching" with Next: SxxExx (sorted first). YouTube tab loads trending. All untested.
-- NOT possible / not built: PikPak (no public app sign-in), Trakt scrobbling with live progress, TMDB as a full catalogue picker, Easynews subtitles, YouTube channel/playlist pages.
+- NOT possible / not built: Trakt scrobbling with live progress, TMDB as a full catalogue picker, Easynews subtitles, YouTube channel/playlist pages.
