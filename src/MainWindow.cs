@@ -45,7 +45,7 @@ public class MainWindow : Window
         LookBase.PadOn = () => pad.Connected;
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
-        Hatch.PadHome = ShowGameHome;
+        Hatch.PadHome = ShowControlCenter;
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         if (Startup.SafeMode) ShowSafe();
@@ -55,6 +55,28 @@ public class MainWindow : Window
     }
 
     // opened from a running game with View + Menu held on the pad
+    void ShowControlCenter()
+    {
+        var g = GameLibrary.Running;
+        if (g != null && !GameLibrary.IsRunning(g)) g = null;
+        if (g != null) DiscordTools.RememberGame(g);
+        WindowState = WindowState.FullScreen; Topmost = true; Activate();
+        void Leave() { if (g != null) { Topmost = false; WindowState = WindowState.Minimized; } else ShowLook(); }
+        ControlCenter? cc = null;
+        var acts = new CcActions
+        {
+            Close = Leave, Resume = Leave,
+            QuitGame = () => { _ = Task.Run(async () => { await GameLibrary.Quit(g!, m => Dispatcher.UIThread.Post(() => cc!.Say(m))); GameLibrary.Running = null; Dispatcher.UIThread.Post(ShowLook); }); },
+            SwitchGame = () => PickNext(g!),
+            Home = () => ShowLook(), Media = () => ShowMedia(), News = () => { if (!OpenExtraTab(4)) ShowLook(); },
+            Settings = ShowSettings,
+            Discord = () => { if (DiscordTools.Open() && g != null) { Topmost = false; WindowState = WindowState.Minimized; } else if (!DiscordTools.Installed) { cc!.Say("Discord is not installed on this PC."); } },
+            BackToGame = () => { Topmost = false; WindowState = WindowState.Minimized; Task.Run(async () => { await Task.Delay(400); DiscordTools.BackToGame(); }); },
+        };
+        cc = new ControlCenter(st, g, acts, hints);
+        Content = cc;
+    }
+
     void ShowGameHome()
     {
         var g = GameLibrary.Running;
