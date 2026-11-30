@@ -229,3 +229,4 @@ Media features and broader store integrations can follow after the first tester 
 - Control Center has a Mouse mode button (uses the existing Controller mouse; click both sticks to turn off). Controller navigation of the screen stays the default. Untested.
 - Opening Discord from the Control Center turns Mouse mode on; Back to game / Resume turns it off. Untested.
 - The View+Menu Home screen only opens from OTHER programs/games, not while Mega Hub + itself is in front (its own screens use their own buttons). Untested.
+- Friends tab: Steam plugin (each person pastes their OWN free Steam Web API key; nothing shipped). Friends + what they play, X = my playtime, A on a game = achievements, Y = change/disconnect key. Needs public Steam friends/games. The auto-mouse for Discord was removed (manual mouse mode only). Untested.
