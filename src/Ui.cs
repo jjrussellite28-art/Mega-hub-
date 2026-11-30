@@ -144,6 +144,7 @@ public abstract class LookBase : Grid, IKeyHandler
     protected int Sel;
     protected Game[] Games = GameLibrary.Games;
     public Action? OpenSettings;
+    public Action? OpenApps;
 
     protected LookBase(AppSettings s) { S = s; }
 
