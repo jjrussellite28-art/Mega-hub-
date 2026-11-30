@@ -19,7 +19,7 @@ public record AddonInfo(string Name, string Base, string Desc, bool Streams, boo
     public bool NeedsDebrid => Desc.Contains("debrid", StringComparison.OrdinalIgnoreCase);
     public AddonLink ToLink() => new() { Name = Name, Base = Base, Known = true, Streams = Streams, Subs = Subs, Catalog = Catalog, NeedsDebrid = NeedsDebrid };
 }
-public record StreamItem(string Source, string Title, string? Url, string? InfoHash, string? ExternalUrl = null);
+public record StreamItem(string Source, string Title, string? Url, string? InfoHash, string? ExternalUrl = null, int? FileIdx = null);
 
 // Talks to Stremio-style add-ons: plain web addresses that return JSON lists. The app ships with Cinemeta (the public catalogue) only;
 // any other add-on is a link the person adds themselves.
@@ -126,7 +126,7 @@ static class StremioAddons
                 foreach (var s in ss.EnumerateArray())
                 {
                     var title = (Str(s, "title") ?? Str(s, "description") ?? Str(s, "name") ?? "Stream").Replace("\n", " · ");
-                    got.Add(new StreamItem(a.Name, title, Str(s, "url"), Str(s, "infoHash"), Str(s, "externalUrl")));
+                    got.Add(new StreamItem(a.Name, title, Str(s, "url"), Str(s, "infoHash"), Str(s, "externalUrl"), s.TryGetProperty("fileIdx", out var fi) && fi.ValueKind == JsonValueKind.Number ? fi.GetInt32() : null));
                     if (got.Count >= 40) break;
                 }
             return got;

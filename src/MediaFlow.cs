@@ -57,7 +57,8 @@ public class MediaFlow
                 _ = Task.Run(async () => { PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, type, id); Avalonia.Threading.Dispatcher.UIThread.Post(() => play(st.Url!, name)); });
             }
             else if (!string.IsNullOrEmpty(st.ExternalUrl)) web(st.ExternalUrl!);
-            else v!.Say("This one is a torrent. It needs an add-on that is set up with your debrid service, so it hands back a normal link.");
+            else if (!string.IsNullOrEmpty(st.InfoHash)) _ = ResolveTorrent(v!, st, type, id, name);
+            else v!.Say("Nothing to play for this one.");
         }, hints);
         show(v);
         if (s.Addons.Count == 0) { v.SetItems(new(), "You have not added any add-ons yet. Add one in Media > Add-ons."); return; }
@@ -186,5 +187,77 @@ public class MediaFlow
             v.Say("Loading...");
             v.SetItems((await Trakt.List(s, what)).Select(m => new PickItem(m.Name, m.Year ?? "", m.Poster, m)).ToList(), "Nothing here yet.");
         });
+    }
+
+    async Task ResolveTorrent(PickView v, StreamItem st, string type, string id, string name)
+    {
+        string? url = null; string note;
+        if (!string.IsNullOrEmpty(s.RdToken)) { v.Say("Asking Real-Debrid..."); (url, note) = await Debrid.RdResolve(s.RdToken!, st.InfoHash!, st.FileIdx); }
+        else if (!string.IsNullOrEmpty(s.TbToken)) { v.Say("Asking TorBox..."); (url, note) = await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx); }
+        else { v.Say("This one is a torrent. Connect Real-Debrid or TorBox in Media > Connections to play it."); return; }
+        if (url == null) { v.Say(note); return; }
+        _ = Trakt.MarkWatched(s, type, id);
+        PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, type, id);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => play(url, name));
+    }
+
+    // ---- Connections: your own accounts for the services below
+    public void Connections()
+    {
+        PickView? v = null;
+        void Fill()
+        {
+            string St(bool on) => on ? "Connected" : "Not connected. Press A to connect";
+            v!.SetItems(new List<PickItem>
+            {
+                new("Real-Debrid", St(!string.IsNullOrEmpty(s.RdToken)), null, "rd"),
+                new("TorBox", St(!string.IsNullOrEmpty(s.TbToken)), null, "tb"),
+                new("Easynews", Easynews.Ready(s) ? "Connected" : "Not connected. Press A to connect (username, then password)", null, "en"),
+                new("AllDebrid", "Coming later", null, "later"),
+                new("Premiumize", "Coming later", null, "later"),
+                new("PikPak", "Coming later", null, "later"),
+                new("WebDAV", "Coming later", null, "later"),
+                new("Jellyfin and Emby", "Coming later", null, "later"),
+                new("Trakt", "Open Trakt in the Media tab", null, "later"),
+            });
+        }
+        v = new PickView(s, "Connections", "Your own accounts. Keys stay on this PC. Press X to disconnect the selected one.", false, home, it =>
+        {
+            switch (it.Tag as string)
+            {
+                case "rd": v!.AskText("Paste your Real-Debrid API token, then Done", async x => { v.Say("Checking..."); var u = await Debrid.RdUser(x); if (u == null) { v.Say("Real-Debrid did not accept that token."); return; } s.RdToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
+                case "tb": v!.AskText("Paste your TorBox API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.TbUser(x); if (u == null) { v.Say("TorBox did not accept that key."); return; } s.TbToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
+                case "en":
+                    v!.AskText("Easynews username, then Done", u => v.AskText("Easynews password, then Done", p => { s.EasynewsUser = u; s.EasynewsPass = p; s.Save(); Fill(); v.Say("Saved. It is checked when you search."); }));
+                    break;
+                default: v!.Say("Coming later."); break;
+            }
+        }, hints, null, "Disconnect");
+        v.OnX = () =>
+        {
+            switch (v!.Current?.Tag as string) { case "rd": s.RdToken = null; break; case "tb": s.TbToken = null; break; case "en": s.EasynewsUser = null; s.EasynewsPass = null; break; }
+            s.Save(); Fill();
+        };
+        show(v); Fill();
+    }
+
+    // ---- Easynews search
+    public void EasynewsSearch()
+    {
+        PickView? v = null;
+        v = new PickView(s, "Easynews", "Press Y to search. Uses your own Easynews account.", false, home, it =>
+        {
+            var e = (EnItem)it.Tag!;
+            PlayerView.PendingArgs = new List<string> { "--http-header-fields=Authorization: " + Easynews.AuthHeader(s) };
+            play(e.Url, e.Title);
+        }, hints, async q =>
+        {
+            v!.Say("Searching Easynews...");
+            var (items, note) = await Easynews.Search(s, q);
+            v.SetItems(items.Select(i => new PickItem(i.Title, string.Join("  ·  ", new[] { i.Size, i.Detail }.Where(x => x.Length > 0)), null, i)).ToList(), note);
+        });
+        show(v);
+        if (!Easynews.Ready(s)) v.SetItems(new(), "Not connected. Open Media > Connections and add your Easynews login.");
+        else v.SetItems(new(), "Press Y and type what to look for.");
     }
 }
