@@ -51,6 +51,19 @@ public class GameRowLook : LookBase
             Cursor = new Cursor(StandardCursorType.Hand),
         };
         gear.PointerPressed += (_, e) => { OpenSettings?.Invoke(); e.Handled = true; };
+        foreach (var (glyph, uri, wifi) in new[] { ("\uE701", "ms-settings:network-wifi", true), ("\uE702", "ms-settings:bluetooth", false), ("\uE774", "ms-settings:network-vpn", false) })
+        {
+            bool online = !wifi || System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
+            var ic = new Border
+            {
+                Padding = new Thickness(9), CornerRadius = new CornerRadius(8), Background = Ui.B("#E8101C30"), BorderBrush = Ui.B("#558BC4FF"), BorderThickness = new Thickness(1),
+                Child = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons"), FontSize = 18, Foreground = Ui.B(online ? "#FFFFFF" : "#66FFFFFF") },
+                Cursor = new Cursor(StandardCursorType.Hand),
+            };
+            var u = uri;
+            ic.PointerPressed += (_, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u) { UseShellExecute = true }); } catch { } e.Handled = true; };
+            right.Children.Add(ic);
+        }
         var appsBtn = GameRowStyle.Pill("Apps  (X)");
         appsBtn.Cursor = new Cursor(StandardCursorType.Hand);
         appsBtn.PointerPressed += (_, e) => { OpenApps?.Invoke(); e.Handled = true; };

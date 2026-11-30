@@ -190,6 +190,13 @@ public class SettingsView : Grid, IKeyHandler
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
                 break;
             default:
+                r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
+                r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));
+                r.Add(new("Lock", "Lock this PC", () => RunPower("rundll32.exe", "user32.dll,LockWorkStation", false)));
+                r.Add(new("Sleep", pendingPower == "sleep" ? "Press A again to confirm" : "Press A twice", () => RunPower("rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0", true, "sleep")));
+                r.Add(new("Restart", pendingPower == "restart" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/r /t 0", true, "restart")));
+                r.Add(new("Shut down", pendingPower == "shutdown" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/s /t 0", true, "shutdown")));
+                r.Add(new("Sign out", pendingPower == "signout" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/l", true, "signout")));
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
                 r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
                 r.Add(new("Quit Mega Hub +", "", () => Environment.Exit(0)));
@@ -488,6 +495,29 @@ public class SettingsView : Grid, IKeyHandler
     }
 
     // Downloads the newest installer from GitHub, checks it, runs it quietly, and closes this app so it can be replaced.
+    string? pendingPower; DateTime pendingPowerAt;
+
+    // Risky buttons need a second press within 5 seconds.
+    void RunPower(string file, string? args, bool guard, string key = "")
+    {
+        if (guard)
+        {
+            if (pendingPower != key || (DateTime.UtcNow - pendingPowerAt).TotalSeconds > 5)
+            {
+                pendingPower = key; pendingPowerAt = DateTime.UtcNow; status.Text = ""; Build();
+                return;
+            }
+            pendingPower = null;
+        }
+        try
+        {
+            var psi = new ProcessStartInfo(file) { UseShellExecute = true };
+            if (!string.IsNullOrEmpty(args)) psi.Arguments = args;
+            Process.Start(psi);
+        }
+        catch (Exception ex) { status.Text = "Could not do that: " + ex.Message; Build(); }
+    }
+
     void DoUpdate()
     {
         if (updating) return;
