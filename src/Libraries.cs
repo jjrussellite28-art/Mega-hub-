@@ -161,6 +161,29 @@ static class Tmdb
         catch { return null; }
     }
 
+    // the movie or show lists from TMDB (your own key). Each title is looked up for its IMDb id so streams still work.
+    public static async Task<List<Meta>> Catalog(string key, string type, string search)
+    {
+        var res = new List<Meta>();
+        var k = Uri.EscapeDataString(key);
+        string kind = type == "series" ? "tv" : "movie";
+        var url = search.Length == 0 ? $"https://api.themoviedb.org/3/{kind}/popular?api_key={k}" : $"https://api.themoviedb.org/3/search/{kind}?api_key={k}&query={Uri.EscapeDataString(search)}";
+        var j = await Get(url);
+        if (j == null || !j.Value.TryGetProperty("results", out var rs) || rs.ValueKind != JsonValueKind.Array) return res;
+        var tasks = rs.EnumerateArray().Take(20).Select(async r =>
+        {
+            var id = r.GetProperty("id").GetInt64();
+            var name = (r.TryGetProperty("title", out var t1) ? t1.GetString() : null) ?? (r.TryGetProperty("name", out var t2) ? t2.GetString() : null) ?? "";
+            var date = (r.TryGetProperty("release_date", out var d1) ? d1.GetString() : null) ?? (r.TryGetProperty("first_air_date", out var d2) ? d2.GetString() : null) ?? "";
+            var poster = r.TryGetProperty("poster_path", out var pp) && pp.ValueKind == JsonValueKind.String ? "https://image.tmdb.org/t/p/w342" + pp.GetString() : null;
+            var ext = await Get($"https://api.themoviedb.org/3/{kind}/{id}/external_ids?api_key={k}");
+            var imdb = ext != null && ext.Value.TryGetProperty("imdb_id", out var im) && im.ValueKind == JsonValueKind.String ? im.GetString() : null;
+            return string.IsNullOrEmpty(imdb) ? null : new Meta(imdb!, type, name, poster, null, date.Length >= 4 ? date.Substring(0, 4) : "");
+        }).ToList();
+        foreach (var m in await Task.WhenAll(tasks)) if (m != null) res.Add(m);
+        return res;
+    }
+
     public static async Task<List<(string name, string? logo)>> Companies(string key, string type, string imdbId)
     {
         var res = new List<(string, string?)>();
