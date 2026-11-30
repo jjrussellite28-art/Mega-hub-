@@ -72,6 +72,8 @@ internal static class GameRowStyle
     // deep navy with soft coral and mint glows (or the theme you picked)
     public static Control Atmosphere(string? ambient = null)
     {
+        var custom = Backdrops.Build();
+        if (custom != null) return custom;
         var th = Themes[Math.Clamp(ThemeIndex, 0, Themes.Length - 1)];
         var g = new Grid { IsHitTestVisible = false };
         g.Children.Add(new Border { Background = new LinearGradientBrush
