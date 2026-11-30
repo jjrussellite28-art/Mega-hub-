@@ -49,6 +49,7 @@ static class PlusParts
     public static string[] FilterNames()
     {
         var l = new List<string> { "All games", "Favorites" };
+        if (GameLibrary.Games.Any(g => PlayData.Last(g) != null)) l.Add("Recently played");
         foreach (var s in Sources) if (GameLibrary.Games.Any(g => SourceOf(g) == s)) l.Add(s);
         return l.ToArray();
     }
@@ -56,6 +57,12 @@ static class PlusParts
     public static Game[] Filter(AppSettings st, string f, string q)
     {
         IEnumerable<Game> src = GameLibrary.Games;
+        if (f == "Recently played")
+        {
+            var recent = src.Where(g => PlayData.Last(g) != null);
+            if (q.Length > 0) recent = recent.Where(g => g.Title.Contains(q, StringComparison.OrdinalIgnoreCase));
+            return recent.OrderByDescending(g => PlayData.Last(g)).Take(30).ToArray();
+        }
         if (f == "Favorites") src = src.Where(g => IsFav(st, g));
         else if (f != "All games") src = src.Where(g => SourceOf(g) == f);
         if (q.Length > 0) src = src.Where(g => g.Title.Contains(q, StringComparison.OrdinalIgnoreCase));
@@ -133,4 +140,55 @@ sealed class SearchPanel : Border
     }
 
     public void OnKey(Key k) => osk.OnKey(k);
+}
+
+// When each Steam game was last played, read once from Steam's own file for the signed-in account.
+static class PlayData
+{
+    static Dictionary<string, DateTime>? cache;
+
+    public static void Reset() => cache = null;
+
+    static Dictionary<string, DateTime> Load()
+    {
+        var d = new Dictionary<string, DateTime>();
+        try
+        {
+            var steam = GameLibrary.SteamPath();
+            if (steam == null) return d;
+            var users = Path.Combine(steam, "userdata");
+            if (!Directory.Exists(users)) return d;
+            foreach (var f in Directory.EnumerateFiles(users, "localconfig.vdf", SearchOption.AllDirectories))
+            {
+                var text = File.ReadAllText(f);
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, "\"(\\d+)\"\\s*\\{([^{}]*)\\}"))
+                {
+                    var lp = System.Text.RegularExpressions.Regex.Match(m.Groups[2].Value, "\"LastPlayed\"\\s+\"(\\d+)\"");
+                    if (!lp.Success || !long.TryParse(lp.Groups[1].Value, out var secs) || secs <= 0) continue;
+                    var when = DateTimeOffset.FromUnixTimeSeconds(secs).LocalDateTime;
+                    if (!d.TryGetValue(m.Groups[1].Value, out var old) || when > old) d[m.Groups[1].Value] = when;
+                }
+            }
+        }
+        catch (Exception ex) { AppLog.Write("play data: " + ex.Message); }
+        return d;
+    }
+
+    public static DateTime? Last(Game g)
+    {
+        if (g.AppId == null) return null;
+        cache ??= Load();
+        return cache.TryGetValue(g.AppId, out var t) ? t : null;
+    }
+
+    public static string Ago(DateTime t)
+    {
+        int days = (int)(DateTime.Now.Date - t.Date).TotalDays;
+        if (days <= 0) return "today";
+        if (days == 1) return "yesterday";
+        if (days < 14) return days + " days ago";
+        if (days < 60) return days / 7 + " weeks ago";
+        if (days < 365) return days / 30 + " months ago";
+        return t.ToString("MMM d, yyyy");
+    }
 }

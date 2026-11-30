@@ -208,6 +208,12 @@ public sealed class LibraryLook : LookBase
         buttons[2].PointerPressed += (_, e) => { OpenGame?.Invoke(g); e.Handled = true; };
         foreach (var b in buttons) bar.Children.Add(b);
         info.Children.Add(bar);
+        if (PlayData.Last(g) is { } lp)
+        {
+            var lr = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+            lr.Children.Add(PlusParts.Glyph("\uE787", 18, "#CCFFFFFF")); lr.Children.Add(Ui.Text("Last played  ·  " + PlayData.Ago(lp), 17, false, "#CCFFFFFF"));
+            info.Children.Add(lr);
+        }
         info.Children.Add(notice);
         inner.Children.Add(info);
         card.Child = inner;
@@ -253,6 +259,7 @@ public sealed class LibraryLook : LookBase
     {
         if (Cur is not { } g) return;
         if (!GameLibrary.Launch(g)) notice.Text = "Could not start " + g.Title + ".";
+        else PlayData.Reset();
     }
 
     void ToggleFavorite()
