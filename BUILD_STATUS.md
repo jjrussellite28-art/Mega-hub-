@@ -174,3 +174,8 @@ Media features and broader store integrations can follow after the first tester 
 - Built-in browser (Edge WebView2): Apps > Browser / YouTube, #web. Pad: left stick pointer, A click, B back, Y address with on-screen keyboard, LB/RB back/forward, D-pad scroll. Needs the WebView2 Runtime (normally already on Windows 10/11).
 - Credits screen (Settings > Power > Credits, #credits) and CREDITS.md.
 - Controller mouse (click both sticks), NordVPN connect/disconnect, Defender quick scan, emergency keys choice, second screen helper.
+
+## UI handoff layouts (Nov 30) — built, NOT seen on a PC yet
+- Settings › Appearance › Home layout: Library (rail, list, details) and Poster (big cover). Built from the two mockup PNGs, with real games only.
+- Both: search (Y or click, on-screen keyboard), filters (X or pills: All games, Favorites, Steam, Epic, GOG, Added by you), favorites, Play, Game details page, Home goes to the Game Row.
+- Left out because the app has no data for it: Recently played, Last played, Installed filter, sample games and mockup art.
