@@ -39,6 +39,7 @@ public class SettingsView : Grid, IKeyHandler
     readonly Action applyMode;
     readonly Action? runSetup;
     readonly Action? openPadTest;
+    readonly Action? openCodes;
     readonly TextBlock status = Ui.Text("", 14, false, "#F5C542");
     bool confirmUninstall;
     bool confirmShell;
@@ -105,10 +106,11 @@ public class SettingsView : Grid, IKeyHandler
     bool inRight;
     List<Row> rows = new();
 
-    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null)
+    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null)
     {
         this.runSetup = runSetup;
         this.openPadTest = openPadTest;
+        this.openCodes = openCodes;
         cat = startCat;
         this.s = s;
         this.back = back;
@@ -190,6 +192,7 @@ public class SettingsView : Grid, IKeyHandler
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
                 break;
             default:
+                r.Add(new("Shortcut words", "Type # and a word anywhere", () => { openCodes?.Invoke(); }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));
                 r.Add(new("Lock", "Lock this PC", () => RunPower("rundll32.exe", "user32.dll,LockWorkStation", false)));
