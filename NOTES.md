@@ -50,3 +50,6 @@ Rule: I do not build or change the app until the owner says build. Every item is
 8. Still to test: everything in BUILD_STATUS.md under Beta 1.1.
 9. Update feedback: when Update is pressed, show a yellow status line right next to the Update row (like "Downloading...", "Installing...", "Done, restarting") so the screen does not scroll up and the owner can tell whether it is working. Ask where exactly the line should sit.
 10. Tabs screen layout is broken (photo): the Music card text spills outside its box, cards sit in odd columns and the Media card is cut off on the right. Cards should have one fixed width, text should wrap or trim inside, and every tab must be reachable on screen.
+11. Web browser (Tubi test): the mouse makes a noise every time it moves, and sometimes the pointer sticks and runs up the screen by itself so it cannot be stopped. Needs fixing. Find out first whether it is the controller mouse mode or a real mouse, and whether the sound is ours (menu sounds) or Windows.
+12. Web browser: the owner likes how clean it is and that the mouse works on pages. The "Tubi is better on the app" bar is Tubi's own website banner, not ours.
+13. Shell mode: check that the browser goes full screen with no top bar, and that no Windows taskbar shows. The shell taskbar replacement ("Mega Couch") still has to be made.
