@@ -102,6 +102,7 @@ public class SettingsView : Grid, IKeyHandler
         Build();
     }
 
+    OskPanel? osk;
     string? editing;   // "id" or "secret" while typing a code
     int cat, ri;
     bool inRight;
@@ -330,12 +331,16 @@ public class SettingsView : Grid, IKeyHandler
             var isCity = editing == "city";
             var isFeed = editing == "feed";
             var box = new TextBox { Text = isCity ? s.WeatherCity : isFeed ? s.NewsFeed : isSgdb ? s.SgdbKey : isSecret ? s.IgdbSecret : s.IgdbId, Watermark = isCity ? "Type your city (like Buffalo), then press Enter" : isFeed ? "Paste an RSS link (empty = BBC News), then press Enter" : isSgdb ? "Paste the SteamGridDB key, then press Enter" : isSecret ? "Paste the Client Secret, then press Enter" : "Paste the Client ID, then press Enter", FontSize = 17, Margin = new Thickness(0, 12, 0, 0), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
+            Action commit = () => { if (isCity) { s.WeatherCity = box.Text?.Trim(); _ = Weather.RefreshAsync(s, true); } else if (isFeed) { s.NewsFeed = box.Text?.Trim(); _ = News.RefreshAsync(s, true); } else if (isSgdb) { s.SgdbKey = box.Text?.Trim(); _ = Sgdb.PrefetchAsync(GameLibrary.Games); } else if (isSecret) s.IgdbSecret = box.Text?.Trim(); else s.IgdbId = box.Text?.Trim(); s.Save(); editing = null; osk = null; Build(); };
+            Action cancelEdit = () => { editing = null; osk = null; Build(); };
             box.KeyDown += (_, e) =>
             {
-                if (e.Key == Key.Enter) { if (isCity) { s.WeatherCity = box.Text?.Trim(); _ = Weather.RefreshAsync(s, true); } else if (isFeed) { s.NewsFeed = box.Text?.Trim(); _ = News.RefreshAsync(s, true); } else if (isSgdb) { s.SgdbKey = box.Text?.Trim(); _ = Sgdb.PrefetchAsync(GameLibrary.Games); } else if (isSecret) s.IgdbSecret = box.Text?.Trim(); else s.IgdbId = box.Text?.Trim(); s.Save(); editing = null; e.Handled = true; Build(); }
-                else if (e.Key == Key.Escape) { editing = null; e.Handled = true; Build(); }
+                if (e.Key == Key.Enter) { e.Handled = true; commit(); }
+                else if (e.Key == Key.Escape) { e.Handled = true; cancelEdit(); }
             };
             right.Children.Add(box);
+            osk = new OskPanel(box, commit, cancelEdit);
+            right.Children.Add(osk);
             Avalonia.Threading.Dispatcher.UIThread.Post(() => box.Focus());
         }
         status.Margin = new Thickness(4, 12, 0, 0);
@@ -633,7 +638,7 @@ public class SettingsView : Grid, IKeyHandler
 
     public void OnKey(Key key)
     {
-        if (editing != null) return;
+        if (editing != null) { osk?.OnKey(key); return; }
         if (browsing)
         {
             var es = BrowseEntries();
