@@ -151,18 +151,26 @@ public class MainWindow : Window
     }
 
     // play a link or file: the built-in video player if it is installed, else the web engine
-    void PlayMedia(string src)
+    void PlayMedia(string src, string name)
     {
-        if (Mpv.Available) Content = new PlayerView(st, src.StartsWith("file:") ? new Uri(src).LocalPath : src, "Now playing", ShowMedia, hints);
+        if (!src.StartsWith("file:") || true)
+        {
+            st.MediaRecent.RemoveAll(r => r.Url == src);
+            st.MediaRecent.Insert(0, new MediaLink { Name = name, Url = src });
+            if (st.MediaRecent.Count > 8) st.MediaRecent.RemoveRange(8, st.MediaRecent.Count - 8);
+            st.Save();
+        }
+        if (Mpv.Available) Content = new PlayerView(st, src.StartsWith("file:") ? new Uri(src).LocalPath : src, name, ShowMedia, hints);
         else Content = new BrowserView(st, src, ShowMedia, hints);
     }
 
     void ShowMedia()
     {
         var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, PlayMedia);
-        Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
+        Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
         {
-            if (k == "addons") f.AddonList(); else if (k == "trakt") f.TraktHome(); else f.Browse(k);
+            if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }
+            else if (k == "addons") f.AddonList(); else if (k == "trakt") f.TraktHome(); else f.Browse(k);
         });
     }
 

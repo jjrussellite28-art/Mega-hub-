@@ -198,3 +198,4 @@ Media features and broader store integrations can follow after the first tester 
 - Player: seek bar, on-screen controls, audio/subtitle pickers (cycle keys only), playlists, resume.
 - Trakt: scrobbling live progress, ratings, lists, posters come from metahub.
 - Not run on a real PC yet: player embedding, controller keys while the video has focus.
+- Media: Recent tiles (last 8 played; replay). Untested.

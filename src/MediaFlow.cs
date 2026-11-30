@@ -9,9 +9,9 @@ public class MediaFlow
     readonly HintBar hints;
     readonly Action<Control> show;
     readonly Action home;           // back to the Media tab
-    readonly Action<string> play;   // play a direct link
+    readonly Action<string, string> play;   // play a direct link (link, name)
 
-    public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string> play)
+    public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string, string> play)
     { this.s = s; this.hints = hints; this.show = show; this.home = home; this.play = play; }
 
     public void Browse(string type)
@@ -50,7 +50,7 @@ public class MediaFlow
         v = new PickView(s, name, "Streams from your add-ons.", false, back, it =>
         {
             var st = (StreamItem)it.Tag!;
-            if (!string.IsNullOrEmpty(st.Url)) { _ = Trakt.MarkWatched(s, type, id); play(st.Url!); }
+            if (!string.IsNullOrEmpty(st.Url)) { _ = Trakt.MarkWatched(s, type, id); play(st.Url!, name); }
             else v!.Say("This one is a torrent. It needs an add-on that is set up with your debrid service, so it hands back a normal link.");
         }, hints);
         show(v);
