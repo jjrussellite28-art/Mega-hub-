@@ -251,7 +251,6 @@ public class MainWindow : Window
             case 3: Content = FriendsScreen.Create(st, ShowTabsScreen, c => Content = c, hints, u => Content = new BrowserView(st, u, ShowTabsScreen, hints)); return true;
             case 4: Content = new NewsView(st, ShowTabsScreen, hints); return true;
             case 5: Content = YouTubeScreen.Create(st, ShowTabsScreen, (u, n) => PlayMedia(u, n, ShowYouTube), hints); return true;
-            case 7: Content = new BrowserView(st, "https://discord.com/app", ShowTabsScreen, hints); return true;
             case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
         }
         return false;

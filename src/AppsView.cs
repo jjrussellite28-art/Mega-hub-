@@ -40,6 +40,8 @@ public static class AppLibrary
         EnsureSample();
         list.Add(new AppEntry("Browser", "megahub:browser:https://www.google.com", null, "Built into Mega Hub +", true));
         list.Add(new AppEntry("YouTube", "megahub:browser:https://www.youtube.com/tv", null, "YouTube for the big screen", true));
+        if (DiscordTools.Installed) list.Add(new AppEntry("Discord", DiscordTools.Exe()!, "--processStart Discord.exe", "Chat and voice (the real app)", true));
+        else list.Add(new AppEntry("Discord", "megahub:browser:https://discord.com/app", null, "Discord in the built-in browser", true));
         list.Add(new AppEntry("Browser (default)", "https://www.google.com", null, "Opens your own web browser", true));
         try
         {

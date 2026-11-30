@@ -41,8 +41,8 @@ public class ControlCenter : Grid, IKeyHandler
         if (running != null)
         {
             Card(cardRow, "Playing now", running.Title, "#2E7BD6", "#1E3E7A", a.Resume, running.CoverPath);
-            Card(cardRow, "Done for now", "Quit game", "#8A2430", "#4A1220", a.QuitGame);
-            Card(cardRow, "Different game", "Quit and switch", "#2A6B4A", "#123A2A", a.SwitchGame);
+            Card(cardRow, "Done for now", "Quit game", "#8A2430", "#4A1220", Sure(a.QuitGame));
+            Card(cardRow, "Different game", "Quit and switch", "#2A6B4A", "#123A2A", Sure(a.SwitchGame));
         }
         else
         {
@@ -72,6 +72,14 @@ public class ControlCenter : Grid, IKeyHandler
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Close"));
         Paint();
     }
+
+    bool armed;
+    // first press asks, second press does it
+    Action Sure(Action go) => () =>
+    {
+        if (!armed) { armed = true; caption.Text = "This will quit your game. Do you want to continue? Press A again."; return; }
+        armed = false; go();
+    };
 
     void Card(Panel into, string small, string big, string c1, string c2, Action act, string? cover = null)
     {
@@ -103,6 +111,7 @@ public class ControlCenter : Grid, IKeyHandler
 
     void Paint()
     {
+        armed = false;
         col = Math.Clamp(col, 0, Row.Count - 1);
         foreach (var c in cards) { var on = row == 0 && ReferenceEquals(c, cards[col]); c.Box.BorderBrush = Ui.B(on ? "#FFFFFF" : "#00FFFFFF"); c.Box.RenderTransform = on ? new ScaleTransform(1.05, 1.05) : null; }
         foreach (var c in icons) { var on = row == 1 && ReferenceEquals(c, icons[col]); c.Box.BorderBrush = Ui.B(on ? "#FFFFFF" : "#00FFFFFF"); c.Box.Background = Ui.B(on ? "#66FFFFFF" : "#33FFFFFF"); }
