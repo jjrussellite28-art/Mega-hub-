@@ -13,13 +13,15 @@ public class AddonLink
 }
 
 public record Meta(string Id, string Type, string Name, string? Poster, string? Description, string? Year);
-public record Episode(string Id, string Title, int Season, int Number);
+public record Episode(string Id, string Title, int Season, int Number, string? Thumb = null, string? Overview = null);
+public record CastMember(string Name, string Role, string? Photo);
+public record TitleMeta(string Name, string? Poster, string? Background, string? Logo, string Description, string Genres, string Runtime, string Year, string Rating, List<CastMember> Cast, List<Episode> Episodes);
 public record AddonInfo(string Name, string Base, string Desc, bool Streams, bool Subs, bool Catalog)
 {
     public bool NeedsDebrid => Desc.Contains("debrid", StringComparison.OrdinalIgnoreCase);
     public AddonLink ToLink() => new() { Name = Name, Base = Base, Known = true, Streams = Streams, Subs = Subs, Catalog = Catalog, NeedsDebrid = NeedsDebrid };
 }
-public record StreamItem(string Source, string Title, string? Url, string? InfoHash, string? ExternalUrl = null, int? FileIdx = null);
+public record StreamItem(string Source, string Title, string? Url, string? InfoHash, string? ExternalUrl = null, int? FileIdx = null, string? Name = null);
 
 // Talks to Stremio-style add-ons: plain web addresses that return JSON lists. The app ships with Cinemeta (the public catalogue) only;
 // any other add-on is a link the person adds themselves.
@@ -126,7 +128,7 @@ static class StremioAddons
                 foreach (var s in ss.EnumerateArray())
                 {
                     var title = (Str(s, "title") ?? Str(s, "description") ?? Str(s, "name") ?? "Stream").Replace("\n", " · ");
-                    got.Add(new StreamItem(a.Name, title, Str(s, "url"), Str(s, "infoHash"), Str(s, "externalUrl"), s.TryGetProperty("fileIdx", out var fi) && fi.ValueKind == JsonValueKind.Number ? fi.GetInt32() : null));
+                    got.Add(new StreamItem(a.Name, title, Str(s, "url"), Str(s, "infoHash"), Str(s, "externalUrl"), s.TryGetProperty("fileIdx", out var fi) && fi.ValueKind == JsonValueKind.Number ? fi.GetInt32() : null, Str(s, "name")));
                     if (got.Count >= 40) break;
                 }
             return got;
@@ -180,5 +182,30 @@ static class StremioAddons
         }).ToList();
         foreach (var r in await Task.WhenAll(jobs)) found.AddRange(r);
         return found.OrderByDescending(f => f.eng).Select(f => f.url).Take(3).ToList();
+    }
+
+    // everything the title page needs, from the catalogue's meta reply
+    public static async Task<TitleMeta?> FullMeta(string type, string id)
+    {
+        var j = await Get($"{Cinemeta}/meta/{type}/{Uri.EscapeDataString(id)}.json");
+        if (j == null || !j.Value.TryGetProperty("meta", out var m) || m.ValueKind != JsonValueKind.Object) return null;
+        var cast = new List<CastMember>();
+        if (m.TryGetProperty("app_extras", out var ex) && ex.ValueKind == JsonValueKind.Object && ex.TryGetProperty("cast", out var cs) && cs.ValueKind == JsonValueKind.Array)
+            foreach (var c in cs.EnumerateArray()) { var n = Str(c, "name"); if (n != null) cast.Add(new CastMember(n, Str(c, "character") ?? "", Str(c, "photo"))); }
+        if (cast.Count == 0 && m.TryGetProperty("cast", out var cn) && cn.ValueKind == JsonValueKind.Array)
+            foreach (var c in cn.EnumerateArray()) if (c.ValueKind == JsonValueKind.String) cast.Add(new CastMember(c.GetString()!, "", null));
+        var eps = new List<Episode>();
+        if (m.TryGetProperty("videos", out var vs) && vs.ValueKind == JsonValueKind.Array)
+            foreach (var v in vs.EnumerateArray())
+            {
+                var vid = Str(v, "id"); if (vid == null) continue;
+                int sn = v.TryGetProperty("season", out var s1) && s1.ValueKind == JsonValueKind.Number ? s1.GetInt32() : 0;
+                int en = v.TryGetProperty("episode", out var e1) && e1.ValueKind == JsonValueKind.Number ? e1.GetInt32() : (v.TryGetProperty("number", out var e2) && e2.ValueKind == JsonValueKind.Number ? e2.GetInt32() : 0);
+                if (sn <= 0) continue;
+                eps.Add(new Episode(vid, Str(v, "title") ?? Str(v, "name") ?? "Episode " + en, sn, en, Str(v, "thumbnail"), Str(v, "overview") ?? Str(v, "description")));
+            }
+        string genres = m.TryGetProperty("genres", out var g) && g.ValueKind == JsonValueKind.Array ? string.Join("  ·  ", g.EnumerateArray().Select(x => x.GetString())) : "";
+        return new TitleMeta(Str(m, "name") ?? "", Str(m, "poster"), Str(m, "background"), Str(m, "logo"), Str(m, "description") ?? "", genres,
+            Str(m, "runtime") ?? "", Str(m, "releaseInfo") ?? Str(m, "year") ?? "", Str(m, "imdbRating") ?? "", cast, eps.OrderBy(e => e.Season).ThenBy(e => e.Number).ToList());
     }
 }

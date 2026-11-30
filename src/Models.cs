@@ -65,6 +65,9 @@ public class AppSettings
     public string? TraktSecret { get; set; }
     public string? TraktToken { get; set; }
     public int YtQuality { get; set; } = 1080;
+    // title pages: false = show the source list, true = search and start the best one
+    public bool AutoPlay { get; set; }
+    public int AutoQuality { get; set; } = 1080;
     // your own accounts, kept only on this PC
     public string? RdToken { get; set; }
     public string? TbToken { get; set; }

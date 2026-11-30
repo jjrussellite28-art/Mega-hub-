@@ -114,14 +114,14 @@ public class PickView : Grid, IKeyHandler
     }
 
     static readonly SemaphoreSlim gate = new(6);
-    static async Task LoadImage(string url, Image target)
+    internal static async Task LoadImage(string url, Image target, int width = 320)
     {
         await gate.WaitAsync();
         try
         {
             var bytes = await http.GetByteArrayAsync(url);
             using var ms = new MemoryStream(bytes);
-            var bmp = Bitmap.DecodeToWidth(ms, 320);
+            var bmp = Bitmap.DecodeToWidth(ms, width);
             Dispatcher.UIThread.Post(() => target.Source = bmp);
         }
         catch { }
