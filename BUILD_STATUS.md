@@ -244,3 +244,4 @@ Media features and broader store integrations can follow after the first tester 
 - Player buffer capped (64 MiB ahead / 24 MiB back) for 8 GB PCs. Settings › Power: NVIDIA app shortcut (path guessed, falls back to nvidia.com). Untested.
 - Plugins with your own keys: Xbox friends (OpenXBL) in Friends, itch.io owned games in Stores, Discord game status (Rich Presence, needs your Application ID). YouTube subscription groups (Feed: <group>). All untested; OpenXBL/itch field names unverified.
 - Startup & Modes: 'Ask where to go at start' (shows the Tabs screen each start, off by default). Untested.
+- Credits page now fills the screen (wide and tall); Discord credit text updated. Untested.
