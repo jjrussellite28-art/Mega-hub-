@@ -248,6 +248,7 @@ public class MainWindow : Window
         switch (i)
         {
             case 1: ShowMedia(); return true;
+            case 2: Content = StoresScreen.Create(st, ShowTabsScreen, c => Content = c, hints); return true;
             case 3: Content = FriendsScreen.Create(st, ShowTabsScreen, c => Content = c, hints, u => Content = new BrowserView(st, u, ShowTabsScreen, hints)); return true;
             case 4: Content = new NewsView(st, ShowTabsScreen, hints); return true;
             case 5: Content = YouTubeScreen.Create(st, ShowTabsScreen, (u, n) => PlayMedia(u, n, ShowYouTube), hints); return true;
