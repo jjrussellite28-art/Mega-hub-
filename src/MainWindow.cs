@@ -21,7 +21,7 @@ public class MainWindow : Window
         KeyDown += OnKeyDown;
         TextInput += OnText;
         base.Content = root;
-        pad = new Gamepad(k => { if (IsActive) { hints.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
+        pad = new Gamepad(k => { if (IsActive) { Sfx.ForKey(k); hints.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
         {
@@ -39,10 +39,21 @@ public class MainWindow : Window
         };
         GameLibrary.Configure(st); Igdb.Init(st); _ = Weather.RefreshAsync(st); Sgdb.Init(st); _ = Sgdb.PrefetchAsync(GameLibrary.Games);
         _ = Igdb.PrefetchAsync(GameLibrary.Games);
+        GameRowStyle.ThemeIndex = st.Theme; Sfx.On = !st.SoundsOff; if (!Startup.Smoke) Sfx.MusicStart(st.MusicOn);
+        Hatch.Start(ToggleDesktop);
         ApplyMode();
         if (Startup.SafeMode) ShowSafe();
         else if (!st.SetupDone) ShowSetup();
         else ShowLook();
+    }
+
+    // Windows desktop <-> Mega Hub +. Leaves the app running in the background.
+    bool onDesktop;
+    void ToggleDesktop()
+    {
+        onDesktop = !onDesktop;
+        if (onDesktop) { Topmost = false; WindowState = WindowState.Minimized; }
+        else { WindowState = st.ShellMode ? WindowState.FullScreen : WindowState.Normal; Topmost = st.ShellMode; Activate(); }
     }
 
     // current screen sits under the hint bar
@@ -123,7 +134,7 @@ public class MainWindow : Window
 
     void ShowSettings()
     {
-        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); });
+        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop);
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"));
     }
 
@@ -153,6 +164,23 @@ public class MainWindow : Window
         DispatcherTimer.RunOnce(Fit, TimeSpan.FromMilliseconds(1500));
     }
 
+    void Screenshot()
+    {
+        try
+        {
+            var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Mega Hub +");
+            Directory.CreateDirectory(dir);
+            var px = new Avalonia.PixelSize((int)Bounds.Width, (int)Bounds.Height);
+            if (px.Width < 10 || px.Height < 10) return;
+            using var bmp = new Avalonia.Media.Imaging.RenderTargetBitmap(px, new Avalonia.Vector(96, 96));
+            bmp.Render(root);
+            var file = System.IO.Path.Combine(dir, "Screenshot " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".png");
+            bmp.Save(file);
+            chip.Flash("Screenshot saved in Pictures › Mega Hub +");
+        }
+        catch (Exception ex) { AppLog.Write("screenshot: " + ex.Message); chip.Flash("Could not take the screenshot"); }
+    }
+
     // ---- shortcut words: type # then a word, Enter runs it
     readonly CodeChip chip = new();
     string? codeBuf;
@@ -175,6 +203,7 @@ public class MainWindow : Window
                 case "settings": case "update": ShowSettings(); break;
                 case "codes": Content = new CodesView(st, ShowLook, hints); break;
                 case "shell": st.ShellMode = !st.ShellMode; st.Save(); ApplyMode(); break;
+                case "shot": Screenshot(); break;
                 case "kill": Environment.Exit(0); break;
             }
         }, m => chip.Flash(m));
@@ -191,9 +220,12 @@ public class MainWindow : Window
             e.Handled = true;
             return;
         }
+        Sfx.ForKey(e.Key);
         hints.Flash(e.Key);
         if (e.Key == Key.Q && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Alt))
             Environment.Exit(0); // emergency exit, always works
+        else if (e.Key == Key.F12 && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Alt)) ToggleDesktop();
+        else if (e.Key == Key.F10) Screenshot();
         else if (e.Key == Key.F11)
             WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
         else if (Content is IKeyHandler h)

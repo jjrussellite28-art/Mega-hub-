@@ -54,6 +54,9 @@ public class AppSettings
     public List<string> Favorites { get; set; } = new();
     // your own shortcut words: type # then the word. Action: open:Apps, open:Settings, open:Home, say:text, or a program/link
     public List<CodeEntry> CustomCodes { get; set; } = new();
+    public int Theme { get; set; }
+    public bool SoundsOff { get; set; }
+    public bool MusicOn { get; set; }
     public string? WeatherCity { get; set; }
     public string? NewsFeed { get; set; }
     public string? SgdbKey { get; set; }

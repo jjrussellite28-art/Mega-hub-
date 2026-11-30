@@ -34,17 +34,30 @@ internal static class GameRowStyle
         GradientStops = new GradientStops { new GradientStop(Color.Parse(color), 0), new GradientStop(Color.Parse("#00000000"), 1) },
     };
 
-    // deep navy with soft coral and mint glows
+    // colour themes for the screens that have no game picture: base 1, 2, 3, glow 1, glow 2
+    public static readonly (string name, string a, string b, string c, string g1, string g2)[] Themes =
+    {
+        ("Deep navy", "#0F2743", "#080D1A", "#200E19", "#532830", "#19504A"),
+        ("Midnight purple", "#24124A", "#0C0818", "#2A0F2E", "#5A2470", "#243A78"),
+        ("Forest", "#0F3A2A", "#07120E", "#1A2A12", "#3A5A20", "#16604A"),
+        ("Sunset", "#4A1C2E", "#150A14", "#3A1A0A", "#8A3A20", "#6A2450"),
+        ("Ocean", "#0A3A5A", "#06121C", "#082A3A", "#0E5A7A", "#14507A"),
+        ("Graphite", "#22262E", "#0C0E12", "#1A1C22", "#34383F", "#2A3038"),
+    };
+    public static int ThemeIndex;
+
+    // deep navy with soft coral and mint glows (or the theme you picked)
     public static Control Atmosphere(string? ambient = null)
     {
+        var th = Themes[Math.Clamp(ThemeIndex, 0, Themes.Length - 1)];
         var g = new Grid { IsHitTestVisible = false };
         g.Children.Add(new Border { Background = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-            GradientStops = new GradientStops { new GradientStop(Color.Parse("#0F2743"), 0), new GradientStop(Color.Parse("#080D1A"), 0.66), new GradientStop(Color.Parse("#200E19"), 1) },
+            GradientStops = new GradientStops { new GradientStop(Color.Parse(th.a), 0), new GradientStop(Color.Parse(th.b), 0.66), new GradientStop(Color.Parse(th.c), 1) },
         } });
-        g.Children.Add(new Border { Background = Radial(0.96, 0.18, 0.46, "#532830") });
-        g.Children.Add(new Border { Background = Radial(0.62, 0.61, 0.57, ambient ?? "#19504A") });
+        g.Children.Add(new Border { Background = Radial(0.96, 0.18, 0.46, th.g1) });
+        g.Children.Add(new Border { Background = Radial(0.62, 0.61, 0.57, ambient ?? th.g2) });
         return g;
     }
 
