@@ -182,7 +182,7 @@ public class MainWindow : Window
         Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
         {
             if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }
-            else if (k == "addons") f.AddonList(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
+            else if (k == "addons") f.AddonList(); else if (k == "tracker") f.Tracker(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
         });
     }
 

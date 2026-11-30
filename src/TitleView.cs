@@ -59,7 +59,23 @@ public class TitleView : Grid, IKeyHandler
     TitleMeta? tm;
     readonly List<Foc> btns = new(), where = new(), seasons = new(), eps = new(), filters = new(), srcRows = new();
     readonly List<Src> sources = new();
-    Foc? playBtn;
+    Foc? playBtn, trackBtn;
+    TrackedShow? Tr => s.Tracked.FirstOrDefault(x => x.Id == meta.Id);
+    bool IsTracked => Tr != null;
+    void ToggleTrack()
+    {
+        var t = Tr;
+        if (t != null) s.Tracked.Remove(t);
+        else s.Tracked.Add(new TrackedShow { Id = meta.Id, Type = meta.Type, Name = meta.Name, Poster = meta.Poster });
+        s.Save();
+        ((TextBlock)trackBtn!.B.Child!).Text = IsTracked ? "✓ Tracked" : "+ Track";
+    }
+    void MarkWatched()
+    {
+        var t = Tr; if (t == null) return;
+        if (!t.Watched.Contains(curId)) t.Watched.Add(curId);
+        s.Save();
+    }
     int r, c, season = 1;
     string curId, curLabel = "";
     string filter = "All";
@@ -168,6 +184,7 @@ public class TitleView : Grid, IKeyHandler
         btnPanel.Children.Clear(); btns.Clear();
         playBtn = Chip(s.AutoPlay ? "▶  Play (automatic)" : "▶  Play (choose source)", btnPanel, btns, PlayPressed, true);
         Chip("Choose source", btnPanel, btns, ChooseSource, true);
+        trackBtn = Chip(IsTracked ? "✓ Tracked" : "+ Track", btnPanel, btns, ToggleTrack, true);
         Reindex();
     }
 
@@ -193,7 +210,7 @@ public class TitleView : Grid, IKeyHandler
             var img = new Image { Width = 160, Height = 90, Stretch = Stretch.UniformToFill };
             var thumb = new Border { Width = 160, Height = 90, CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Ui.B("#22FFFFFF"), Child = img };
             if (ep.Thumb != null) _ = PickView.LoadImage(ep.Thumb, img, 320);
-            var t = Ui.Text($"{ep.Number}.  {ep.Title}", 17, true); t.TextTrimming = TextTrimming.CharacterEllipsis;
+            var t = Ui.Text((Tr?.Watched.Contains(ep.Id) == true ? "✓  " : "") + $"{ep.Number}.  {ep.Title}", 17, true); t.TextTrimming = TextTrimming.CharacterEllipsis;
             var o = Ui.Text(ep.Overview ?? "", 13, false, "#99FFFFFF"); o.TextWrapping = TextWrapping.Wrap; o.MaxHeight = 54; o.TextTrimming = TextTrimming.CharacterEllipsis;
             var col = new StackPanel { Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Width = 780 }; col.Children.Add(t); col.Children.Add(o);
             var row = new StackPanel { Orientation = Orientation.Horizontal }; row.Children.Add(thumb); row.Children.Add(col);
@@ -344,7 +361,7 @@ public class TitleView : Grid, IKeyHandler
         if (src.En != null)
         {
             PlayerView.PendingArgs = new List<string> { "--http-header-fields=Authorization: " + Easynews.AuthHeader(s) };
-            _ = Trakt.MarkWatched(s, meta.Type, curId);
+            _ = Trakt.MarkWatched(s, meta.Type, curId); MarkWatched();
             step?.Invoke("start");
             play(src.En.Url, meta.Name);
             return true;
@@ -355,7 +372,7 @@ public class TitleView : Grid, IKeyHandler
         var (url, note) = await flow.Resolve(st);
         if (url == null) { srcStatus.Text = note; return false; }
         PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, meta.Type, curId);
-        _ = Trakt.MarkWatched(s, meta.Type, curId);
+        _ = Trakt.MarkWatched(s, meta.Type, curId); MarkWatched();
         step?.Invoke("start");
         play(url, meta.Name + (curLabel.Length > 0 ? "  ·  " + curLabel : ""));
         return true;

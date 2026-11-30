@@ -77,6 +77,7 @@ public class MediaView : Grid, IKeyHandler
         items.Add(("Shows", "Browse popular series", "", "flow:series"));
         items.Add(("Connections", "Real-Debrid, TorBox, Easynews", "", "flow:connections"));
         items.Add(("Easynews", "Search your Usenet account", "", "flow:easynews"));
+        items.Add(("My tracker", "Shows and movies you follow", "", "flow:tracker"));
         items.Add(("Trakt", "Watchlist and watched", "", "flow:trakt"));
         items.Add(("Add-ons", "Add your own add-on links", "", "flow:addons"));
         items.Add(("Add a link", "Paste your own web address", "", "add"));
