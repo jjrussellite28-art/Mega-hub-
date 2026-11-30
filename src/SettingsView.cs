@@ -233,6 +233,7 @@ public class SettingsView : Grid, IKeyHandler
                 if (s.DevMode) r.Add(new("Installed on", BuildInfo.Installed, null));
                 if (s.DevMode) r.Add(new("Web engine (browser)", BuildInfo.WebEngine(), null));
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
+                if (s.DevMode) r.Add(new("Memory in use", "Mega Hub +: " + GpuInfo.MemoryMb().ToString("0") + " MB  ·  video player: " + GpuInfo.PlayerMb().ToString("0") + " MB. Press A to refresh.", Build));
                 r.Add(new("Report a problem", "Saves a log file on your Desktop to send", () => { try { var f = AppLog.SaveReport(s); status.Text = "Saved: " + f + ". Send that file to report the problem."; } catch (Exception ex) { status.Text = "Could not save the log: " + ex.Message; } Build(); }));
                 if (s.DevMode) r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
                 if (s.DevMode) r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
@@ -250,6 +251,13 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("Windows desktop", "Ctrl + Alt + F12 brings Mega Hub + back", () => toggleDesktop?.Invoke()));
                 r.Add(new("Credits", "Who made what", () => openCredits?.Invoke()));
                 r.Add(new("Shortcut words", "Type # and a word anywhere", () => { openCodes?.Invoke(); }));
+                GpuInfo.Load(Build);
+                r.Add(new("Graphics card for video", GpuInfo.Cards == null ? "Looking..." : string.IsNullOrEmpty(s.GpuName) ? "Automatic" : s.GpuName!, () =>
+                {
+                    var l = new List<string> { "" }; if (GpuInfo.Cards != null) l.AddRange(GpuInfo.Cards);
+                    var i = Math.Max(0, l.IndexOf(s.GpuName ?? "")); s.GpuName = l[(i + 1) % l.Count] is { Length: > 0 } g ? g : null; s.Save();
+                    status.Text = "Saved. It is used the next time you start a video."; Build();
+                }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));
                 r.Add(new("Lock", "Lock this PC", () => RunPower("rundll32.exe", "user32.dll,LockWorkStation", false)));

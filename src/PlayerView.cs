@@ -204,6 +204,7 @@ public class PlayerView : Grid, IKeyHandler
         if (scrobble != null) _ = Trakt.Scrobble(scrobble.Value.s, "start", scrobble.Value.type, scrobble.Value.id, 0);
         var subs = PendingSubs; PendingSubs = new();
         host = new MpvHost(source) { Extra = PendingArgs }; PendingArgs = new();
+        if (!string.IsNullOrEmpty(s.GpuName)) host.Extra.Add("--d3d11-adapter=" + s.GpuName);
         if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
         Grid.SetRow(host, 2); Children.Add(host);
         // SponsorBlock: skip sponsor / self-promo parts of YouTube videos
