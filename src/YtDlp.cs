@@ -15,13 +15,17 @@ static class YtDlp
     public static string Exe => Path.Combine(Mpv.Dir, "yt-dlp.exe");
     public static bool Available => File.Exists(Exe);
     public static int Quality = 1080;
+    public static bool Safe;   // family-friendly: skip age-restricted videos
     public static string Js => Path.Combine(Mpv.Dir, "qjs.exe");
 
     // options handed to mpv so it can open YouTube links
     public static string[] MpvArgs()
     {
         var l = new List<string> { "--ytdl=yes", "--script-opts=ytdl_hook-ytdl_path=" + Exe };
-        if (File.Exists(Js)) l.Add("--ytdl-raw-options=js-runtimes=quickjs:" + Js.Replace("\\", "/"));
+        var raw = new List<string>();
+        if (File.Exists(Js)) raw.Add("js-runtimes=quickjs:" + Js.Replace("\\", "/"));
+        if (Safe) raw.Add("age-limit=12");
+        if (raw.Count > 0) l.Add("--ytdl-raw-options=" + string.Join(",", raw));
         return l.ToArray();
     }
 
@@ -34,6 +38,10 @@ static class YtDlp
         }
         return await Search2("ytsearch" + count + ":" + query, count, false);
     }
+
+    // search with a YouTube filter code (the sp= part of a results link): length, upload date, sort order
+    public static Task<List<YtItem>> SearchFiltered(string query, string sp, int count = 24) =>
+        Search2("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(query) + "&sp=" + sp, count, true);
 
     // a channel or playlist link: its videos
     public static Task<List<YtItem>> Listing(string url, int count = 40)
@@ -51,6 +59,7 @@ static class YtDlp
             var psi = new ProcessStartInfo(Exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8 };
             foreach (var a in new[] { "--flat-playlist", "-J", "--no-warnings" }) psi.ArgumentList.Add(a);
             if (File.Exists(Js)) { psi.ArgumentList.Add("--js-runtimes"); psi.ArgumentList.Add("quickjs:" + Js); }
+            if (Safe) { psi.ArgumentList.Add("--age-limit"); psi.ArgumentList.Add("12"); }
             if (isUrl) { psi.ArgumentList.Add("--playlist-end"); psi.ArgumentList.Add(count.ToString()); }
             psi.ArgumentList.Add(target);
             using var p = Process.Start(psi)!;

@@ -76,7 +76,7 @@ public class PickView : Grid, IKeyHandler
         hints.Set(l.ToArray());
     }
 
-    public Action? OnX, OnY;
+    public Action? OnX, OnY, OnLb, OnRb, OnStart;
 
     public void Say(string text) => Dispatcher.UIThread.Post(() => { notice.Text = text; });
 
@@ -148,6 +148,9 @@ public class PickView : Grid, IKeyHandler
         if (key == Key.Y && OnY != null) { OnY(); return; }
         if (key == Key.Y && onSearch != null) { AskText("Search, then choose Done", _ => { }); return; }
         if (key == Key.X && OnX != null) { OnX(); return; }
+        if (key == Key.PageUp && OnLb != null) { OnLb(); return; }
+        if (key == Key.PageDown && OnRb != null) { OnRb(); return; }
+        if (key == Key.S && OnStart != null) { OnStart(); return; }
         int n = items.Count; if (n == 0) return;
         int c = Cols;
         if (key == Key.Right && sel < n - 1) sel++;
