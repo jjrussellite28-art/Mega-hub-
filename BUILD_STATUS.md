@@ -179,3 +179,7 @@ Media features and broader store integrations can follow after the first tester 
 - Settings › Appearance › Home layout: Library (rail, list, details) and Poster (big cover). Built from the two mockup PNGs, with real games only.
 - Both: search (Y or click, on-screen keyboard), filters (X or pills: All games, Favorites, Steam, Epic, GOG, Added by you), favorites, Play, Game details page, Home goes to the Game Row.
 - Left out because the app has no data for it: Recently played, Last played, Installed filter, sample games and mockup art.
+
+## Idea saved (Jake, Nov 30) — NOT built yet
+- Game Row wallpaper: show the whole picture (no cropping) and fill the leftover space with something that does not ruin the background (for example a soft blurred copy of the same picture behind it). Waiting for Jake to test the new build first.
+- Settings > Developer test (new) shows the build number, commit and install time so you can tell if Update worked.

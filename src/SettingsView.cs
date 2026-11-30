@@ -20,6 +20,7 @@ public class SettingsView : Grid, IKeyHandler
         ("Controller", "\uE7FC"),
         ("Add-ons & Plugins", "\uE710"),
         ("Power", "\uE7E8"),
+        ("Developer test", "\uE90F"),
     };
     static readonly (WallFit v, string name)[] Walls =
     {
@@ -203,6 +204,17 @@ public class SettingsView : Grid, IKeyHandler
                 notes.Add(("SteamGridDB (optional) gives your games sharp wide wallpapers. Make a free account at steamgriddb.com, open Preferences, then API, and paste the key here. Pictures download by themselves.", "#CCFFFFFF"));
                 notes.Add(("IGDB (optional) gives your games wide wallpapers and descriptions. Get a free Client ID and Secret at dev.twitch.tv (log in, Register Your Application, category Application Integration), then paste them here.", "#CCFFFFFF"));
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
+                break;
+            case 6:
+                r.Add(new("Build number", BuildInfo.Version, null));
+                r.Add(new("Built from commit", BuildInfo.Commit, null));
+                r.Add(new("Installed on", BuildInfo.Installed, null));
+                r.Add(new("Web engine (browser)", BuildInfo.WebEngine(), null));
+                r.Add(new("Update Mega Hub +", "", DoUpdate));
+                r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
+                r.Add(new("Open logs folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + AppLog.Dir + "\"") { UseShellExecute = true }); } catch { } }));
+                r.Add(new("Open settings folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Path.GetDirectoryName(AppLog.Dir) + "\"") { UseShellExecute = true }); } catch { } }));
+                notes.Add(("After you press Update, come back here: the build number goes up by one when it worked. The list of things still to test is in BUILD_STATUS.md in the repo.", "#CCFFFFFF"));
                 break;
             default:
                 r.Add(new("Controller mouse", PcTools.MouseOn ? "On (click both sticks to turn off)" : "Off (click both sticks to turn on)", () => { PcTools.ToggleMouse(); Build(); }));
