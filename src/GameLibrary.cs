@@ -16,7 +16,7 @@ public static class GameLibrary
     public static void Configure(AppSettings s) => settings = s;
     public static void Reload() => cached = null;
 
-    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(LoadManual()).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
+    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(settings == null || settings.UseRockstar ? LoadRockstar() : Array.Empty<Game>()).Concat(LoadManual()).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
 
     // Epic Games Launcher keeps one small file per installed game
     static IEnumerable<Game> LoadEpic()
@@ -149,6 +149,31 @@ public static class GameLibrary
             }
         }
         catch (Exception e) { AppLog.Write("ea: " + e.Message); }
+        return list;
+    }
+
+    // Rockstar Games Launcher: each installed game has a registry entry with its folder
+    static IEnumerable<Game> LoadRockstar()
+    {
+        var list = new List<Game>();
+        try
+        {
+            using var root = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Rockstar Games");
+            if (root == null) return list;
+            int n = 0;
+            foreach (var name in root.GetSubKeyNames())
+            {
+                if (name.Equals("Launcher", StringComparison.OrdinalIgnoreCase) || name.Equals("Rockstar Games Social Club", StringComparison.OrdinalIgnoreCase)) continue;
+                using var k = root.OpenSubKey(name);
+                var dir = k?.GetValue("InstallFolder") as string;
+                if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                var exe = Directory.EnumerateFiles(dir, "*.exe", SearchOption.TopDirectoryOnly).Where(f => !SkipExe.Any(s => Path.GetFileName(f).Contains(s, StringComparison.OrdinalIgnoreCase))).OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
+                if (exe == null) continue;
+                var pal = Palette[(n++) % Palette.Length];
+                list.Add(new Game(name, pal[0], pal[1], null, null, null, null, dir, 0, exe, "Rockstar"));
+            }
+        }
+        catch (Exception e) { AppLog.Write("rockstar: " + e.Message); }
         return list;
     }
 
