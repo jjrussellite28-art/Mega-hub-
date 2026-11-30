@@ -131,7 +131,7 @@ public class MainWindow : Window
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
         look.OpenApps = ShowApps;
-        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { ConsoleRowLook.LastTab = i; ShowLook(); }, hints); }; }
+        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (i == 1) { ShowMedia(); return; } ConsoleRowLook.LastTab = i; ShowLook(); }, hints); }; }
         Content = look;
         void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
         BrowseHints();
@@ -144,10 +144,13 @@ public class MainWindow : Window
     {
         Content = new TabsView(st, 0, ShowLook, i =>
         {
-            if (i == 4) { Content = new NewsView(st, ShowTabsScreen, hints); }
+            if (i == 1) { ShowMedia(); }
+            else if (i == 4) { Content = new NewsView(st, ShowTabsScreen, hints); }
             else ShowLook();
         }, hints);
     }
+
+    void ShowMedia() { Content = new MediaView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMedia, hints), hints); }
 
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 
