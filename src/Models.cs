@@ -54,6 +54,8 @@ public class AppSettings
     public List<string> Favorites { get; set; } = new();
     // your own shortcut words: type # then the word. Action: open:Apps, open:Settings, open:Home, say:text, or a program/link
     public List<CodeEntry> CustomCodes { get; set; } = new();
+    // your own links in the Media tab (web addresses you add yourself)
+    public List<MediaLink> MediaLinks { get; set; } = new();
     public int Theme { get; set; }
     // your own background: a file or a folder of frames inside %AppData%\MegaHubPlus\backgrounds (null = colour theme)
     public string? Background { get; set; }
@@ -98,5 +100,7 @@ public class AppSettings
         catch { }
     }
 }
+
+public class MediaLink { public string Name { get; set; } = ""; public string Url { get; set; } = ""; }
 
 public class CodeEntry { public string Code { get; set; } = ""; public string Action { get; set; } = ""; public string Note { get; set; } = ""; }

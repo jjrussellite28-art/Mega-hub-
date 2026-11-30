@@ -10,6 +10,8 @@ namespace MegaHubPlus;
 public class MediaView : Grid, IKeyHandler
 {
     const double TileW = 250, TileH = 84, Gap = 14;
+    readonly AppSettings s;
+    readonly SearchPanel adder = new();
     readonly Action back;
     readonly Action<string> open;
     readonly WrapPanel wrap = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 0) };
@@ -46,19 +48,22 @@ public class MediaView : Grid, IKeyHandler
 
     public MediaView(AppSettings s, Action back, Action<string> open, HintBar hints)
     {
-        this.back = back; this.open = open;
+        this.s = s; this.back = back; this.open = open;
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(null));
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
         var clock = Ui.Clock(); clock.FontSize = 20;
         page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
         title.Margin = new Thickness(0, 22, 0, 4);
-        var head = new StackPanel(); head.Children.Add(title); head.Children.Add(sub);
+        adder.Box.Watermark = "Paste a web address, then choose Done";
+        adder.Margin = new Thickness(0, 10, 0, 0);
+        adder.Closed = () => { AddLink(adder.Box.Text); adder.Box.Text = ""; hints.Set(("A", "Enter", "Open"), ("X", "X", "Remove link"), ("B", "Esc", "Back")); };
+        var head = new StackPanel(); head.Children.Add(title); head.Children.Add(sub); head.Children.Add(adder);
         Grid.SetRow(head, 1); page.Children.Add(head);
         var sc = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden };
         Grid.SetRow(sc, 2); page.Children.Add(sc);
         Children.Add(page);
-        hints.Set(("A", "Enter", "Open"), ("B", "Esc", "Back"));
+        hints.Set(("A", "Enter", "Open"), ("X", "X", "Remove link"), ("B", "Esc", "Back"));
         ShowMain();
     }
 
@@ -67,7 +72,9 @@ public class MediaView : Grid, IKeyHandler
         inFiles = false; title.Text = "Media"; sub.Text = "Streaming and your own files.";
         items.Clear();
         items.Add(("My files", "Videos and music on this PC", "", "files"));
+        items.Add(("Add a link", "Paste your own web address", "", "add"));
         foreach (var (n, note, url) in Sites) items.Add((n, note, "", url));
+        foreach (var l in s.MediaLinks) items.Add((l.Name, "Your link (X removes it)", "", l.Url));
         Build(0);
     }
 
@@ -115,7 +122,27 @@ public class MediaView : Grid, IKeyHandler
     {
         if (sel < 0 || sel >= items.Count) return;
         var t = items[sel].target;
-        if (t == "files") ShowFiles(); else open(t);
+        if (t == "files") ShowFiles();
+        else if (t == "add") { adder.Box.Text = ""; adder.Show(); }
+        else open(t);
+    }
+
+    void AddLink(string? text)
+    {
+        var u = (text ?? "").Trim();
+        if (u.Length == 0) return;
+        if (!u.Contains("://")) u = "https://" + u;
+        if (!Uri.TryCreate(u, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https")) { sub.Text = "That is not a web address."; return; }
+        s.MediaLinks.Add(new MediaLink { Name = uri.Host.Replace("www.", ""), Url = uri.AbsoluteUri });
+        s.Save(); ShowMain(); sel = items.Count - 1; Paint();
+    }
+
+    void RemoveSelected()
+    {
+        if (inFiles || sel < 0 || sel >= items.Count) return;
+        var l = s.MediaLinks.FirstOrDefault(x => x.Url == items[sel].target && x.Name == items[sel].name);
+        if (l == null) return;
+        s.MediaLinks.Remove(l); s.Save(); ShowMain();
     }
 
     int Cols => Math.Max(1, (int)((Bounds.Width - 128 + Gap) / (TileW + Gap)));
@@ -133,6 +160,8 @@ public class MediaView : Grid, IKeyHandler
 
     public void OnKey(Key key)
     {
+        if (adder.IsOpen) { adder.OnKey(key); return; }
+        if (key == Key.X) { RemoveSelected(); return; }
         if (key == Key.Escape || key == Key.Back) { if (inFiles) ShowMain(); else back(); return; }
         int n = items.Count; if (n == 0) return;
         int c = Cols;
