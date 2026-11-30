@@ -35,6 +35,13 @@ static class YtDlp
         return await Search2("ytsearch" + count + ":" + query, count, false);
     }
 
+    // a channel or playlist link: its videos
+    public static Task<List<YtItem>> Listing(string url, int count = 40)
+    {
+        if (url.Contains("youtube.com/") && !url.Contains("/playlist") && !url.Contains("/watch") && !url.TrimEnd('/').EndsWith("/videos")) url = url.TrimEnd('/') + "/videos";
+        return Search2(url, count, true);
+    }
+
     static async Task<List<YtItem>> Search2(string target, int count, bool isUrl)
     {
         var list = new List<YtItem>();
