@@ -3,7 +3,7 @@ Mega Hub + : third-party software and services (all free to use and redistribute
 Mega Hub + itself is GPL-3.0 (see LICENSE). Everything below is compatible with that.
 
 VIDEO PLAYER
-- mpv, https://mpv.io  - GPL-2.0-or-later (the Windows build used is GPL). Source: https://github.com/mpv-player/mpv
+- mpv, https://mpv.io  - GPL v2 or later (used here under GPL v3; the full GPL-3.0 text is the LICENSE file next to the app). Source: https://github.com/mpv-player/mpv
   Written offer: if you received Mega Hub + with mpv and want the matching mpv source code, the links here give it, or ask in the Mega Hub + GitHub repo.
   Windows builds by shinchiro: https://github.com/shinchiro/mpv-winbuild-cmake (build scripts and sources).
   mpv is downloaded unchanged at build time and runs as its own program next to Mega Hub +.
