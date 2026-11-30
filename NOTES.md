@@ -30,3 +30,10 @@ Mega Hub + is Windows only. Handhelds that run Windows work. A Steam Deck runs S
 | Laptop graphics cards | RTX 4050 / 4060 / 4070 / 4080 / 4090 Laptop | Better than integrated. A laptop card with the same name as a desktop card is weaker than the desktop one. |
 
 AMD: Radeon cards and Ryzen processors with Radeon graphics use AMD's own driver app (AMD Software: Adrenalin). Updates and upscaling (FSR, "Radeon Super Resolution") are set there, like the NVIDIA app for NVIDIA cards. NVIDIA's browser-video upscaling (RTX Video Super Resolution) is NVIDIA only.
+
+## Idea (not built yet): logo menu and section pages
+- The M+ Mega Hub + logo becomes a section switcher. Click it to pick a section (Games, Media, YouTube, Friends, Stores, News, Music). The person chooses which sections show, in Settings.
+- Double-press the logo to go to Home. The first press opens the menu at once, a second press right after goes Home. The menu also has a "Home" row at the top so a controller can reach it easily.
+- Home is an Apps-style page with random apps and shortcuts. Games shows only games. Media shows only media. YouTube shows only YouTube, and so on.
+- Open question: replace the Tabs screen (LB) with the logo menu, or keep both.
+- Open question: an optional "ask me which mode each time I start" screen, like the one in the old Mega Hub fork.
