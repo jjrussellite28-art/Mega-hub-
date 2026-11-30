@@ -9,7 +9,7 @@ public static class YouTubeScreen
     static List<YtItem> last = new();
     static string lastQ = "";
 
-    public static PickView Create(AppSettings s, Action back, Action<string, string> play0, HintBar hints, Action<string>? web = null)
+    public static PickView Create(AppSettings s, Action back, Action<string, string> play0, HintBar hints, Action<string>? web = null, Action<Control>? show = null)
     {
         // remember what you watched (newest first, 50 kept)
         void play(string u, string n)
@@ -95,9 +95,23 @@ public static class YouTubeScreen
             if (lastQ.Length > 0 && !showSaved) { var q0 = lastQ; v!.Say("Filter: " + filters[fi].name + ". Searching..."); _ = Task.Run(async () => { last = await Post(fi == 0 ? YtDlp.Search(q0, 24) : YtDlp.SearchFiltered(q0, filters[fi].sp, 24)); Fill("Nothing found with that filter."); }); }
             else v!.Say("Search filter: " + filters[fi].name + ". It is used on your next search.");
         };
-        v.OnStart = () => { if (v!.Current?.Tag is YtItem y && web != null) web(y.Url); };
+        v.OnStart = () =>
+        {
+            if (v!.Current?.Tag is not YtItem y) return;
+            PickView? cv = null;
+            cv = new PickView(s, y.Title, "Comments (read only). A shows the whole comment.", false, () => show?.Invoke(v!), it => { if (it.Tag is string u) { web?.Invoke(u); return; } cv!.Say(it.Tag as string ?? ""); }, hints);
+            cv.SetCustomHints(("A", "Enter", "Read"), ("B", "Esc", "Back"));
+            show?.Invoke(cv); cv.Say("Loading comments... this can take a minute.");
+            _ = Task.Run(async () =>
+            {
+                var cm = await YtDlp.Comments(y.Url, 40);
+                var rows = new List<PickItem> { new("Open this video on youtube.com", "In the built-in web browser", null, y.Url) };
+                rows.AddRange(cm.Select(c => new PickItem(c.who + "   ♥ " + c.likes, c.text.Replace("\n", " "), null, c.text)));
+                cv.SetItems(rows, "No comments found, or they are turned off.");
+            });
+        };
         v.OnX = () => { s.YtQuality = s.YtQuality switch { 720 => 1080, 1080 => 1440, 1440 => 2160, _ => 720 }; YtDlp.Quality = s.YtQuality; s.Save(); Title(); };
-        v.SetCustomHints(("A", "Enter", "Watch"), ("Y", "Y", "Search"), ("X", "X", "Quality"), ("LB", "PageUp", "Watch later"), ("RB", "PageDown", "Filter"), ("≡", "S", "On youtube.com"), ("B", "Esc", "Back"));
+        v.SetCustomHints(("A", "Enter", "Watch"), ("Y", "Y", "Search"), ("X", "X", "Quality"), ("LB", "PageUp", "Watch later"), ("RB", "PageDown", "Filter"), ("≡", "S", "Comments"), ("B", "Esc", "Back"));
         Title();
         Fill("Press Y to search YouTube.");
         if (last.Count == 0 && YtDlp.Available)
