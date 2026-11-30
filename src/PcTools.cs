@@ -1,0 +1,97 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Avalonia.Threading;
+
+namespace MegaHubPlus;
+
+// Extras from the old MegaHub: controller as mouse, NordVPN on/off, Windows Security quick scan.
+public static class PcTools
+{
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
+
+    public static bool MouseOn { get; private set; }
+    public static Action<string>? Say;
+    static DispatcherTimer? timer;
+    static bool comboWas, aWas, bWas;
+    static int ticks;
+
+    // starts watching for Left stick click + Right stick click together (toggles the mouse), from any program
+    public static void Start()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        timer.Tick += (_, _) => Tick();
+        timer.Start();
+    }
+
+    public static void ToggleMouse()
+    {
+        MouseOn = !MouseOn;
+        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right stick scrolls, A click, B right-click). Click both sticks to turn off." : "Controller mouse OFF");
+    }
+
+    static double Curve(short v)
+    {
+        double x = v / 32768.0;
+        if (Math.Abs(x) < 0.2) return 0;
+        x = (Math.Abs(x) - 0.2) / 0.8;
+        return Math.Sign(v) * x * x;
+    }
+
+    static void Tick()
+    {
+        try
+        {
+            var b = Gamepad.LiveButtons;
+            bool combo = (b & 0x0040) != 0 && (b & 0x0080) != 0;
+            if (combo && !comboWas) ToggleMouse();
+            comboWas = combo;
+            if (!MouseOn) return;
+            double x = Curve(Gamepad.LiveLX), y = Curve((short)-Gamepad.LiveLY);
+            if ((x != 0 || y != 0) && GetCursorPos(out var p)) SetCursorPos(p.X + (int)Math.Round(x * 24), p.Y + (int)Math.Round(y * 24));
+            bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;
+            if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
+            if (r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
+            aWas = a; bWas = r;
+            if (++ticks % 3 == 0)
+            {
+                double sy = Curve(Gamepad.LiveRY);
+                if (sy != 0) mouse_event(0x0800, 0, 0, (int)Math.Round(sy * 120), UIntPtr.Zero);
+            }
+        }
+        catch { }
+    }
+
+    // ---- NordVPN (you sign in inside the NordVPN app once; Mega Hub + never sees account details)
+    public static string? NordExe()
+    {
+        foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
+        {
+            var p = Path.Combine(root, "NordVPN", "NordVPN.exe");
+            if (File.Exists(p)) return p;
+        }
+        return null;
+    }
+
+    public static string Vpn(bool connect)
+    {
+        var exe = NordExe();
+        if (exe == null) return "NordVPN is not installed on this PC.";
+        try { Process.Start(new ProcessStartInfo(exe, connect ? "-c" : "-d") { UseShellExecute = true }); return connect ? "Connecting NordVPN..." : "Disconnecting NordVPN..."; }
+        catch (Exception ex) { return "Could not start NordVPN: " + ex.Message; }
+    }
+
+    // ---- Windows Security quick scan (Microsoft Defender)
+    public static string QuickScan()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -Command \"Start-MpScan -ScanType QuickScan\"") { UseShellExecute = false, CreateNoWindow = true });
+            return "Quick scan started in the background. Windows Security will tell you if it finds something.";
+        }
+        catch (Exception ex) { return "Could not start the scan: " + ex.Message; }
+    }
+}
