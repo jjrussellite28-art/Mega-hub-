@@ -65,13 +65,13 @@ public class MainWindow : Window
         ControlCenter? cc = null;
         var acts = new CcActions
         {
-            Close = Leave, Resume = Leave,
+            Close = Leave, Resume = () => { if (PcTools.MouseOn) PcTools.ToggleMouse(); Leave(); },
             QuitGame = () => { _ = Task.Run(async () => { await GameLibrary.Quit(g!, m => Dispatcher.UIThread.Post(() => cc!.Say(m))); GameLibrary.Running = null; Dispatcher.UIThread.Post(ShowLook); }); },
             SwitchGame = () => PickNext(g!),
             Home = () => ShowLook(), Media = () => ShowMedia(), News = () => { if (!OpenExtraTab(4)) ShowLook(); },
             Settings = ShowSettings,
-            Discord = () => { if (DiscordTools.Open() && g != null) { Topmost = false; WindowState = WindowState.Minimized; } else if (!DiscordTools.Installed) { cc!.Say("Discord is not installed on this PC."); } },
-            BackToGame = () => { Topmost = false; WindowState = WindowState.Minimized; Task.Run(async () => { await Task.Delay(400); DiscordTools.BackToGame(); }); },
+            Discord = () => { if (DiscordTools.Open() && g != null) { if (!PcTools.MouseOn) PcTools.ToggleMouse(); Topmost = false; WindowState = WindowState.Minimized; } else if (!DiscordTools.Installed) { cc!.Say("Discord is not installed on this PC."); } },
+            BackToGame = () => { if (PcTools.MouseOn) PcTools.ToggleMouse(); Topmost = false; WindowState = WindowState.Minimized; Task.Run(async () => { await Task.Delay(400); DiscordTools.BackToGame(); }); },
         };
         cc = new ControlCenter(st, g, acts, hints);
         Content = cc;
