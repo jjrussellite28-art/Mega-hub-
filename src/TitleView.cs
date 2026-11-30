@@ -379,6 +379,7 @@ public class TitleView : Grid, IKeyHandler
         if (src.En != null)
         {
             PlayerView.PendingArgs = new List<string> { "--http-header-fields=Authorization: " + Easynews.AuthHeader(s) };
+            PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, meta.Type, curId);
             PlayerView.PendingScrobble = (s, meta.Type, curId); MarkWatched();
             step?.Invoke("start");
             play(src.En.Url, meta.Name);

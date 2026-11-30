@@ -214,3 +214,4 @@ Media features and broader store integrations can follow after the first tester 
 - NOT possible / not built: Trakt scrobbling with live progress, TMDB as a full catalogue picker, Easynews subtitles, YouTube channel/playlist pages.
 - YouTube: paste a channel/playlist link in the Y box to list its videos; it is saved at the top (★). Untested.
 - Trakt scrobbling: player reports position every 8 s; Trakt hears start and stop with real progress (marks watched at ~80%). Needs a Trakt sign-in. Untested.
+- Movies/Shows: X switches catalogue Cinemeta/TMDB (needs your TMDB key). Easynews plays now also load add-on subtitles (OpenSubtitles etc.). Untested.

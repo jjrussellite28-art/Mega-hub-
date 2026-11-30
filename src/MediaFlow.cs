@@ -19,13 +19,21 @@ public class MediaFlow
     {
         PickView? v = null;
         string label = type == "movie" ? "Movies" : "Shows";
-        v = new PickView(s, label, "Popular titles. Press Y to search.", true, home, m => Detail((Meta)m.Tag!, () => Browse(type)), hints,
-            async q => { v!.Say("Searching..."); v.SetItems(ToItems(await StremioAddons.Catalog(type, q)), "No results."); });
+        Task<List<Meta>> Fetch(string q) => s.UseTmdbCatalog && !string.IsNullOrEmpty(s.TmdbKey) ? Tmdb.Catalog(s.TmdbKey!, type, q) : StremioAddons.Catalog(type, q);
+        string Src() => s.UseTmdbCatalog && !string.IsNullOrEmpty(s.TmdbKey) ? "TMDB" : "Cinemeta";
+        v = new PickView(s, label, "Popular titles from " + Src() + ". Y searches. X switches the catalogue.", true, home, m => Detail((Meta)m.Tag!, () => Browse(type)), hints,
+            async q => { v!.Say("Searching..."); v.SetItems(ToItems(await Fetch(q)), "No results."); });
+        v.OnX = () =>
+        {
+            if (string.IsNullOrEmpty(s.TmdbKey)) { v!.Say("Add your TMDB key first (Media > Connections)."); return; }
+            s.UseTmdbCatalog = !s.UseTmdbCatalog; s.Save(); Browse(type);
+        };
+        v.SetCustomHints(("A", "Enter", "Open"), ("Y", "Y", "Search"), ("X", "X", "Catalogue: " + Src()), ("B", "Esc", "Back"));
         show(v);
         _ = Task.Run(async () =>
         {
             v.Say("Loading...");
-            var list = await StremioAddons.Catalog(type);
+            var list = await Fetch("");
             v.SetItems(ToItems(list), "Could not load the catalogue. Check your internet connection.");
         });
     }
