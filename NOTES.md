@@ -82,3 +82,13 @@ Rule: I do not build or change the app until the owner says build. Every item is
 34. "Send report to GitHub" (Settings): open the prefilled issue page inside our own web browser, not the Windows default browser, so it can be used with the controller. Same for every other link the app opens (key pages, sign-ups, store pages).
 35. The built-in web browser is key to everything and must be fully usable with a controller / remote: move the pointer or jump between links with the sticks and D-pad, scroll, click with A, back with B, type with the on-screen keyboard, and hide the pointer when the controller is used. This comes before the other browser items (full screen, mouse noise and stuck pointer, Home button). The owner does not want to reach for the keyboard or mouse.
 36. Easynews: the owner has not signed in yet and the screen does not look good. Redo the Easynews connection and search screens with him later.
+
+## Before the Reddit tester post (must be fixed first, in this order)
+1. Search works everywhere (item 24).
+2. Web browser works with the controller, full screen works, no stuck pointer (items 27, 35).
+3. Video player fills the screen, with a clean control bar (item 25).
+4. Tabs screen and Media home no longer broken or bland (items 10, 19, 20).
+5. Keys and passwords hidden by default, keyboard has Paste (items 18, 21).
+6. Real name removed from the repo (item 1).
+7. A simple first-run setup that works without any keys, and a clear "known problems" note for testers.
+Only post after these are tested by the owner. A tester should not have to see search or video playback fail on first launch.
