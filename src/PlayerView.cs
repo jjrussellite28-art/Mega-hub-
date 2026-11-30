@@ -47,7 +47,7 @@ class MpvHost : NativeControlHost
                 "--wid=" + child.ToInt64(), "--input-ipc-server=\\\\.\\pipe\\" + pipeName,
                 "--no-osc", "--no-input-default-bindings", "--input-vo-keyboard=no", "--no-terminal", "--force-window=yes",
                 "--keep-open=yes", "--hwdec=auto-safe", "--vo=gpu", "--sub-auto=fuzzy", "--slang=eng,en", "--osd-level=1", "--osd-font-size=38",
-                "--save-position-on-quit=no", "--ytdl=no", "--volume=80", "--", source,
+                "--resume-playback=yes", "--watch-later-directory=" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "watchlater"), "--ytdl=no", "--volume=80", "--", source,
             }) psi.ArgumentList.Add(a);
             proc = Process.Start(psi);
         }
@@ -57,7 +57,7 @@ class MpvHost : NativeControlHost
 
     protected override void DestroyNativeControlCore(IPlatformHandle control)
     {
-        Send("quit");
+        Send("quit-watch-later");
         try { pipe?.Dispose(); } catch { }
         try { if (proc != null && !proc.WaitForExit(800)) proc.Kill(true); } catch { }
         proc = null;
