@@ -53,20 +53,17 @@ jobs:
           7z x mpv.7z -ompv-tmp -y | Out-Null
           Copy-Item mpv-tmp\mpv.exe out-mpv\mpv\
           Get-ChildItem mpv-tmp -Filter *.dll | Copy-Item -Destination out-mpv\mpv\
-          $h = @{Authorization="Bearer $env:GH_TOKEN"}
           try {
-            $tree = Invoke-RestMethod https://api.github.com/repos/agyild/FSR/git/trees/HEAD?recursive=1 -Headers $h
-            $f = $tree.tree | Where-Object { $_.path -like '*FSR.glsl' } | Select-Object -First 1
-            Write-Host "FSR path: $($f.path)"
-            Invoke-WebRequest "https://raw.githubusercontent.com/agyild/FSR/HEAD/$($f.path)" -OutFile out-mpv\mpv\shaders\FSR.glsl
+            git clone --depth 1 https://github.com/agyild/FSR fsr-src
+            $f = Get-ChildItem fsr-src -Recurse -Filter FSR.glsl | Select-Object -First 1
+            Write-Host "FSR file: $($f.FullName)"
+            Copy-Item $f.FullName out-mpv\mpv\shaders\FSR.glsl
           } catch { Write-Host "FSR failed: $_" }
           try {
-            $r2 = Invoke-RestMethod https://api.github.com/repos/bloc97/Anime4K/releases -Headers $h
-            $z = $r2 | ForEach-Object { $_.assets } | Where-Object { $_.name -like 'GLSL_Mac_Linux_High-end*.zip' } | Select-Object -First 1
-            Write-Host "Anime4K asset: $($z.name)"
-            Invoke-WebRequest $z.browser_download_url -OutFile a4k.zip
-            Expand-Archive a4k.zip -DestinationPath a4k -Force
-            Get-ChildItem a4k -Recurse -Filter *.glsl | Copy-Item -Destination out-mpv\mpv\shaders\
+            git clone --depth 1 https://github.com/bloc97/Anime4K a4k-src
+            $n = Get-ChildItem a4k-src -Recurse -Filter 'Anime4K_*.glsl'
+            Write-Host "Anime4K files: $($n.Count)"
+            $n | Copy-Item -Destination out-mpv\mpv\shaders\
           } catch { Write-Host "Anime4K failed: $_" }
           Get-ChildItem -Recurse out-mpv | Select-Object -First 40 FullName
 
