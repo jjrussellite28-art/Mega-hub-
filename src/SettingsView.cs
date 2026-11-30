@@ -182,6 +182,7 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("GOG", s.UseGog ? "On" : "Off", () => { s.UseGog = !s.UseGog; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("Xbox app / Microsoft Store", s.UseXbox ? "On" : "Off", () => { s.UseXbox = !s.UseXbox; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("Ubisoft Connect", s.UseUbisoft ? "On" : "Off", () => { s.UseUbisoft = !s.UseUbisoft; s.Save(); GameLibrary.Reload(); Build(); }));
+                r.Add(new("Rockstar Games", s.UseRockstar ? "On" : "Off", () => { s.UseRockstar = !s.UseRockstar; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("EA app", s.UseEa ? "On" : "Off", () => { s.UseEa = !s.UseEa; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("Add a game folder", "Pick a folder with your games in it", () => { browsing = true; browsePath = null; browseIdx = 0; Build(); }));
                 foreach (var gf in s.GameFolders.ToList())
