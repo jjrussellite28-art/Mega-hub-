@@ -47,8 +47,11 @@ public class ConsoleRowLook : LookBase
     Grid? tabOverlay;
     readonly List<Border> tabRows = new();
 
+    public Action<int>? OpenTabs;   // the full Tabs screen (set by the main window)
+
     void OpenTabMenu()
     {
+        if (OpenTabs != null) { OpenTabs(tab); return; }
         if (tabMenuOpen) return;
         tabMenuOpen = true; tabSel = tab; tabRows.Clear();
         var box = new StackPanel { Spacing = 6, MinWidth = 280 };
