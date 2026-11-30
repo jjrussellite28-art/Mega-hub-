@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Path = System.IO.Path;
+using Shape = Avalonia.Controls.Shapes.Path;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -93,8 +95,8 @@ public class MusicView : Grid, IKeyHandler
         foreach (var d in new[] { 270, 240, 210, 180 })
             disc.Children.Add(new Ellipse { Width = d, Height = d, Stroke = Ui.B("#22FFFFFF"), StrokeThickness = 1 });
         // a bright sweep so the spin can be seen
-        disc.Children.Add(new Path { Data = Geometry.Parse("M 150,150 L 150,6 A 144,144 0 0 1 260,60 Z"), Fill = Ui.B("#14FFFFFF") });
-        disc.Children.Add(new Path { Data = Geometry.Parse("M 150,150 L 150,294 A 144,144 0 0 1 40,240 Z"), Fill = Ui.B("#14FFFFFF") });
+        disc.Children.Add(new Shape { Data = Geometry.Parse("M 150,150 L 150,6 A 144,144 0 0 1 260,60 Z"), Fill = Ui.B("#14FFFFFF") });
+        disc.Children.Add(new Shape { Data = Geometry.Parse("M 150,150 L 150,294 A 144,144 0 0 1 40,240 Z"), Fill = Ui.B("#14FFFFFF") });
         disc.Children.Add(new Ellipse { Width = 110, Height = 110, Fill = Ui.Grad("#2E7BD6", "#6A3FD0") });
         disc.Children.Add(new Ellipse { Width = 12, Height = 8, Fill = Ui.B("#FFFFFF"), Margin = new Thickness(0, 0, 0, 60), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
         disc.Children.Add(new Ellipse { Width = 22, Height = 22, Fill = Ui.B("#07111E") });
