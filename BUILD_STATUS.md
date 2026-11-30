@@ -241,3 +241,4 @@ Media features and broader store integrations can follow after the first tester 
 - Settings › Power: Graphics card for video (mpv --d3d11-adapter, name match unverified). Dev-only: Memory in use row. Untested.
 - YouTube: Watch later (LB), search filter (RB), open on youtube.com (Start), import subscriptions (paste csv/json path in Y box), family-friendly + DeArrow toggles. Filter codes unverified. Untested.
 - Player: seek bar + time under video, chapters on LB/RB (when video has chapters), position polled every 1 s. YouTube: Start opens comments (read only) with 'open on youtube.com' row. Untested.
+- Player buffer capped (64 MiB ahead / 24 MiB back) for 8 GB PCs. Settings › Power: NVIDIA app shortcut (path guessed, falls back to nvidia.com). Untested.

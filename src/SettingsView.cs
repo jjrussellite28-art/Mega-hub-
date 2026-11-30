@@ -260,6 +260,15 @@ public class SettingsView : Grid, IKeyHandler
                     var i = Math.Max(0, l.IndexOf(s.GpuName ?? "")); s.GpuName = l[(i + 1) % l.Count] is { Length: > 0 } g ? g : null; s.Save();
                     status.Text = "Saved. It is used the next time you start a video."; Build();
                 }));
+                r.Add(new("NVIDIA app / graphics driver", "Updates and video upscaling for the browser live there", () =>
+                {
+                    try
+                    {
+                        var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVIDIA app", "CEF", "NVIDIA app.exe");
+                        Process.Start(new ProcessStartInfo(File.Exists(exe) ? exe : "https://www.nvidia.com/en-us/software/nvidia-app/") { UseShellExecute = true });
+                    }
+                    catch (Exception ex) { status.Text = "Could not open it: " + ex.Message; Build(); }
+                }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));
                 r.Add(new("Lock", "Lock this PC", () => RunPower("rundll32.exe", "user32.dll,LockWorkStation", false)));
