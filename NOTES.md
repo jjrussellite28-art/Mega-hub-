@@ -49,3 +49,4 @@ Rule: I do not build or change the app until the owner says build. Every item is
 7. "Ask where to go at start": check that it is what the owner meant.
 8. Still to test: everything in BUILD_STATUS.md under Beta 1.1.
 9. Update feedback: when Update is pressed, show a yellow status line right next to the Update row (like "Downloading...", "Installing...", "Done, restarting") so the screen does not scroll up and the owner can tell whether it is working. Ask where exactly the line should sit.
+10. Tabs screen layout is broken (photo): the Music card text spills outside its box, cards sit in odd columns and the Media card is cut off on the right. Cards should have one fixed width, text should wrap or trim inside, and every tab must be reachable on screen.
