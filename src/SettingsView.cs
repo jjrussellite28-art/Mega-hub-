@@ -41,6 +41,7 @@ public class SettingsView : Grid, IKeyHandler
     readonly Action? openPadTest;
     readonly Action? openCodes;
     readonly Action? toggleDesktop;
+    readonly Action? openCredits;
     readonly TextBlock status = Ui.Text("", 14, false, "#F5C542");
     bool confirmUninstall;
     bool confirmShell;
@@ -108,12 +109,13 @@ public class SettingsView : Grid, IKeyHandler
     bool inRight;
     List<Row> rows = new();
 
-    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null, Action? toggleDesktop = null)
+    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null, Action? toggleDesktop = null, Action? openCredits = null)
     {
         this.runSetup = runSetup;
         this.openPadTest = openPadTest;
         this.openCodes = openCodes;
         this.toggleDesktop = toggleDesktop;
+        this.openCredits = openCredits;
         cat = startCat;
         this.s = s;
         this.back = back;
@@ -210,6 +212,7 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(Pick("Emergency keys (hold 1.5 s to close)", Hatch.KillNames, s.KillKeys, i => { s.KillKeys = i; Hatch.Kill = i; s.Save(); }));
                 r.Add(new("Second screen helper", SecondScreenWindow.Current != null ? "On" : "Off", () => { status.Text = SecondScreenWindow.Toggle((TopLevel.GetTopLevel(this) as Window)!, SecondScreenWindow.Current == null); Build(); }));
                 r.Add(new("Windows desktop", "Ctrl + Alt + F12 brings Mega Hub + back", () => toggleDesktop?.Invoke()));
+                r.Add(new("Credits", "Who made what", () => openCredits?.Invoke()));
                 r.Add(new("Shortcut words", "Type # and a word anywhere", () => { openCodes?.Invoke(); }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));

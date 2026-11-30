@@ -115,7 +115,9 @@ public class MainWindow : Window
             crl.MenuChanged = open => { if (open) hints.Set(("A", "Enter", "Choose"), ("B", "Esc", "Close")); else BrowseHints(); };
     }
 
-    void ShowApps() { Content = new AppsView(st, ShowLook, hints); }
+    void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
+
+    void ShowBrowser(string url) { Content = new BrowserView(st, url, ShowApps, hints); }
 
     void ShowGame(Game g)
     {
@@ -136,7 +138,7 @@ public class MainWindow : Window
 
     void ShowSettings()
     {
-        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop);
+        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop, () => { Content = new CreditsView(st, ShowSettings, hints); });
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"));
     }
 
@@ -206,6 +208,8 @@ public class MainWindow : Window
                 case "codes": Content = new CodesView(st, ShowLook, hints); break;
                 case "shell": st.ShellMode = !st.ShellMode; st.Save(); ApplyMode(); break;
                 case "shot": Screenshot(); break;
+                case "credits": Content = new CreditsView(st, ShowLook, hints); break;
+                case "web": ShowBrowser("https://www.google.com"); break;
                 case "mouse": PcTools.ToggleMouse(); break;
                 case "kill": Environment.Exit(0); break;
             }

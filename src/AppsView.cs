@@ -38,8 +38,9 @@ public static class AppLibrary
     {
         var list = new List<AppEntry>();
         EnsureSample();
-        list.Add(new AppEntry("Web browser", "https://www.google.com", null, "Opens your default browser", true));
-        list.Add(new AppEntry("YouTube", "https://www.youtube.com/tv", null, "YouTube for the big screen", true));
+        list.Add(new AppEntry("Browser", "megahub:browser:https://www.google.com", null, "Built into Mega Hub +", true));
+        list.Add(new AppEntry("YouTube", "megahub:browser:https://www.youtube.com/tv", null, "YouTube for the big screen", true));
+        list.Add(new AppEntry("Browser (default)", "https://www.google.com", null, "Opens your own web browser", true));
         try
         {
             var mine = JsonSerializer.Deserialize<List<Mine>>(File.ReadAllText(ListFile)) ?? new();
@@ -96,9 +97,11 @@ public class AppsView : Grid, IKeyHandler
     readonly TextBlock notice = Ui.Text("", 15, false, "#FFD0A0");
     int sel;
 
-    public AppsView(AppSettings s, Action back, HintBar hints)
+    readonly Action<string>? openBrowser;
+
+    public AppsView(AppSettings s, Action back, HintBar hints, Action<string>? openBrowser = null)
     {
-        this.back = back;
+        this.back = back; this.openBrowser = openBrowser;
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(null));
         apps = AppLibrary.Load();
@@ -149,6 +152,7 @@ public class AppsView : Grid, IKeyHandler
     {
         if (sel >= apps.Count) return;
         notice.Text = "";
+        if (apps[sel].Target.StartsWith("megahub:browser:")) { openBrowser?.Invoke(apps[sel].Target.Substring(16)); return; }
         if (!AppLibrary.Launch(apps[sel])) notice.Text = "Could not open " + apps[sel].Name + ".";
     }
 

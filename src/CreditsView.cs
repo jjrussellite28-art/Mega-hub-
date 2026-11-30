@@ -1,0 +1,56 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace MegaHubPlus;
+
+// Who made what, and the parts Mega Hub + uses.
+public class CreditsView : Grid, IKeyHandler
+{
+    readonly Action back;
+    readonly ScrollViewer scroll;
+    static readonly (string head, string body)[] Items =
+    {
+        ("Made by", "Jake (Russellite Studio): the idea, the direction and the testing.\nClaude (an AI made by Anthropic) wrote the code from Jake's instructions. Design mock-ups by ChatGPT (OpenAI)."),
+        ("Inspiration", "CouchHUD by kewe87 and Playnite inspired the look and the library features. Mega Hub + is a separate app with its own code, and is not affiliated with or endorsed by either."),
+        ("Avalonia UI (MIT)", "The user interface. avaloniaui.net"),
+        ("Silk.NET (MIT)", "Controller input through SDL."),
+        ("Microsoft Edge WebView2", "The web engine of the built-in browser. Free to use and redistribute under Microsoft's WebView2 licence terms."),
+        ("Open-Meteo (CC BY 4.0)", "Weather data and city search. open-meteo.com"),
+        ("SteamGridDB and IGDB", "Optional game pictures and descriptions, with your own keys. Pictures belong to their artists and owners."),
+        ("Trademarks", "Steam, Epic Games, GOG, Xbox, PlayStation, Nintendo and NordVPN belong to their owners. Mega Hub + is not affiliated with them. It only reads your installed games and starts programs you installed."),
+        ("Licence", "Mega Hub +'s own code is released under GPL-3.0."),
+    };
+
+    public CreditsView(AppSettings s, Action back, HintBar hints)
+    {
+        this.back = back;
+        Background = Ui.B("#07111E");
+        Children.Add(GameRowStyle.Atmosphere(null));
+        var page = new StackPanel { Margin = new Thickness(64, 26, 64, 70), Spacing = 8 };
+        page.Children.Add(GameRowStyle.Header(s.ShellMode, null));
+        var title = Ui.Text("Credits", 30, true); title.Margin = new Thickness(0, 22, 0, 8);
+        page.Children.Add(title);
+        var list = new StackPanel { Spacing = 10 };
+        foreach (var (h, b) in Items)
+        {
+            var sp = new StackPanel { Spacing = 4 };
+            sp.Children.Add(Ui.Text(h, 18, true, "#69B8FF"));
+            var t = Ui.Text(b, 16, false, "#E6FFFFFF"); t.TextWrapping = TextWrapping.Wrap; sp.Children.Add(t);
+            list.Children.Add(new Border { Padding = new Thickness(18, 12), CornerRadius = new CornerRadius(12), Background = Ui.B("#CC101C30"), Child = sp, MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left });
+        }
+        scroll = new ScrollViewer { Content = list, MaxHeight = 470 };
+        page.Children.Add(scroll);
+        Children.Add(page);
+        hints.Set(("▲▼", "↑↓", "Scroll"), ("B", "Esc", "Back"));
+    }
+
+    public void OnKey(Key key)
+    {
+        if (key == Key.Escape || key == Key.Back) back();
+        else if (key == Key.Down) scroll.Offset = new Vector(0, scroll.Offset.Y + 90);
+        else if (key == Key.Up) scroll.Offset = new Vector(0, Math.Max(0, scroll.Offset.Y - 90));
+    }
+}
