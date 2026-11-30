@@ -129,7 +129,7 @@ public class MainWindow : Window
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
         look.OpenApps = ShowApps;
-        if (look is ConsoleRowLook c0) c0.OpenGame = ShowGame;
+        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { ConsoleRowLook.LastTab = i; ShowLook(); }, hints); }; }
         Content = look;
         void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
         BrowseHints();
