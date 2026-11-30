@@ -29,8 +29,9 @@ public class PickView : Grid, IKeyHandler
     readonly List<Border> cards = new();
     List<PickItem> items = new();
     int sel;
-    double W => posters ? 170 : 520;
-    double H => posters ? 300 : 72;
+    public bool Landscape;
+    double W => posters ? (Landscape ? 280 : 170) : 520;
+    double H => posters ? (Landscape ? 232 : 300) : 72;
     const double Gap = 14;
 
     public PickView(AppSettings s, string titleText, string subText, bool posters, Action back, Action<PickItem> choose, HintBar hints, Func<string, Task>? onSearch = null, string? extraHint = null)
@@ -93,8 +94,8 @@ public class PickView : Grid, IKeyHandler
                 Control inner;
                 if (posters)
                 {
-                    var img = new Image { Height = 232, Stretch = Stretch.UniformToFill };
-                    var box = new Border { Height = 232, CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Ui.B("#22FFFFFF"), Child = img };
+                    var img = new Image { Height = Landscape ? 150 : 232, Stretch = Stretch.UniformToFill };
+                    var box = new Border { Height = Landscape ? 150 : 232, CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Ui.B("#22FFFFFF"), Child = img };
                     var sp = new StackPanel { Spacing = 2 }; sp.Children.Add(box); sp.Children.Add(name); sp.Children.Add(note);
                     inner = sp;
                     if (it.Image != null) _ = LoadImage(it.Image, img);
@@ -120,7 +121,7 @@ public class PickView : Grid, IKeyHandler
         {
             var bytes = await http.GetByteArrayAsync(url);
             using var ms = new MemoryStream(bytes);
-            var bmp = Bitmap.DecodeToWidth(ms, 240);
+            var bmp = Bitmap.DecodeToWidth(ms, 320);
             Dispatcher.UIThread.Post(() => target.Source = bmp);
         }
         catch { }

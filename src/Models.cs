@@ -64,6 +64,7 @@ public class AppSettings
     public string? TraktClientId { get; set; }
     public string? TraktSecret { get; set; }
     public string? TraktToken { get; set; }
+    public int YtQuality { get; set; } = 1080;
     public int Theme { get; set; }
     // your own background: a file or a folder of frames inside %AppData%\MegaHubPlus\backgrounds (null = colour theme)
     public string? Background { get; set; }

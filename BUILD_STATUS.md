@@ -202,3 +202,5 @@ Media features and broader store integrations can follow after the first tester 
 - Player: resumes where you stopped (mpv watch-later). Untested.
 - Player: FSRCNNX upscaling mode (4 modes on X). Credits + THIRD-PARTY.txt updated. Untested.
 - Media: Add-ons screen like Nuvio: Installed / Official / Community (X switches), ON/OFF toggle, badges STREAMS / SUBTITLES / LISTS / NEEDS DEBRID, Y removes. Subtitle add-ons feed the player automatically. WatchHub links open in the browser. Untested.
+- Music tab (new tab "Music"): spinning disc, My music (Music folder + %AppData%\MegaHubPlus\music), YouTube Music search (audio only, via yt-dlp), More (YouTube Music site / Spotify / Pandora open in browser), keeps playing when you leave the screen (A play, X pause, LB/RB prev/next, Start stop). Untested.
+- YouTube tab (new tab "YouTube"): search with Y, thumbnails, A watches in mpv, X cycles quality 720/1080/1440/2160. yt-dlp may break when YouTube changes; ToS risk noted in credits. Untested.
