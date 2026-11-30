@@ -67,6 +67,7 @@ public class AppSettings
     public int YtQuality { get; set; } = 1080;
     // title pages: false = show the source list, true = search and start the best one
     public bool AutoPlay { get; set; }
+    public List<string> PinnedSources { get; set; } = new();
     public int AutoQuality { get; set; } = 1080;
     // your own accounts, kept only on this PC
     public string? RdToken { get; set; }

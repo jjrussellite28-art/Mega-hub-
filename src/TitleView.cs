@@ -40,6 +40,9 @@ public class TitleView : Grid, IKeyHandler
     readonly TextBlock seasonHead = Ui.Text("Seasons", 20, true);
     readonly WrapPanel seasonPanel = new() { Orientation = Orientation.Horizontal };
     readonly StackPanel epPanel = new() { Spacing = 8 };
+    readonly TextBlock moreHead = Ui.Text("More like this", 20, true);
+    readonly WrapPanel morePanel = new() { Orientation = Orientation.Horizontal };
+    readonly List<Foc> more = new();
     readonly TextBlock srcHead = Ui.Text("Sources", 20, true);
     readonly TextBlock srcStatus = Ui.Text("", 15, false, "#FFD0A0");
     readonly WrapPanel filterPanel = new() { Orientation = Orientation.Horizontal };
@@ -90,6 +93,7 @@ public class TitleView : Grid, IKeyHandler
         body.Children.Add(whereHead); body.Children.Add(wherePanel);
         body.Children.Add(seasonHead); body.Children.Add(seasonPanel); body.Children.Add(epPanel);
         body.Children.Add(srcHead); body.Children.Add(srcStatus); body.Children.Add(filterPanel); body.Children.Add(srcPanel);
+        body.Children.Add(moreHead); body.Children.Add(morePanel); moreHead.IsVisible = false;
         seasonHead.IsVisible = false; whereHead.IsVisible = false; srcHead.IsVisible = false;
         page.Children.Add(body);
 
@@ -113,6 +117,7 @@ public class TitleView : Grid, IKeyHandler
         if (!string.IsNullOrEmpty(tm.Logo)) { logo.IsVisible = true; titleText.IsVisible = false; _ = PickView.LoadImage(tm.Logo!, logo, 600); }
         metaLine.Text = string.Join("   ·   ", new[] { tm.Runtime, tm.Year, tm.Rating.Length > 0 ? "IMDb " + tm.Rating : "" }.Where(x => x.Length > 0));
         desc.Text = tm.Description; genres.Text = tm.Genres;
+        _ = LoadMore();
         castHead.IsVisible = tm.Cast.Count > 0;
         foreach (var m in tm.Cast.Take(20))
         {
@@ -138,6 +143,26 @@ public class TitleView : Grid, IKeyHandler
         }
     }
 
+    async Task LoadMore()
+    {
+        var g = (tm?.Genres ?? "").Split('·', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        if (g == null) return;
+        var list = await StremioAddons.Similar(meta.Type, g, meta.Id);
+        if (list.Count == 0) return;
+        moreHead.IsVisible = true;
+        foreach (var m in list)
+        {
+            var mm = m;
+            var img = new Image { Width = 130, Height = 195, Stretch = Stretch.UniformToFill };
+            if (mm.Poster != null) _ = PickView.LoadImage(mm.Poster, img, 260);
+            var b = new Border { Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(10), ClipToBounds = true, BorderThickness = new Thickness(3), Child = img, Cursor = new Cursor(StandardCursorType.Hand) };
+            var foc = new Foc { B = b, Act = () => flow.OpenTitle(mm, back) };
+            b.PointerPressed += (_, e) => { SelectFoc(foc); foc.Act(); e.Handled = true; };
+            morePanel.Children.Add(b); more.Add(foc);
+        }
+        Reindex();
+    }
+
     void BuildButtons()
     {
         btnPanel.Children.Clear(); btns.Clear();
@@ -146,7 +171,7 @@ public class TitleView : Grid, IKeyHandler
         Reindex();
     }
 
-    void SetHints() => hints.Set(("A", "Enter", "Select"), ("X", "X", s.AutoPlay ? "Mode: automatic" : "Mode: choose"), ("Y", "Y", "Auto quality " + s.AutoQuality + "p"), ("B", "Esc", "Back"));
+    void SetHints() => hints.Set(("A", "Enter", "Select"), ("X", "X", s.AutoPlay ? "Mode: automatic" : "Mode: choose"), ("Y", "Y", "Auto quality " + s.AutoQuality + "p"), ("LB", "PageUp", "Pin source"), ("B", "Esc", "Back"));
 
     void BuildSeasons()
     {
@@ -232,7 +257,7 @@ public class TitleView : Grid, IKeyHandler
         if (en != null)
         {
             var (items, note) = await en; enNote = note;
-            foreach (var it in items)
+            foreach (var it in items.GroupBy(i => (i.Title + i.Size).ToLowerInvariant()).Select(g => g.First()))
             {
                 int q = Quality(it.Detail + " " + it.Title);
                 found.Add(new Src("Easynews+", "Easynews+" + (q > 0 ? " " + q + "p" : ""), it.Title + "  ·  " + it.Size + (it.Detail.Length > 0 ? "  ·  " + it.Detail : ""), "EASYNEWS", Score("EASYNEWS", q, it.Title), q, null, it));
@@ -298,10 +323,10 @@ public class TitleView : Grid, IKeyHandler
     void BuildSources()
     {
         srcPanel.Children.Clear(); srcRows.Clear();
-        foreach (var x in sources.Where(y => y.Kind != "WEBSITE" && (filter == "All" || y.Provider == filter)).OrderByDescending(y => y.Score))
+        foreach (var x in sources.Where(y => y.Kind != "WEBSITE" && (filter == "All" || y.Provider == filter)).OrderByDescending(y => s.PinnedSources.Contains(y.Provider)).ThenByDescending(y => y.Score))
         {
             var src = x;
-            var t = Ui.Text(src.Label, 18, true); t.TextTrimming = TextTrimming.CharacterEllipsis;
+            var t = Ui.Text((s.PinnedSources.Contains(src.Provider) ? "★ " : "") + src.Label, 18, true); t.TextTrimming = TextTrimming.CharacterEllipsis;
             var d = Ui.Text(src.Detail, 13, false, "#99FFFFFF"); d.TextTrimming = TextTrimming.CharacterEllipsis;
             var badge = Ui.Text(src.Kind, 12, true, src.Kind.StartsWith("TORRENT") ? "#FFD0A0" : "#9FE3B0");
             var left = new StackPanel { Width = 820 }; left.Children.Add(t); left.Children.Add(d);
@@ -430,6 +455,7 @@ public class TitleView : Grid, IKeyHandler
         rows = new List<List<Foc>>();
         if (btns.Count > 0) rows.Add(btns);
         if (where.Count > 0) rows.Add(where);
+        if (more.Count > 0) rows.Add(more);
         if (seasons.Count > 0) rows.Add(seasons);
         foreach (var e in eps) rows.Add(new List<Foc> { e });
         if (filters.Count > 0) rows.Add(filters);
@@ -468,6 +494,18 @@ public class TitleView : Grid, IKeyHandler
             case Key.Left: if (c > 0) { c--; Paint(); } return;
             case Key.Right: if (rows.Count > 0 && c < rows[r].Count - 1) { c++; Paint(); } return;
             case Key.Enter: case Key.Space: if (rows.Count > 0) rows[r][c].Act(); return;
+            case Key.PageUp:
+                if (rows.Count > 0)
+                {
+                    var f = rows[r][c]; var i = srcRows.IndexOf(f);
+                    if (i >= 0)
+                    {
+                        var prov = sources.Where(y => y.Kind != "WEBSITE" && (filter == "All" || y.Provider == filter)).OrderByDescending(y => s.PinnedSources.Contains(y.Provider)).ThenByDescending(y => y.Score).ElementAt(i).Provider;
+                        if (!s.PinnedSources.Remove(prov)) s.PinnedSources.Add(prov);
+                        s.Save(); BuildSources(); Reindex(); r = Math.Min(r, rows.Count - 1); Paint();
+                    }
+                }
+                return;
             case Key.X:
                 s.AutoPlay = !s.AutoPlay; s.Save(); ((TextBlock)playBtn!.B.Child!).Text = s.AutoPlay ? "▶  Play (automatic)" : "▶  Play (choose source)"; SetHints(); return;
             case Key.Y:

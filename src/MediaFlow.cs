@@ -32,6 +32,7 @@ public class MediaFlow
 
     static List<PickItem> ToItems(List<Meta> l) => l.Select(m => new PickItem(m.Name, m.Year ?? "", m.Poster, m)).ToList();
 
+    public void OpenTitle(Meta m, Action back) => Detail(m, back);
     void Detail(Meta m, Action back) { show(new TitleView(s, this, m, back, hints, play, web)); }
 
     void Streams(string name, string type, string id, Action back)

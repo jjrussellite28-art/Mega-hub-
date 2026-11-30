@@ -96,6 +96,22 @@ static class StremioAddons
         return list;
     }
 
+    // titles in the same genre, for "More like this"
+    public static async Task<List<Meta>> Similar(string type, string genre, string excludeId)
+    {
+        var j = await Get($"{Cinemeta}/catalog/{type}/top/genre={Uri.EscapeDataString(genre)}.json");
+        var list = new List<Meta>();
+        if (j != null && j.Value.TryGetProperty("metas", out var ms) && ms.ValueKind == JsonValueKind.Array)
+            foreach (var m in ms.EnumerateArray())
+            {
+                var id = Str(m, "id"); var name = Str(m, "name");
+                if (id == null || name == null || id == excludeId) continue;
+                list.Add(new Meta(id, type, name, Str(m, "poster"), Str(m, "description"), Str(m, "releaseInfo") ?? Str(m, "year")));
+                if (list.Count >= 16) break;
+            }
+        return list;
+    }
+
     public static async Task<(string? desc, List<Episode> eps)> Detail(string type, string id)
     {
         var j = await Get($"{Cinemeta}/meta/{type}/{Uri.EscapeDataString(id)}.json");
