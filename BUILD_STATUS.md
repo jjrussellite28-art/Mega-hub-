@@ -186,4 +186,4 @@ Media features and broader store integrations can follow after the first tester 
 
 - Media tab (untested): tiles for YouTube, Twitch, Netflix, Disney+, Prime Video, Spotify, Pluto TV, Tubi (open in built-in browser) + "My files" (MP4/WebM/MP3 etc. from %AppData%\MegaHubPlus\media, Videos, Music; plays in the web engine).
 - Media: Add a link tile, Movies / Shows (Cinemeta catalogue, search with Y), episode picker, streams from add-ons you add yourself (Stremio-style links), Add-ons manager. Untested.
-- Media: Trakt (own Client ID/Secret, device sign-in, watchlist, watched, marks played titles watched). Video player (mpv bundled by CI): MKV etc., subtitles (Y cycle, L load file/link), audio track (Start), upscaling (X: Off / FSR / Anime4K), seek/volume. Falls back to the web engine if mpv is missing. All untested.
+- Media: Trakt (own Client ID/Secret, device sign-in, watchlist, watched, marks played titles watched). Video player (mpv bundled by CI): MKV etc., subtitles (Y cycle, L load file/link), audio track (Start), upscaling (X: Off / Sharp scaling / Anime4K CNN), seek/volume. Falls back to the web engine if mpv is missing. All untested.

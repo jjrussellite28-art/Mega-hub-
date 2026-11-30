@@ -126,12 +126,11 @@ public class PlayerView : Grid, IKeyHandler
     void Upscale()
     {
         up = (up + 1) % 3;
-        if (up == 0) { host.Send("set", "glsl-shaders", ""); Say("Upscaling: Off"); return; }
+        if (up == 0) { host.Send("set", "glsl-shaders", ""); host.Send("set", "scale", "bilinear"); host.Send("set", "cscale", "bilinear"); Say("Upscaling: Off"); return; }
         if (up == 1)
         {
-            var f = Mpv.Shader("FSR.glsl");
-            if (!File.Exists(f)) { up = 0; Say("Upscaling files are not installed"); return; }
-            host.Send("set", "glsl-shaders", f); Say("Upscaling: Sharp (FSR)"); return;
+            host.Send("set", "scale", "ewa_lanczossharp"); host.Send("set", "cscale", "ewa_lanczossharp");
+            Say("Upscaling: Sharp (better scaling)"); return;
         }
         var names = new[] { "Anime4K_Clamp_Highlights.glsl", "Anime4K_Restore_CNN_VL.glsl", "Anime4K_Upscale_CNN_x2_VL.glsl", "Anime4K_AutoDownscalePre_x2.glsl", "Anime4K_AutoDownscalePre_x4.glsl", "Anime4K_Upscale_CNN_x2_M.glsl" };
         var paths = names.Select(Mpv.Shader).Where(File.Exists).ToArray();
