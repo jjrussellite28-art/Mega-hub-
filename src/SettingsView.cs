@@ -207,6 +207,7 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("Steam (friends, playtime, achievements)", SteamApi.Ready(s) ? "Connected" : "Not connected", () => { editing = "steam"; Build(); }));
                 r.Add(new("Steam account ID (optional)", string.IsNullOrWhiteSpace(s.SteamId64) ? "Uses the account signed in on this PC" : s.SteamId64!, () => { editing = "steamid"; Build(); }));
                 r.Add(new("Disconnect Steam", "", () => { s.SteamKey = null; s.SteamId64 = null; s.Save(); status.Text = "Steam disconnected."; Build(); }));
+                r.Add(new("SponsorBlock (YouTube)", s.SponsorSkip ? "On: skips sponsor parts" : "Off", () => { s.SponsorSkip = !s.SponsorSkip; s.Save(); Build(); }));
                 r.Add(new("Discord", "Opens from the Apps tile. Set Ctrl+Shift+M / Ctrl+Shift+D in Discord Keybinds.", null));
                 r.Add(new("Add your own", "Opens the add-ons folder", () =>
                 {

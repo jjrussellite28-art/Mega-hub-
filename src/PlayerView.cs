@@ -206,6 +206,21 @@ public class PlayerView : Grid, IKeyHandler
         host = new MpvHost(source) { Extra = PendingArgs }; PendingArgs = new();
         if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
         Grid.SetRow(host, 2); Children.Add(host);
+        // SponsorBlock: skip sponsor / self-promo parts of YouTube videos
+        var vid = s.SponsorSkip ? SponsorBlock.VideoId(source) : null;
+        if (vid != null)
+        {
+            var segs = new List<(double start, double end)>();
+            _ = Task.Run(async () => { segs = await SponsorBlock.Segments(vid); });
+            var tm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            tm.Tick += (_, _) =>
+            {
+                double p = host.Pos;
+                foreach (var g in segs.ToList()) if (p >= g.start && p < g.end - 0.5) { host.Send("seek", g.end.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), "absolute"); Say("Skipped a sponsor part"); break; }
+            };
+            tm.Start();
+            DetachedFromVisualTree += (_, _) => tm.Stop();
+        }
         hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling on/off"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));
     }
 
