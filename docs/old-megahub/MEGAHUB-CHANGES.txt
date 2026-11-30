@@ -1,0 +1,115 @@
+# MegaHub: changes we need to make
+
+Owner's list. Nothing here gets built until the owner says so.
+When a change is made, Claude tells the owner and it moves to Done.
+
+=====================================================
+## A. MAKE WHAT'S THERE BETTER
+=====================================================
+
+### Music and sound
+- [ ] Music variety: the built-in tracks (Night, Sparkle, Drift, Post, Horizon) all sound the same. Real variety and more tracks.
+- [ ] Music loudness: at 100% on the MegaHub music slider it should be as loud as the PC allows, so nobody has to turn the TV up. Same for sound effects.
+- [ ] Volume check and dials: make the volume settings (music and sound effects) crisper and louder, so that 100 is the maximum MegaHub can go, and check that every volume dial works.
+- [ ] Sound effects (the sounds when you move the stick, hover over tiles and select): make more of them and make them a lot better.
+
+### Looks
+- [ ] Better built-in backgrounds: more design and art, shinier, a really cool gaming look. Keep the current ones as a base.
+- [ ] Tiles: a design pass. The owner likes them a little, but not always.
+
+=====================================================
+## B. CUSTOMIZATION (let people make it their own)
+=====================================================
+
+### Sound
+- [ ] Let people add their own music and sounds.
+- [ ] Let people add their own sound effects and noises (a sound picker). The owner expects this to be a big setting.
+
+### Looks
+- [ ] Animated backgrounds: let people pick their own free animated backgrounds (MegaHub does not ship them).
+
+### Notifications
+- [ ] More notification options: more choices for where the pop-up appears on screen.
+- [ ] More notification customization: the style of the pop-up, and the little icon (change its color and other details).
+
+=====================================================
+## DONE
+=====================================================
+- [x] Oct 30: Download problem fixed by the owner. The app can be downloaded from the GitHub release page.
+
+=====================================================
+## NEXT BUILD: batch 1 (owner's notes, Oct 30 2:47 PM)
+=====================================================
+- [ ] Cleaner interface (the big one): tiles are selectable, but many are just information. The owner doesn't like that. Information should be plain text, not a selectable tile; only things you can press should be tiles.
+- [ ] Developer options text cut off: fix it (will be covered by the cleaner-interface work).
+- [ ] Feedback link in the app: point it at the owner's subreddit, https://www.reddit.com/r/Russellite_Studio/
+- [ ] Remove the Steam Games page. MegaHub is a launcher for .exe files: streaming services and game launchers (Steam, Playnite, maybe the owner's own later). Everything is added through My Apps.
+- [ ] Adding an app: use the controller-friendly file browser (like the Settings screens) so you pick the .exe with the controller from your real folders.
+- [ ] Web browser fix: the browser installed on the PC does not open all the way (not full size). Also the DuckDuckGo/search engine controls. (QUESTIONS pending, see chat.)
+- [ ] Tidy the tester zip every time: folders, a clear START HERE file, a read-me.
+- [ ] Hide Developer options completely. Open it with a secret shortcut word (Shift+3 then a word like "dev" or "demo") so it exists in the app but nobody finds it unless they know the code.
+- [ ] 100% volume louder and cleaner (needs the owner's ears to check).
+- [ ] Demo mode off by default (already in the code, goes out with the next build).
+- [ ] PAUSED, kept on the list: Netflix and streaming-app tile. Do it later if MegaHub gets a streaming section.
+
+
+=== BATCH 1 BUILT (private test version, NOT on GitHub) - waiting for compile + testing ===
+[built] Cleaner interface: info-only cards are calm panels and can't be selected (controller skips them)
+[built] Better highlighter: thicker gradient border, bigger glow that gently pulses, slightly bigger pop
+[built] Feedback link -> r/Russellite_Studio
+[built] Steam Games page removed (add Steam/Playnite/streaming apps through My Apps)
+[built] Add-app uses the controller file browser
+[built] Browsers (Chrome, Edge, etc.) open full size and the controller can drive them
+[built] Developer options hidden; open with Shift+3 then: dev   (Shift+3 then: demo toggles Demo mode)
+[built] Demo mode off by default
+[built] 100% volume louder and cleaner (music + sound effects) - needs your ears
+[built] Tidy test zip: MegaHub-Test.zip (START HERE file, READ ME, App, Tools) - run Build-Release.cmd
+[PAUSED] Netflix/streaming tile
+
+
+NEW THEME IDEAS (original art only, no logos, no copied images)
+[ ] Nebula theme: dark space, soft swirling clouds, glowing centre (animated)
+[ ] Red battlestation theme: black with a red glow and red highlighter
+[ ] Own backgrounds picker lets you use any picture you choose (stays on your PC)
+
+
+=== BATCH 2 - THEME SYSTEM (inspiration only; all art and shapes original, no logos or copied images) ===
+Look wanted: crisp, clean, glassy, slick. Favorite: the Alienware-style one.
+[ ] Themes you can switch in Settings, each with its own accent color, glow and background
+[ ] "Tech blue" theme (Alienware-inspired, original): black glass, thin glowing cyan outlines, corner brackets, subtle HUD lines
+[ ] Nebula theme (animated) and Red battlestation theme (see above)
+[ ] Cleaner tiles in every theme: thin outlines, glass look, tidy spacing, sharper text
+[ ] Side dock layout option: apps in a slim icon strip down the left side, big clock in the middle
+[ ] Clock + date widget on the home screen
+[ ] Optional small live info panel (RAM, network, volume) - maybe later
+[ ] Own backgrounds picker (any picture stays on your PC)
+
+
+=== BATCH 2 BUILT (together with batch 1; private test only, not compiled yet) ===
+[built] New themes (all original art): Tech Blue (thin cyan lines, HUD corners), Nebula (animated space clouds), Red Battlestation (red LED glow), One Dark (slate + soft blue/coral). Pick in Settings > themes.
+[built] Thin glowing tile outlines on Tech Blue / Red Battlestation / One Dark
+[built] Big clock + date on Home
+[built] Home layout toggle in Settings: Tile grid or Side dock (slim icon strip on the left, big clock in the middle, highlighted app's name under it)
+[not built] Live info panel (RAM/network/volume), own-backgrounds picker, animated user backgrounds, notification placement/style - still on the list
+
+
+=== ROUND 3 BUILT (private test, not compiled yet) ===
+[built] Live info panel (bottom left): RAM used, network speed up/down, PC volume. Settings: Info panel On/Off
+[built] Your own music: Music: "My music" plays mp3/wav/wma/m4a from the My Music folder (Settings > "My music folder" opens it)
+[built] Your own sound effects: Sounds: "My sounds" uses move.wav, select.wav, back.wav, notify.wav, startup.wav (16-bit WAV) from the My Sounds folder; missing ones use the Soft sound
+[built] Pop-up position: Top / Top right / Bottom / Bottom right (Pill and Card styles; Bar stays in the top bar)
+[next] PlayStation-style layout idea: a row of apps on top with info cards underneath (saved for later)
+[still open] animated user backgrounds (skipped on request), own-backgrounds picker, notification colors/icon, controller symbols
+
+
+=== NEXT PATCH ===
+[ ] In-app tile "Put MegaHub on my desktop" (makes the shortcut for you; no digging in folders). Also add it as a first-run step.
+[done in READ ME] Step 3 explains how to make a desktop shortcut by hand
+
+
+=== MEMORY / PERFORMANCE (tester PC: 8 GB RAM, showed 51% used) ===
+[ ] Info panel: also show MegaHub's own memory (the current RAM number is the whole PC)
+[ ] Low RAM mode: no animations, no backdrop pictures, no info panel, lighter everything; Settings switch + optional auto-on when the PC is short on memory
+[ ] Game mode: when a game is in front, MegaHub sleeps (stops drawing, drops cached pictures/music); Guide button wakes it
+[ ] If sleep is not light enough: full exit while a game runs, small background helper only listens for the Guide button
+[ ] Measure first: check what MegaHub itself uses at idle (Task Manager > Details > MegaHub.exe) and report it
