@@ -131,7 +131,7 @@ public class MainWindow : Window
         look.OpenApps = ShowApps;
         if (look is ConsoleRowLook c0) c0.OpenGame = ShowGame;
         Content = look;
-        void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tab"), ("RB", "PageDown", "Tab"));
+        void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
         BrowseHints();
         if (look is ConsoleRowLook crl)
             crl.MenuChanged = open => { if (open) hints.Set(("A", "Enter", "Choose"), ("B", "Esc", "Close")); else BrowseHints(); };

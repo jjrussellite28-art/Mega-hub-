@@ -35,14 +35,77 @@ public class ConsoleRowLook : LookBase
     {
         if (tabsHost == null) return;
         tabsHost.Children.Clear();
+        // one Tabs button: it shows where you are, and opens a list to pick another tab
+        var pill = Ui.Pill(TabNames[tab] + "   \u25BE", "#33FFFFFF", "#FFFFFF", 19);
+        pill.Cursor = new Cursor(StandardCursorType.Hand);
+        pill.PointerPressed += (_, e) => { OpenTabMenu(); e.Handled = true; };
+        tabsHost.Children.Add(pill);
+    }
+
+    bool tabMenuOpen;
+    int tabSel;
+    Grid? tabOverlay;
+    readonly List<Border> tabRows = new();
+
+    void OpenTabMenu()
+    {
+        if (tabMenuOpen) return;
+        tabMenuOpen = true; tabSel = tab; tabRows.Clear();
+        var box = new StackPanel { Spacing = 6, MinWidth = 280 };
+        var head = Ui.Text("Choose a tab", 20, true); head.Margin = new Thickness(6, 0, 0, 8);
+        box.Children.Add(head);
         for (int i = 0; i < TabNames.Length; i++)
         {
             int idx = i;
-            var pill = Ui.Pill(TabNames[i], i == tab ? "#33FFFFFF" : "#00000000", i == tab ? "#FFFFFF" : "#CCFFFFFF", 18);
-            pill.Cursor = new Cursor(StandardCursorType.Hand);
-            pill.PointerPressed += (_, e) => { SetTab(idx); e.Handled = true; };
-            tabsHost.Children.Add(pill);
+            var soon = TabNames[i] is "Media" or "Store" or "Friends";
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+            line.Children.Add(Ui.Text(TabNames[i], 19, true));
+            if (soon) line.Children.Add(Ui.Text("coming soon", 14, false, "#99FFFFFF"));
+            var row = new Border { Padding = new Thickness(18, 12), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = line, Cursor = new Cursor(StandardCursorType.Hand) };
+            row.PointerPressed += (_, e) => { tabSel = idx; PickTab(); e.Handled = true; };
+            tabRows.Add(row); box.Children.Add(row);
         }
+        var panel = new Border
+        {
+            Background = Ui.B("#EE101826"), BorderBrush = Ui.B("#66FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(20), Padding = new Thickness(20), Child = box,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 90, 0, 0),
+        };
+        var dimmer = new Grid { Background = Ui.B("#66000000") };
+        dimmer.Children.Add(panel);
+        dimmer.PointerPressed += (_, _) => CloseTabMenu();
+        SetRowSpan(dimmer, 3);
+        tabOverlay = dimmer;
+        Children.Add(dimmer);
+        PaintTabMenu();
+        MenuChanged?.Invoke(true);
+    }
+
+    void PaintTabMenu()
+    {
+        for (int i = 0; i < tabRows.Count; i++)
+        {
+            bool on = i == tabSel;
+            tabRows[i].Background = Ui.B(on ? "#33408CFF" : "#22FFFFFF");
+            tabRows[i].BorderBrush = Ui.B(on ? "#4C8DFF" : "#00000000");
+        }
+    }
+
+    void CloseTabMenu()
+    {
+        tabMenuOpen = false;
+        if (tabOverlay != null) { Children.Remove(tabOverlay); tabOverlay = null; }
+        MenuChanged?.Invoke(false);
+    }
+
+    void PickTab() { CloseTabMenu(); SetTab(tabSel); }
+
+    void TabMenuKey(Key key)
+    {
+        if (key == Key.Down) tabSel = Math.Min(TabNames.Length - 1, tabSel + 1);
+        else if (key == Key.Up) tabSel = Math.Max(0, tabSel - 1);
+        else if (key == Key.Enter || key == Key.Space) { PickTab(); return; }
+        else if (key == Key.Escape || key == Key.PageUp || key == Key.PageDown || key == Key.T) { CloseTabMenu(); return; }
+        PaintTabMenu();
     }
 
     void SetTab(int i)
@@ -419,12 +482,14 @@ public class ConsoleRowLook : LookBase
 
     public override void OnKey(Key key)
     {
+        if (tabMenuOpen) { TabMenuKey(key); return; }
         if (notifOpen) { if (key == Key.Escape || key == Key.Enter) CloseNotifications(); return; }
         if (menuOpen) { MenuKey(key); return; }
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
         if (key == Key.X) { OpenApps?.Invoke(); return; }
-        if (key == Key.PageUp || key == Key.Q) { SetTab(tab - 1); return; }
-        if (key == Key.PageDown || key == Key.E) { SetTab(tab + 1); return; }
+        if (key == Key.PageUp || key == Key.PageDown || key == Key.T) { OpenTabMenu(); return; }
+        if (key == Key.Q) { SetTab(tab - 1); return; }
+        if (key == Key.E) { SetTab(tab + 1); return; }
         if (TabNames[tab] == "News")
         {
             if (key == Key.Down && newsSel < News.Items.Count - 1) { newsSel++; Refresh(); }
