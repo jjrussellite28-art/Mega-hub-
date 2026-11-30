@@ -185,3 +185,4 @@ Media features and broader store integrations can follow after the first tester 
 - Settings > Developer test (new) shows the build number, commit and install time so you can tell if Update worked.
 
 - Media tab (untested): tiles for YouTube, Twitch, Netflix, Disney+, Prime Video, Spotify, Pluto TV, Tubi (open in built-in browser) + "My files" (MP4/WebM/MP3 etc. from %AppData%\MegaHubPlus\media, Videos, Music; plays in the web engine).
+- Media: Add a link tile, Movies / Shows (Cinemeta catalogue, search with Y), episode picker, streams from add-ons you add yourself (Stremio-style links), Add-ons manager. Untested.

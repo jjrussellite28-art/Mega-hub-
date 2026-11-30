@@ -12,6 +12,7 @@ public class MediaView : Grid, IKeyHandler
     const double TileW = 250, TileH = 84, Gap = 14;
     readonly AppSettings s;
     readonly SearchPanel adder = new();
+    readonly Action<string>? flow;
     readonly Action back;
     readonly Action<string> open;
     readonly WrapPanel wrap = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 0) };
@@ -46,9 +47,9 @@ public class MediaView : Grid, IKeyHandler
         }
     }
 
-    public MediaView(AppSettings s, Action back, Action<string> open, HintBar hints)
+    public MediaView(AppSettings s, Action back, Action<string> open, HintBar hints, Action<string>? flow = null)
     {
-        this.s = s; this.back = back; this.open = open;
+        this.flow = flow; this.s = s; this.back = back; this.open = open;
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(null));
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
@@ -72,6 +73,9 @@ public class MediaView : Grid, IKeyHandler
         inFiles = false; title.Text = "Media"; sub.Text = "Streaming and your own files.";
         items.Clear();
         items.Add(("My files", "Videos and music on this PC", "", "files"));
+        items.Add(("Movies", "Browse popular movies", "", "flow:movie"));
+        items.Add(("Shows", "Browse popular series", "", "flow:series"));
+        items.Add(("Add-ons", "Add your own add-on links", "", "flow:addons"));
         items.Add(("Add a link", "Paste your own web address", "", "add"));
         foreach (var (n, note, url) in Sites) items.Add((n, note, "", url));
         foreach (var l in s.MediaLinks) items.Add((l.Name, "Your link (X removes it)", "", l.Url));
@@ -124,6 +128,7 @@ public class MediaView : Grid, IKeyHandler
         var t = items[sel].target;
         if (t == "files") ShowFiles();
         else if (t == "add") { adder.Box.Text = ""; adder.Show(); }
+        else if (t.StartsWith("flow:")) flow?.Invoke(t.Substring(5));
         else open(t);
     }
 

@@ -56,6 +56,8 @@ public class AppSettings
     public List<CodeEntry> CustomCodes { get; set; } = new();
     // your own links in the Media tab (web addresses you add yourself)
     public List<MediaLink> MediaLinks { get; set; } = new();
+    // Stremio-style add-ons you added yourself
+    public List<AddonLink> Addons { get; set; } = new();
     public int Theme { get; set; }
     // your own background: a file or a folder of frames inside %AppData%\MegaHubPlus\backgrounds (null = colour theme)
     public string? Background { get; set; }
