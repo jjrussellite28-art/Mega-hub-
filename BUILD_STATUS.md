@@ -242,3 +242,4 @@ Media features and broader store integrations can follow after the first tester 
 - YouTube: Watch later (LB), search filter (RB), open on youtube.com (Start), import subscriptions (paste csv/json path in Y box), family-friendly + DeArrow toggles. Filter codes unverified. Untested.
 - Player: seek bar + time under video, chapters on LB/RB (when video has chapters), position polled every 1 s. YouTube: Start opens comments (read only) with 'open on youtube.com' row. Untested.
 - Player buffer capped (64 MiB ahead / 24 MiB back) for 8 GB PCs. Settings › Power: NVIDIA app shortcut (path guessed, falls back to nvidia.com). Untested.
+- Plugins with your own keys: Xbox friends (OpenXBL) in Friends, itch.io owned games in Stores, Discord game status (Rich Presence, needs your Application ID). YouTube subscription groups (Feed: <group>). All untested; OpenXBL/itch field names unverified.

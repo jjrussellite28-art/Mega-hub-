@@ -83,6 +83,9 @@ public class AppSettings
     public List<MediaLink> YtLater { get; set; } = new();
     public bool YtSafe { get; set; }
     public bool DeArrow { get; set; }
+    public string? DiscordAppId { get; set; }
+    public string? XblKey { get; set; }
+    public string? ItchKey { get; set; }
     public string? GpuName { get; set; }
     public bool SponsorSkip { get; set; } = true;
     public List<MediaLink> YtHistory { get; set; } = new();
@@ -148,6 +151,6 @@ public class AppSettings
 }
 
 public class TrackedShow { public string Id { get; set; } = ""; public string Type { get; set; } = "series"; public string Name { get; set; } = ""; public string? Poster { get; set; } public List<string> Watched { get; set; } = new(); }
-public class MediaLink { public string Name { get; set; } = ""; public string Url { get; set; } = ""; }
+public class MediaLink { public string Name { get; set; } = ""; public string Url { get; set; } = ""; public string? Group { get; set; } }
 
 public class CodeEntry { public string Code { get; set; } = ""; public string Action { get; set; } = ""; public string Note { get; set; } = ""; }

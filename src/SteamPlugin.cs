@@ -97,16 +97,17 @@ public static class FriendsScreen
 
         async Task Load()
         {
-            if (!SteamApi.Ready(s))
+            if (!SteamApi.Ready(s) && string.IsNullOrEmpty(s.XblKey))
             {
                 v!.SetItems(new List<PickItem> { new("Connect Steam", "Press A and paste your own free Steam Web API key (steamcommunity.com/dev/apikey). It stays on this PC.", null, "key") }, "");
                 return;
             }
             v!.Say("Loading...");
-            if (games)
+            if (games && !SteamApi.Ready(s)) v.SetItems(new List<PickItem>(), "Playtime and achievements need your Steam key (Settings › Add-ons & Plugins).");
+            else if (games)
                 v.SetItems((await SteamApi.Owned(s)).Select(g => new PickItem(g.Name, (g.Minutes / 60.0).ToString("0.#") + " hours played", Art(g.AppId), g)).ToList(), "No games found. Is your Steam game list public?");
             else
-                v.SetItems((await SteamApi.Friends(s)).Select(f => new PickItem(f.Name, f.Game != null ? "Playing " + f.Game : f.State > 0 ? "Online" : "Offline", f.Avatar, f)).ToList(), "No friends found. Is your Steam friends list public?");
+                v.SetItems((SteamApi.Ready(s) ? await SteamApi.Friends(s) : new List<SteamFriend>()).Concat(string.IsNullOrEmpty(s.XblKey) ? new List<SteamFriend>() : await Xbl.Friends(s)).Select(f => new PickItem(f.Name, f.Game != null ? "Playing " + f.Game : f.State > 0 ? "Online" : "Offline", f.Avatar, f)).ToList(), "No friends found. Is your Steam friends list public?");
         }
 
         v = new PickView(s, "Friends", "Steam friends and what they are playing. X switches to your playtime.", true, back, it =>
