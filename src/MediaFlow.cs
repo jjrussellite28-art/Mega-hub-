@@ -284,6 +284,7 @@ public class MediaFlow
         else if (!string.IsNullOrEmpty(s.TbToken)) { v.Say("Asking TorBox..."); (url, note) = await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx); }
         else if (!string.IsNullOrEmpty(s.AdToken)) { v.Say("Asking AllDebrid..."); (url, note) = await Debrid.AdResolve(s.AdToken!, st.InfoHash!, st.FileIdx); }
         else if (!string.IsNullOrEmpty(s.PmToken)) { v.Say("Asking Premiumize..."); (url, note) = await Debrid.PmResolve(s.PmToken!, st.InfoHash!, st.FileIdx); }
+        else if (!string.IsNullOrEmpty(s.PpToken)) { v.Say("Asking PikPak..."); (url, note) = await PikPak.Resolve(s, st.InfoHash!); }
         else { v.Say("This one is a torrent. Connect a debrid service in Media > Connections to play it."); return; }
         if (url == null) { v.Say(note); return; }
         _ = Trakt.MarkWatched(s, type, id);
@@ -305,6 +306,7 @@ public class MediaFlow
                 new("Easynews", Easynews.Ready(s) ? "Connected" : "Not connected. Press A to connect (username, then password)", null, "en"),
                 new("AllDebrid", St(!string.IsNullOrEmpty(s.AdToken)), null, "ad"),
                 new("Premiumize", St(!string.IsNullOrEmpty(s.PmToken)) + " (cached files only)", null, "pm"),
+                new("PikPak (experimental)", string.IsNullOrEmpty(s.PpToken) ? "Not connected. Press A (email, then password)" : "Connected as " + s.PpUser, null, "pp"),
                 new("WebDAV", string.IsNullOrEmpty(s.DavUrl) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "dav"),
                 new("Jellyfin and Emby", string.IsNullOrEmpty(s.JfToken) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "jf"),
                 new("Live TV (IPTV)", string.IsNullOrEmpty(s.IptvUrl) ? "Not set. Press A and paste your M3U playlist link" : "Playlist saved. Open Live TV from the Media tab", null, "iptv"),
@@ -320,6 +322,7 @@ public class MediaFlow
                 case "tb": v!.AskText("Paste your TorBox API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.TbUser(x); if (u == null) { v.Say("TorBox did not accept that key."); return; } s.TbToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
                 case "ad": v!.AskText("Paste your AllDebrid API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.AdUser(x); if (u == null) { v.Say("AllDebrid did not accept that key."); return; } s.AdToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
                 case "pm": v!.AskText("Paste your Premiumize API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.PmUser(x); if (u == null) { v.Say("Premiumize did not accept that key."); return; } s.PmToken = x; s.Save(); Fill(); v.Say("Connected."); }); break;
+                case "pp": v!.AskText("PikPak email, then Done", em => v.AskText("PikPak password, then Done", async pw => { v.Say("Signing in to PikPak..."); var u = await PikPak.Login(s, em.Trim(), pw); Fill(); v.Say(u == null ? "PikPak did not accept the sign-in. It is experimental and may be blocked." : "Connected as " + u + "."); })); break;
                 case "dav": v!.AskText("WebDAV address (https://...), then Done", a => v.AskText("Username (or leave empty), then Done", u => v.AskText("Password (or leave empty), then Done", p => { s.DavUrl = a.Trim(); s.DavUser = u; s.DavPass = p; s.Save(); Fill(); v.Say("Saved."); }))); break;
                 case "jf": v!.AskText("Jellyfin or Emby address (http://...:8096), then Done", a => v.AskText("Username, then Done", u => v.AskText("Password, then Done", async p => { v.Say("Signing in..."); var tok = await Jellyfin.Login(a.Trim(), u, p); if (tok == null) { v.Say("Could not sign in. Check the address, username and password."); return; } s.JfUrl = a.Trim().TrimEnd('/'); s.JfUser = tok.Value.userId; s.JfToken = tok.Value.token; s.Save(); Fill(); v.Say("Connected."); }))); break;
                 case "iptv": v!.AskText("Paste your M3U playlist link, then Done", x => { s.IptvUrl = x.Trim(); s.Save(); Fill(); v.Say("Saved."); }); break;
@@ -332,7 +335,7 @@ public class MediaFlow
         }, hints, null, "Disconnect");
         v.OnX = () =>
         {
-            switch (v!.Current?.Tag as string) { case "rd": s.RdToken = null; break; case "tb": s.TbToken = null; break; case "ad": s.AdToken = null; break; case "pm": s.PmToken = null; break; case "dav": s.DavUrl = null; s.DavUser = null; s.DavPass = null; break; case "jf": s.JfUrl = null; s.JfToken = null; s.JfUser = null; break; case "iptv": s.IptvUrl = null; break; case "tmdb": s.TmdbKey = null; break; case "en": s.EasynewsUser = null; s.EasynewsPass = null; break; }
+            switch (v!.Current?.Tag as string) { case "rd": s.RdToken = null; break; case "tb": s.TbToken = null; break; case "ad": s.AdToken = null; break; case "pp": s.PpToken = null; s.PpRefresh = null; s.PpUser = null; break; case "pm": s.PmToken = null; break; case "dav": s.DavUrl = null; s.DavUser = null; s.DavPass = null; break; case "jf": s.JfUrl = null; s.JfToken = null; s.JfUser = null; break; case "iptv": s.IptvUrl = null; break; case "tmdb": s.TmdbKey = null; break; case "en": s.EasynewsUser = null; s.EasynewsPass = null; break; }
             s.Save(); Fill();
         };
         show(v); Fill();
@@ -367,6 +370,7 @@ public class MediaFlow
         if (!string.IsNullOrEmpty(s.TbToken)) return await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx);
         if (!string.IsNullOrEmpty(s.AdToken)) return await Debrid.AdResolve(s.AdToken!, st.InfoHash!, st.FileIdx);
         if (!string.IsNullOrEmpty(s.PmToken)) return await Debrid.PmResolve(s.PmToken!, st.InfoHash!, st.FileIdx);
+        if (!string.IsNullOrEmpty(s.PpToken)) return await PikPak.Resolve(s, st.InfoHash!);
         return (null, "This one is a torrent. Connect a debrid service (Real-Debrid, TorBox, AllDebrid, Premiumize) in Media > Connections to play it.");
     }
 }
