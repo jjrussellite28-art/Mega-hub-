@@ -173,7 +173,12 @@ public class PlayerView : Grid, IKeyHandler
     readonly StackPanel box = new() { IsVisible = false };
     readonly TextBox text = new() { FontSize = 18, Watermark = "Paste a subtitle file path or web address, then Done", Margin = new Thickness(0, 6, 0, 0) };
     OskPanel? osk;
-    int up;
+    int up, lastUp = 1;
+    Avalonia.Controls.Shapes.Ellipse dot = null!;
+    // round light by the clock: filled = upscaling on, empty = off
+    void PaintDot() { dot.Fill = up > 0 ? Ui.B("#4CD964") : Ui.B("#00000000"); dot.Stroke = Ui.B(up > 0 ? "#4CD964" : "#99FFFFFF"); }
+    // X: flip upscaling on and off to compare (keeps the last style); U on a keyboard changes the style
+    void Toggle() { if (up > 0) { lastUp = up; Apply(0); } else Apply(lastUp); }
 
     public PlayerView(AppSettings s, string source, string name, Action close, HintBar hints)
     {
@@ -182,7 +187,11 @@ public class PlayerView : Grid, IKeyHandler
         RowDefinitions = new RowDefinitions("Auto,Auto,*");
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(18, 8) };
         var t = Ui.Text(name, 18, true); t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis; top.Children.Add(t);
-        var clock = Ui.Clock(); clock.FontSize = 16; Grid.SetColumn(clock, 1); top.Children.Add(clock);
+        var clock = Ui.Clock(); clock.FontSize = 16;
+        dot = new Avalonia.Controls.Shapes.Ellipse { Width = 16, Height = 16, StrokeThickness = 2, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var right = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal };
+        right.Children.Add(dot); right.Children.Add(clock);
+        Grid.SetColumn(right, 1); top.Children.Add(right); PaintDot();
         Children.Add(top);
         box.Margin = new Thickness(18, 0); box.Children.Add(text);
         Grid.SetRow(box, 1); Children.Add(box);
@@ -197,14 +206,16 @@ public class PlayerView : Grid, IKeyHandler
         host = new MpvHost(source) { Extra = PendingArgs }; PendingArgs = new();
         if (subs.Count > 0) _ = Task.Run(async () => { await Task.Delay(3500); foreach (var u in subs) host.Send("sub-add", u, "auto"); });
         Grid.SetRow(host, 2); Children.Add(host);
-        hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));
+        hints.Set(("A", "Enter", "Pause"), ("X", "X", "Upscaling on/off"), ("Y", "Y", "Subtitles"), ("≡", "S", "Audio"), ("LB", "PageUp", "-1 min"), ("RB", "PageDown", "+1 min"), ("B", "Esc", "Close"));
     }
 
     void Say(string m) => host.Send("show-text", m, "2500");
 
-    void Upscale()
+    void Upscale() => Apply((up + 1) % 4);
+
+    void Apply(int mode)
     {
-        up = (up + 1) % 4;
+        up = mode; PaintDot();
         if (up == 0) { host.Send("set", "glsl-shaders", ""); host.Send("set", "scale", "bilinear"); host.Send("set", "cscale", "bilinear"); Say("Upscaling: Off"); return; }
         if (up == 1)
         {
@@ -253,7 +264,8 @@ public class PlayerView : Grid, IKeyHandler
             case Key.PageDown: host.Send("seek", "60"); break;
             case Key.Up: host.Send("add", "volume", "5"); break;
             case Key.Down: host.Send("add", "volume", "-5"); break;
-            case Key.X: Upscale(); break;
+            case Key.X: Toggle(); break;
+            case Key.U: Upscale(); break;
             case Key.Y: host.Send("cycle", "sub"); break;
             case Key.S: host.Send("cycle", "audio"); break;
             case Key.L: OpenBox(); break;
