@@ -67,6 +67,7 @@ public class AppSettings
     public int YtQuality { get; set; } = 1080;
     // title pages: false = show the source list, true = search and start the best one
     public bool AutoPlay { get; set; }
+    public bool DevMode { get; set; } = true;
     public string? PpUser { get; set; }
     public string? PpToken { get; set; }
     public string? PpRefresh { get; set; }

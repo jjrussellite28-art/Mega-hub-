@@ -218,15 +218,15 @@ public class SettingsView : Grid, IKeyHandler
                 break;
             case 6:
                 r.Add(new("Build number", BuildInfo.Version, null));
-                r.Add(new("Built from commit", BuildInfo.Commit, null));
-                r.Add(new("Installed on", BuildInfo.Installed, null));
-                r.Add(new("Web engine (browser)", BuildInfo.WebEngine(), null));
+                if (s.DevMode) r.Add(new("Built from commit", BuildInfo.Commit, null));
+                if (s.DevMode) r.Add(new("Installed on", BuildInfo.Installed, null));
+                if (s.DevMode) r.Add(new("Web engine (browser)", BuildInfo.WebEngine(), null));
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
                 r.Add(new("Report a problem", "Saves a log file on your Desktop to send", () => { try { var f = AppLog.SaveReport(s); status.Text = "Saved: " + f + ". Send that file to report the problem."; } catch (Exception ex) { status.Text = "Could not save the log: " + ex.Message; } Build(); }));
-                r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
-                r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
-                r.Add(new("Open logs folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + AppLog.Dir + "\"") { UseShellExecute = true }); } catch { } }));
-                r.Add(new("Open settings folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Path.GetDirectoryName(AppLog.Dir) + "\"") { UseShellExecute = true }); } catch { } }));
+                if (s.DevMode) r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
+                if (s.DevMode) r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
+                if (s.DevMode) r.Add(new("Open logs folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + AppLog.Dir + "\"") { UseShellExecute = true }); } catch { } }));
+                if (s.DevMode) r.Add(new("Open settings folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Path.GetDirectoryName(AppLog.Dir) + "\"") { UseShellExecute = true }); } catch { } }));
                 notes.Add(("After you press Update, come back here: the build number goes up by one when it worked. The list of things still to test is in BUILD_STATUS.md in the repo.", "#CCFFFFFF"));
                 break;
             default:
@@ -248,8 +248,8 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("Sign out", pendingPower == "signout" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/l", true, "signout")));
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
                 r.Add(new("Report a problem", "Saves a log file on your Desktop to send", () => { try { var f = AppLog.SaveReport(s); status.Text = "Saved: " + f + ". Send that file to report the problem."; } catch (Exception ex) { status.Text = "Could not save the log: " + ex.Message; } Build(); }));
-                r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
-                r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
+                if (s.DevMode) r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
+                if (s.DevMode) r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
                 r.Add(new("Quit Mega Hub +", "", () => Environment.Exit(0)));
                 if (confirmUninstall)
                 {
