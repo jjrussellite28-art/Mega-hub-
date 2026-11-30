@@ -67,6 +67,7 @@ jobs:
           New-Item -ItemType Directory -Force out-mpv\mpv\licenses | Out-Null
           Copy-Item a4k-src\LICENSE out-mpv\mpv\licenses\Anime4K-MIT.txt -ErrorAction Continue
           try { Invoke-WebRequest https://www.gnu.org/licenses/lgpl-3.0.txt -OutFile out-mpv\mpv\licenses\LGPL-3.0.txt } catch { Write-Host "LGPL text failed: $_" }
+          try { Invoke-WebRequest https://raw.githubusercontent.com/mpv-player/mpv/master/Copyright -OutFile out-mpv\mpv\licenses\mpv-Copyright.txt } catch { Write-Host "mpv Copyright failed: $_" }
           try { Invoke-WebRequest https://www.gnu.org/licenses/gpl-2.0.txt -OutFile out-mpv\mpv\licenses\GPL-2.0.txt } catch { Write-Host "GPL2 text failed: $_" }
           Get-ChildItem mpv-tmp -Recurse | Where-Object { $_.Name -match 'LICENSE|COPYING|Copyright' } | ForEach-Object { Write-Host "mpv licence file: $($_.FullName)"; Copy-Item $_.FullName out-mpv\mpv\licenses\ -ErrorAction SilentlyContinue }
           Get-ChildItem -Recurse out-mpv | Select-Object -First 40 FullName
