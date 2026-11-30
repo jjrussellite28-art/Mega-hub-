@@ -19,7 +19,7 @@ public class TabsView : Grid, IKeyHandler
     static readonly (string name, string note, string glyph)[] Tabs =
     {
         ("Games", "Your game library", ""),
-        ("Media", "Coming soon", ""),
+        ("Media", "Streaming and your files", ""),
         ("Store", "Coming soon", ""),
         ("Friends", "Coming soon", ""),
         ("News", "Headlines from your feed", ""),
@@ -61,7 +61,7 @@ public class TabsView : Grid, IKeyHandler
 
     void Choose()
     {
-        if (Tabs[sel].name is "Media" or "Store" or "Friends") { notice.Text = Tabs[sel].name + " is coming soon. Nothing is behind it yet."; return; }
+        if (Tabs[sel].name is "Store" or "Friends") { notice.Text = Tabs[sel].name + " is coming soon. Nothing is behind it yet."; return; }
         pick(sel);
     }
 

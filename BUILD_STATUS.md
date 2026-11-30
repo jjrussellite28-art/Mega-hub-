@@ -183,3 +183,5 @@ Media features and broader store integrations can follow after the first tester 
 ## Idea saved (Jake, Nov 30) — NOT built yet
 - Game Row wallpaper: show the whole picture (no cropping) and fill the leftover space with something that does not ruin the background (for example a soft blurred copy of the same picture behind it). Waiting for Jake to test the new build first.
 - Settings > Developer test (new) shows the build number, commit and install time so you can tell if Update worked.
+
+- Media tab (untested): tiles for YouTube, Twitch, Netflix, Disney+, Prime Video, Spotify, Pluto TV, Tubi (open in built-in browser) + "My files" (MP4/WebM/MP3 etc. from %AppData%\MegaHubPlus\media, Videos, Music; plays in the web engine).
