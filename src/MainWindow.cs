@@ -52,6 +52,7 @@ public class MainWindow : Window
         if (Startup.SafeMode) ShowSafe();
         else if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
         else if (!st.SetupDone) ShowSetup();
+        else if (st.AskModeAtStart && !Startup.Smoke) ShowTabsScreen();   // "where to?" screen at every start
         else ShowLook();
     }
 
