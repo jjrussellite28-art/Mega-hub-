@@ -200,3 +200,4 @@ Media features and broader store integrations can follow after the first tester 
 - Not run on a real PC yet: player embedding, controller keys while the video has focus.
 - Media: Recent tiles (last 8 played; replay). Untested.
 - Player: resumes where you stopped (mpv watch-later). Untested.
+- Player: FSRCNNX upscaling mode (4 modes on X). Credits + THIRD-PARTY.txt updated. Untested.
