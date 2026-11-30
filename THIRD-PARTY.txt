@@ -4,12 +4,13 @@ Mega Hub + itself is GPL-3.0 (see LICENSE). Everything below is compatible with 
 
 VIDEO PLAYER
 - mpv, https://mpv.io  - GPL-2.0-or-later (the Windows build used is GPL). Source: https://github.com/mpv-player/mpv
+  Written offer: if you received Mega Hub + with mpv and want the matching mpv source code, the links here give it, or ask in the Mega Hub + GitHub repo.
   Windows builds by shinchiro: https://github.com/shinchiro/mpv-winbuild-cmake (build scripts and sources).
   mpv is downloaded unchanged at build time and runs as its own program next to Mega Hub +.
 
 UPSCALING SHADERS (run inside mpv)
-- Anime4K, https://github.com/bloc97/Anime4K  - MIT License, (c) bloc97 and contributors. License file ships in mpv\shaders.
-- FSRCNNX, https://github.com/igv/FSRCNN-TensorFlow  - GNU LGPL-3.0-or-later, (c) 2017-2021 igv. The file's own header states this.
+- Anime4K, https://github.com/bloc97/Anime4K  - MIT License, (c) bloc97 and contributors. Licence text ships in mpv\licenses.
+- FSRCNNX, https://github.com/igv/FSRCNN-TensorFlow  - GNU LGPL-3.0-or-later, (c) 2017-2021 igv. The file's own header states this. Licence text ships in mpv\licenses.
 
 DATA SERVICES (you use them with your own accounts or free public access; nothing is bundled)
 - Cinemeta (movie and show catalogue and posters), https://www.strem.io  - public Stremio add-on.
