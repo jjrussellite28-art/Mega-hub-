@@ -40,6 +40,7 @@ public class SettingsView : Grid, IKeyHandler
     readonly Action? runSetup;
     readonly Action? openPadTest;
     readonly Action? openCodes;
+    readonly Action? toggleDesktop;
     readonly TextBlock status = Ui.Text("", 14, false, "#F5C542");
     bool confirmUninstall;
     bool confirmShell;
@@ -106,11 +107,12 @@ public class SettingsView : Grid, IKeyHandler
     bool inRight;
     List<Row> rows = new();
 
-    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null)
+    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null, Action? toggleDesktop = null)
     {
         this.runSetup = runSetup;
         this.openPadTest = openPadTest;
         this.openCodes = openCodes;
+        this.toggleDesktop = toggleDesktop;
         cat = startCat;
         this.s = s;
         this.back = back;
@@ -130,6 +132,14 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(Pick("Wallpaper", Walls.Select(w => w.name).ToArray(), Math.Max(wi, 0), i => { s.Wall = Walls[i].v; s.Save(); }));
                 var si = Array.FindIndex(Shapes, w => w.v == s.Shape);
                 r.Add(Pick("Tile shape", Shapes.Select(w => w.name).ToArray(), Math.Max(si, 0), i => { s.Shape = Shapes[i].v; s.Save(); }));
+                r.Add(Pick("Colour theme", GameRowStyle.Themes.Select(t => t.name).ToArray(), s.Theme, i => { s.Theme = i; GameRowStyle.ThemeIndex = i; s.Save(); }));
+                r.Add(Pick("Menu sounds", new[] { "On", "Off" }, s.SoundsOff ? 1 : 0, i => { s.SoundsOff = i == 1; Sfx.On = !s.SoundsOff; s.Save(); }));
+                r.Add(Pick("Music", new[] { "Off", "On (your files)" }, s.MusicOn ? 1 : 0, i => { s.MusicOn = i == 1; s.Save(); Sfx.MusicStart(s.MusicOn); }));
+                r.Add(new("Music folder", "Put your mp3 files here", () =>
+                {
+                    try { Directory.CreateDirectory(Sfx.MusicDir); Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Sfx.MusicDir + "\"") { UseShellExecute = true }); }
+                    catch (Exception ex) { status.Text = "Could not open the folder: " + ex.Message; Build(); }
+                }));
                 r.Add(Pick("Top bar icons", new[] { "Original", "Glossy pictures" }, s.PictureIcons ? 1 : 0, i => { s.PictureIcons = i == 1; s.Save(); }));
                 notes.Add(("Glossy pictures show on the home screen's bell and settings buttons the next time you open it.", "#CCFFFFFF"));
                 break;
@@ -192,6 +202,7 @@ public class SettingsView : Grid, IKeyHandler
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
                 break;
             default:
+                r.Add(new("Windows desktop", "Ctrl + Alt + F12 brings Mega Hub + back", () => toggleDesktop?.Invoke()));
                 r.Add(new("Shortcut words", "Type # and a word anywhere", () => { openCodes?.Invoke(); }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));
