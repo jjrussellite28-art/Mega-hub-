@@ -61,11 +61,11 @@ public class SetupView : Grid, IKeyHandler
             },
             _ => { }, true, true));
 
-        steps.Add(new("Want better game pictures?", "Wide wallpapers and descriptions for your games, free.", "Settings › Add-ons & Plugins",
+        steps.Add(new("Plugins and pictures", "Game pictures, Steam friends and achievements. Each uses your own free key.", "Settings › Add-ons & Plugins",
             new()
             {
                 new("Not now", "Steam pictures only", new[] { "Works right away", "Nothing to sign up for" }, null, true, ""),
-                new("Set up IGDB", "Wide wallpapers + info", new[] { "Free key from dev.twitch.tv", "You paste it once, pictures download by themselves", "Saved only on this PC" }, "Opens the add-ons page when setup ends.", false, ""),
+                new("Set up IGDB", "Wide wallpapers + info", new[] { "Free key from dev.twitch.tv", "You paste it once, pictures download by themselves", "Saved only on this PC" }, "Opens Add-ons & Plugins when setup ends (Steam and Discord are there too).", false, ""),
             },
             i => { wantPictures = i == 1; }));
 

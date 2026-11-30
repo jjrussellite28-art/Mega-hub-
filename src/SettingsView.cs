@@ -203,6 +203,11 @@ public class SettingsView : Grid, IKeyHandler
                 }
                 break;
             case 4:
+                r.Add(new("Plugins", "Each one uses your own key. Keys stay on this PC.", null));
+                r.Add(new("Steam (friends, playtime, achievements)", SteamApi.Ready(s) ? "Connected" : "Not connected", () => { editing = "steam"; Build(); }));
+                r.Add(new("Steam account ID (optional)", string.IsNullOrWhiteSpace(s.SteamId64) ? "Uses the account signed in on this PC" : s.SteamId64!, () => { editing = "steamid"; Build(); }));
+                r.Add(new("Disconnect Steam", "", () => { s.SteamKey = null; s.SteamId64 = null; s.Save(); status.Text = "Steam disconnected."; Build(); }));
+                r.Add(new("Discord", "Opens from the Apps tile. Set Ctrl+Shift+M / Ctrl+Shift+D in Discord Keybinds.", null));
                 r.Add(new("Add your own", "Opens the add-ons folder", () =>
                 {
                     try { Directory.CreateDirectory(Addons.Dir); Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Addons.Dir + "\"") { UseShellExecute = true }); }
@@ -216,6 +221,7 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("IGDB Secret", string.IsNullOrWhiteSpace(s.IgdbSecret) ? "Not set" : "Set", () => { editing = "secret"; Build(); }));
                 r.Add(new("Test IGDB connection", "", () => { status.Text = "Testing..."; Build(); _ = TestIgdb(); }));
                 foreach (var a in Addons.Scan()) r.Add(new(a.Name, a.Info, null));
+                notes.Add(("Steam: get a free key at steamcommunity.com/dev/apikey and paste it here. Your Steam game list and friends list must be public. The Friends tab then shows friends, playtime and achievements.", "#CCFFFFFF"));
                 notes.Add(("SteamGridDB (optional) gives your games sharp wide wallpapers. Make a free account at steamgriddb.com, open Preferences, then API, and paste the key here. Pictures download by themselves.", "#CCFFFFFF"));
                 notes.Add(("IGDB (optional) gives your games wide wallpapers and descriptions. Get a free Client ID and Secret at dev.twitch.tv (log in, Register Your Application, category Application Integration), then paste them here.", "#CCFFFFFF"));
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
@@ -374,8 +380,9 @@ public class SettingsView : Grid, IKeyHandler
             var isSgdb = editing == "sgdb";
             var isCity = editing == "city";
             var isFeed = editing == "feed";
-            var box = new TextBox { Text = isCity ? s.WeatherCity : isFeed ? s.NewsFeed : isSgdb ? s.SgdbKey : isSecret ? s.IgdbSecret : s.IgdbId, Watermark = isCity ? "Type your city (like Buffalo), then press Enter" : isFeed ? "Paste an RSS link (empty = BBC News), then press Enter" : isSgdb ? "Paste the SteamGridDB key, then press Enter" : isSecret ? "Paste the Client Secret, then press Enter" : "Paste the Client ID, then press Enter", FontSize = 17, Margin = new Thickness(0, 12, 0, 0), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
-            Action commit = () => { if (isCity) { s.WeatherCity = box.Text?.Trim(); _ = Weather.RefreshAsync(s, true); } else if (isFeed) { s.NewsFeed = box.Text?.Trim(); _ = News.RefreshAsync(s, true); } else if (isSgdb) { s.SgdbKey = box.Text?.Trim(); _ = Sgdb.PrefetchAsync(GameLibrary.Games); } else if (isSecret) s.IgdbSecret = box.Text?.Trim(); else s.IgdbId = box.Text?.Trim(); s.Save(); editing = null; osk = null; Build(); };
+            var isSteam = editing == "steam"; var isSteamId = editing == "steamid";
+            var box = new TextBox { Text = isSteam ? s.SteamKey : isSteamId ? s.SteamId64 : isCity ? s.WeatherCity : isFeed ? s.NewsFeed : isSgdb ? s.SgdbKey : isSecret ? s.IgdbSecret : s.IgdbId, Watermark = isSteam ? "Paste your Steam Web API key, then press Enter" : isSteamId ? "Paste your 17-digit Steam ID (empty = automatic), then press Enter" : isCity ? "Type your city (like Buffalo), then press Enter" : isFeed ? "Paste an RSS link (empty = BBC News), then press Enter" : isSgdb ? "Paste the SteamGridDB key, then press Enter" : isSecret ? "Paste the Client Secret, then press Enter" : "Paste the Client ID, then press Enter", FontSize = 17, Margin = new Thickness(0, 12, 0, 0), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
+            Action commit = () => { if (isSteam) s.SteamKey = box.Text?.Trim(); else if (isSteamId) s.SteamId64 = string.IsNullOrWhiteSpace(box.Text) ? null : box.Text.Trim(); else if (isCity) { s.WeatherCity = box.Text?.Trim(); _ = Weather.RefreshAsync(s, true); } else if (isFeed) { s.NewsFeed = box.Text?.Trim(); _ = News.RefreshAsync(s, true); } else if (isSgdb) { s.SgdbKey = box.Text?.Trim(); _ = Sgdb.PrefetchAsync(GameLibrary.Games); } else if (isSecret) s.IgdbSecret = box.Text?.Trim(); else s.IgdbId = box.Text?.Trim(); s.Save(); editing = null; osk = null; Build(); };
             Action cancelEdit = () => { editing = null; osk = null; Build(); };
             box.KeyDown += (_, e) =>
             {

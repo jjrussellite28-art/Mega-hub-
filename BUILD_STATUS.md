@@ -231,3 +231,4 @@ Media features and broader store integrations can follow after the first tester 
 - The View+Menu Home screen only opens from OTHER programs/games, not while Mega Hub + itself is in front (its own screens use their own buttons). Untested.
 - Friends tab: Steam plugin (each person pastes their OWN free Steam Web API key; nothing shipped). Friends + what they play, X = my playtime, A on a game = achievements, Y = change/disconnect key. Needs public Steam friends/games. The auto-mouse for Discord was removed (manual mouse mode only). Untested.
 - Discord is now a tile in Apps (real app if installed, else the website in the built-in browser); the Discord tab was removed. Quit game / Quit and switch ask "This will quit your game. Do you want to continue?" (press A twice). Untested.
+- Plugins section in Settings › Add-ons & Plugins (Steam key/ID/disconnect, Discord note); setup page text updated. Untested.
