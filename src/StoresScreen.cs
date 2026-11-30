@@ -5,6 +5,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 
+namespace MegaHubPlus;
+
 // Stores tab: each game store with how many of your games are installed.
 // For Steam (with your own key) it also lists games you own that are not installed; A starts Steam's own install.
 public static class StoresScreen
