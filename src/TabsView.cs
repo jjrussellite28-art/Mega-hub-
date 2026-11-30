@@ -21,7 +21,7 @@ public class TabsView : Grid, IKeyHandler
         ("Games", "Your game library", ""),
         ("Media", "Streaming and your files", ""),
         ("Store", "Coming soon", ""),
-        ("Friends", "Coming soon", ""),
+        ("Friends", "Steam friends, playtime, achievements", ""),
         ("News", "Headlines from your feed", ""),
         ("YouTube", "Videos, no account needed", ""),
         ("Music", "Spinning disc and background music", ""),
@@ -64,7 +64,7 @@ public class TabsView : Grid, IKeyHandler
 
     void Choose()
     {
-        if (Tabs[sel].name is "Store" or "Friends") { notice.Text = Tabs[sel].name + " is coming soon. Nothing is behind it yet."; return; }
+        if (Tabs[sel].name is "Store") { notice.Text = Tabs[sel].name + " is coming soon. Nothing is behind it yet."; return; }
         pick(sel);
     }
 
