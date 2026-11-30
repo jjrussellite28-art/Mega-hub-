@@ -22,8 +22,6 @@ public class MainWindow : Window
         KeyDown += OnKeyDown;
         TextInput += OnText;
         base.Content = root;
-        logPill.PointerPressed += (_, e) => { SaveLog(); e.Handled = true; };
-        AppLog.ProblemRaised += () => Dispatcher.UIThread.Post(() => logPill.IsVisible = true);
         pad = new Gamepad(k => { if (IsActive) { Sfx.ForKey(k); hints.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
@@ -70,7 +68,7 @@ public class MainWindow : Window
         set
         {
             root.Children.Clear();
-            if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); root.Children.Add(chip); root.Children.Add(logPill); }
+            if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); root.Children.Add(chip); }
         }
     }
 
@@ -269,16 +267,9 @@ public class MainWindow : Window
 
     // ---- shortcut words: type # then a word, Enter runs it
     readonly CodeChip chip = new();
-    // appears only when something went wrong; click it (or press F8) to save a log to the Desktop
-    readonly Border logPill = new()
-    {
-        IsVisible = false, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, Margin = new Thickness(0, 10, 14, 0),
-        Padding = new Thickness(14, 7), CornerRadius = new CornerRadius(18), Background = Brushes.DarkRed, Opacity = 0.92, Cursor = new Cursor(StandardCursorType.Hand),
-        Child = new TextBlock { Text = "⚠ Problem  ·  Save log (F8)", Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeight.SemiBold }
-    };
     void SaveLog()
     {
-        try { var p = AppLog.SaveReport(st); logPill.IsVisible = false; chip.Flash("Log saved to your Desktop: MegaHubPlus-log.txt. Send it to Claude.", 6000); }
+        try { var p = AppLog.SaveReport(st); chip.Flash("Log saved to your Desktop: MegaHubPlus-log.txt. Send it to Claude.", 6000); }
         catch (Exception ex) { chip.Flash("Could not save the log: " + ex.Message); }
     }
     string? codeBuf;

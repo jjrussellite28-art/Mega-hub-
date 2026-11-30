@@ -7,13 +7,9 @@ public static class AppLog
     public static string FilePath => Path.Combine(Dir, "run.log");
 
     // raised when something in the Media tab, connections or player went wrong, so a "Save log" pill can appear
-    public static event Action? ProblemRaised;
-    public static bool HasProblem;
-    static readonly string[] ProblemPrefixes = { "pikpak", "debrid", "jellyfin", "webdav", "iptv", "trakt", "yt", "mpv", "easynews", "music", "tmdb", "addon", "stremio" };
 
     public static void Write(string m)
     {
-        if (ProblemPrefixes.Any(p => m.StartsWith(p, StringComparison.OrdinalIgnoreCase))) { HasProblem = true; try { ProblemRaised?.Invoke(); } catch { } }
         try
         {
             Directory.CreateDirectory(Dir);
@@ -44,7 +40,6 @@ public static class AppLog
         sb.Append(txt);
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "MegaHubPlus-log.txt");
         System.IO.File.WriteAllText(path, sb.ToString());
-        HasProblem = false;
         return path;
     }
 }
