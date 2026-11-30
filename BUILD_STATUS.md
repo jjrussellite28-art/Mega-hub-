@@ -1,5 +1,7 @@
 # Mega Hub +: Build Status
 
+## Beta 1.1 (Steam plugin, Stores tab, YouTube tab upgrades, SponsorBlock, upscaling toggle, graphics card choice)
+
 Last updated: 2026-11-24. It builds and runs on Jake's Windows laptop.
 Fixed along the way: Program.cs startup, and RollForward=LatestMajor so it runs on the installed .NET.
 
