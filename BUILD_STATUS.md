@@ -187,3 +187,14 @@ Media features and broader store integrations can follow after the first tester 
 - Media tab (untested): tiles for YouTube, Twitch, Netflix, Disney+, Prime Video, Spotify, Pluto TV, Tubi (open in built-in browser) + "My files" (MP4/WebM/MP3 etc. from %AppData%\MegaHubPlus\media, Videos, Music; plays in the web engine).
 - Media: Add a link tile, Movies / Shows (Cinemeta catalogue, search with Y), episode picker, streams from add-ons you add yourself (Stremio-style links), Add-ons manager. Untested.
 - Media: Trakt (own Client ID/Secret, device sign-in, watchlist, watched, marks played titles watched). Video player (mpv bundled by CI): MKV etc., subtitles (Y cycle, L load file/link), audio track (Start), upscaling (X: Off / Sharp scaling / Anime4K CNN), seek/volume. Falls back to the web engine if mpv is missing. All untested.
+
+## Media tab: NOT added (fix later)
+- Own debrid sign-in (Real-Debrid/TorBox/AllDebrid). Add-ons set up with your debrid key hand back normal links; torrent-only results show a notice.
+- Torrent streaming on the PC (not planned).
+- Bundled add-ons or sources (none ship on purpose; you paste your own).
+- Add-on catalogues and search beyond Cinemeta; add-on settings pages; "continue watching" resume point.
+- Subtitle search/download (only your own file/link via L, plus subtitles inside the file).
+- Real AI upscaling (Topaz/RTX Video). Have: sharp scaling and Anime4K (live GPU shaders). FSR shader file not found, skipped.
+- Player: seek bar, on-screen controls, audio/subtitle pickers (cycle keys only), playlists, resume.
+- Trakt: scrobbling live progress, ratings, lists, posters come from metahub.
+- Not run on a real PC yet: player embedding, controller keys while the video has focus.
