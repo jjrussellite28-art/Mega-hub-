@@ -23,6 +23,9 @@ public class TabsView : Grid, IKeyHandler
         ("Store", "Coming soon", ""),
         ("Friends", "Coming soon", ""),
         ("News", "Headlines from your feed", ""),
+        ("YouTube", "Videos, no account needed", ""),
+        ("Music", "Spinning disc and background music", ""),
+        ("Discord", "Chat and voice on the Discord website", ""),
     };
 
     public TabsView(AppSettings s, int current, Action back, Action<int> pick, HintBar hints)
