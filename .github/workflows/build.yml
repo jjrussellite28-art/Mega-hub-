@@ -64,6 +64,23 @@ jobs:
             Write-Host "FSRCNNX header:"
             Get-Content out-mpv\mpv\shaders\FSRCNNX_x2_8-0-4-1.glsl -TotalCount 25
           } catch { Write-Host "FSRCNNX failed: $_" }
+          try {
+            Invoke-WebRequest https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe -OutFile out-mpv\mpv\yt-dlp.exe
+            Write-Host "yt-dlp downloaded: $((Get-Item out-mpv\mpv\yt-dlp.exe).Length) bytes"
+          } catch { Write-Host "yt-dlp failed: $_" }
+          try {
+            $q = Invoke-RestMethod https://api.github.com/repos/quickjs-ng/quickjs/releases/latest -Headers @{Authorization="Bearer $env:GH_TOKEN"}
+            $qa = $q.assets | Where-Object { $_.name -match 'windows.*x86_64|win.*x64|windows-x64' } | Select-Object -First 1
+            Write-Host "quickjs asset: $($qa.name)"
+            Invoke-WebRequest $qa.browser_download_url -OutFile qjs.bin
+            if ($qa.name -like '*.zip') { Expand-Archive qjs.bin -DestinationPath qjs-tmp -Force; $e = Get-ChildItem qjs-tmp -Recurse -Filter 'qjs*.exe' | Select-Object -First 1; Copy-Item $e.FullName out-mpv\mpv\qjs.exe } else { Copy-Item qjs.bin out-mpv\mpv\qjs.exe }
+          } catch { Write-Host "quickjs failed: $_" }
+          try {
+            $o = & out-mpv\mpv\yt-dlp.exe --version
+            Write-Host "yt-dlp version: $o"
+            $r = & out-mpv\mpv\yt-dlp.exe --flat-playlist -J --no-warnings --js-runtimes "quickjs:out-mpv\mpv\qjs.exe" "ytsearch2:lofi music" 2>&1 | Select-Object -First 3
+            Write-Host "yt-dlp test: $($r | Out-String | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) })"
+          } catch { Write-Host "yt-dlp test failed: $_" }
           New-Item -ItemType Directory -Force out-mpv\mpv\licenses | Out-Null
           Copy-Item a4k-src\LICENSE out-mpv\mpv\licenses\Anime4K-MIT.txt -ErrorAction Continue
           try { Invoke-WebRequest https://www.gnu.org/licenses/lgpl-3.0.txt -OutFile out-mpv\mpv\licenses\LGPL-3.0.txt } catch { Write-Host "LGPL text failed: $_" }

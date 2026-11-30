@@ -47,8 +47,15 @@ class MpvHost : NativeControlHost
                 "--wid=" + child.ToInt64(), "--input-ipc-server=\\\\.\\pipe\\" + pipeName,
                 "--no-osc", "--no-input-default-bindings", "--input-vo-keyboard=no", "--no-terminal", "--force-window=yes",
                 "--keep-open=yes", "--hwdec=auto-safe", "--vo=gpu", "--sub-auto=fuzzy", "--slang=eng,en", "--osd-level=1", "--osd-font-size=38",
-                "--resume-playback=yes", "--watch-later-directory=" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "watchlater"), "--ytdl=no", "--volume=80", "--", source,
+                "--resume-playback=yes", "--watch-later-directory=" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "watchlater"), "--volume=80",
             }) psi.ArgumentList.Add(a);
+            if (source.Contains("youtube.com") || source.Contains("youtu.be"))
+            {
+                foreach (var a in YtDlp.MpvArgs()) psi.ArgumentList.Add(a);
+                psi.ArgumentList.Add("--ytdl-format=bestvideo[height<=?" + YtDlp.Quality + "]+bestaudio/best");
+            }
+            else psi.ArgumentList.Add("--ytdl=no");
+            psi.ArgumentList.Add("--"); psi.ArgumentList.Add(source);
             proc = Process.Start(psi);
         }
         catch (Exception ex) { AppLog.Write("mpv start: " + ex.Message); Failed?.Invoke("The player could not start."); }

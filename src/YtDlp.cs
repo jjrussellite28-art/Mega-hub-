@@ -1,0 +1,73 @@
+using System.Diagnostics;
+using System.Text.Json;
+
+namespace MegaHubPlus;
+
+public record YtItem(string Id, string Title, string Channel, string? Thumb, double Duration)
+{
+    public string Url => "https://www.youtube.com/watch?v=" + Id;
+    public string Length => Duration <= 0 ? "" : (Duration >= 3600 ? $"{(int)(Duration / 3600)}:{(int)(Duration % 3600 / 60):00}:{(int)(Duration % 60):00}" : $"{(int)(Duration / 60)}:{(int)(Duration % 60):00}");
+}
+
+// yt-dlp (free, Unlicense) finds YouTube videos; mpv plays them. No account needed, nothing is downloaded to disk.
+static class YtDlp
+{
+    public static string Exe => Path.Combine(Mpv.Dir, "yt-dlp.exe");
+    public static bool Available => File.Exists(Exe);
+    public static int Quality = 1080;
+    public static string Js => Path.Combine(Mpv.Dir, "qjs.exe");
+
+    // options handed to mpv so it can open YouTube links
+    public static string[] MpvArgs()
+    {
+        var l = new List<string> { "--ytdl=yes", "--script-opts=ytdl_hook-ytdl_path=" + Exe };
+        if (File.Exists(Js)) l.Add("--ytdl-raw-options=js-runtimes=quickjs:" + Js.Replace("\\", "/"));
+        return l.ToArray();
+    }
+
+    public static async Task<List<YtItem>> Search(string query, int count = 24, bool music = false)
+    {
+        if (music)
+        {
+            var m = await Search2("https://music.youtube.com/search?q=" + Uri.EscapeDataString(query) + "#songs", count, true);
+            if (m.Count > 0) return m;
+        }
+        return await Search2("ytsearch" + count + ":" + query, count, false);
+    }
+
+    static async Task<List<YtItem>> Search2(string target, int count, bool isUrl)
+    {
+        var list = new List<YtItem>();
+        if (!Available) return list;
+        try
+        {
+            var psi = new ProcessStartInfo(Exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8 };
+            foreach (var a in new[] { "--flat-playlist", "-J", "--no-warnings" }) psi.ArgumentList.Add(a);
+            if (File.Exists(Js)) { psi.ArgumentList.Add("--js-runtimes"); psi.ArgumentList.Add("quickjs:" + Js); }
+            if (isUrl) { psi.ArgumentList.Add("--playlist-end"); psi.ArgumentList.Add(count.ToString()); }
+            psi.ArgumentList.Add(target);
+            using var p = Process.Start(psi)!;
+            var outTask = p.StandardOutput.ReadToEndAsync();
+            var errTask = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(40000)) { try { p.Kill(true); } catch { } return list; }
+            var json = await outTask;
+            if (string.IsNullOrWhiteSpace(json)) { AppLog.Write("yt-dlp: " + (await errTask).Trim()); return list; }
+            using var d = JsonDocument.Parse(json);
+            if (!d.RootElement.TryGetProperty("entries", out var es)) return list;
+            foreach (var e in es.EnumerateArray())
+            {
+                string? id = e.TryGetProperty("id", out var i) ? i.GetString() : null;
+                if (id == null) continue;
+                string title = e.TryGetProperty("title", out var t) ? t.GetString() ?? "" : "";
+                string ch = e.TryGetProperty("channel", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString()! : (e.TryGetProperty("uploader", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString()! : "");
+                double dur = e.TryGetProperty("duration", out var du) && du.ValueKind == JsonValueKind.Number ? du.GetDouble() : 0;
+                string? th = null;
+                if (e.TryGetProperty("thumbnails", out var ths) && ths.ValueKind == JsonValueKind.Array && ths.GetArrayLength() > 0)
+                    th = ths[ths.GetArrayLength() - 1].TryGetProperty("url", out var tu) ? tu.GetString() : null;
+                list.Add(new YtItem(id, title, ch, $"https://i.ytimg.com/vi/{id}/mqdefault.jpg", dur));
+            }
+        }
+        catch (Exception ex) { AppLog.Write("yt search: " + ex.Message); }
+        return list;
+    }
+}

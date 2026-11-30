@@ -131,7 +131,7 @@ public class MainWindow : Window
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
         look.OpenApps = ShowApps;
-        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (i == 1) { ShowMedia(); return; } ConsoleRowLook.LastTab = i; ShowLook(); }, hints); }; }
+        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (OpenExtraTab(i)) return; ConsoleRowLook.LastTab = i; ShowLook(); }, hints); }; }
         Content = look;
         void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
         BrowseHints();
@@ -142,17 +142,13 @@ public class MainWindow : Window
     // the Tabs screen for the layouts without a tab row: Games goes home, News opens the headlines
     void ShowTabsScreen()
     {
-        Content = new TabsView(st, 0, ShowLook, i =>
-        {
-            if (i == 1) { ShowMedia(); }
-            else if (i == 4) { Content = new NewsView(st, ShowTabsScreen, hints); }
-            else ShowLook();
-        }, hints);
+        Content = new TabsView(st, 0, ShowLook, i => { if (!OpenExtraTab(i)) ShowLook(); }, hints);
     }
 
     // play a link or file: the built-in video player if it is installed, else the web engine
-    void PlayMedia(string src, string name)
+    void PlayMedia(string src, string name, Action? backTo = null)
     {
+        backTo ??= ShowMedia;
         if (!src.StartsWith("file:") || true)
         {
             st.MediaRecent.RemoveAll(r => r.Url == src);
@@ -160,13 +156,29 @@ public class MainWindow : Window
             if (st.MediaRecent.Count > 8) st.MediaRecent.RemoveRange(8, st.MediaRecent.Count - 8);
             st.Save();
         }
-        if (Mpv.Available) Content = new PlayerView(st, src.StartsWith("file:") ? new Uri(src).LocalPath : src, name, ShowMedia, hints);
-        else Content = new BrowserView(st, src, ShowMedia, hints);
+        if (Mpv.Available) Content = new PlayerView(st, src.StartsWith("file:") ? new Uri(src).LocalPath : src, name, backTo, hints);
+        else Content = new BrowserView(st, src, backTo, hints);
     }
+
+    // tabs that open their own screen; false means "go to the normal Games screen"
+    bool OpenExtraTab(int i)
+    {
+        switch (i)
+        {
+            case 1: ShowMedia(); return true;
+            case 4: Content = new NewsView(st, ShowTabsScreen, hints); return true;
+            case 5: Content = YouTubeScreen.Create(st, ShowTabsScreen, (u, n) => PlayMedia(u, n, ShowYouTube), hints); return true;
+            case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
+        }
+        return false;
+    }
+
+    void ShowYouTube() { OpenExtraTab(5); }
+    void ShowMusic() { OpenExtraTab(6); }
 
     void ShowMedia()
     {
-        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, PlayMedia, u => Content = new BrowserView(st, u, ShowMedia, hints));
+        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints));
         Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
         {
             if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }

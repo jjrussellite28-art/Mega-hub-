@@ -8,6 +8,11 @@ VIDEO PLAYER
   Windows builds by shinchiro: https://github.com/shinchiro/mpv-winbuild-cmake (build scripts and sources).
   mpv is downloaded unchanged at build time and runs as its own program next to Mega Hub +.
 
+YOUTUBE AND MUSIC (finding and opening YouTube videos, no account)
+- yt-dlp, https://github.com/yt-dlp/yt-dlp  - Unlicense (public domain). Downloaded unchanged at build time.
+- QuickJS-ng, https://github.com/quickjs-ng/quickjs  - MIT License. Small script engine yt-dlp can use for YouTube.
+  Note: YouTube's terms do not allow third-party players. This may stop working at any time, and its use is the user's own choice.
+
 UPSCALING SHADERS (run inside mpv)
 - Anime4K, https://github.com/bloc97/Anime4K  - MIT License, (c) bloc97 and contributors. Licence text ships in mpv\licenses.
 - FSRCNNX, https://github.com/igv/FSRCNN-TensorFlow  - GNU LGPL-3.0-or-later, (c) 2017-2021 igv. The file's own header states this. Licence text ships in mpv\licenses.
