@@ -150,7 +150,14 @@ public class MainWindow : Window
         }, hints);
     }
 
-    void ShowMedia() { Content = new MediaView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMedia, hints), hints); }
+    void ShowMedia()
+    {
+        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, u => Content = new BrowserView(st, u, ShowMedia, hints));
+        Content = new MediaView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMedia, hints), hints, k =>
+        {
+            if (k == "addons") f.AddonList(); else f.Browse(k);
+        });
+    }
 
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 
