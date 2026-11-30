@@ -233,3 +233,4 @@ Media features and broader store integrations can follow after the first tester 
 - Discord is now a tile in Apps (real app if installed, else the website in the built-in browser); the Discord tab was removed. Quit game / Quit and switch ask "This will quit your game. Do you want to continue?" (press A twice). Untested.
 - Plugins section in Settings › Add-ons & Plugins (Steam key/ID/disconnect, Discord note); setup page text updated. Untested.
 - Stores tab (StoresScreen.cs): installed counts per store, Steam owned-but-not-installed (steam://install). Untested.
+- Player: round upscaling light by clock; X flips upscaling on/off (U keyboard changes style). Untested.
