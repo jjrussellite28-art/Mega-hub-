@@ -48,3 +48,4 @@ Rule: I do not build or change the app until the owner says build. Every item is
 6. Placement review: go through the things added this stretch and ask where each belongs (Plugins rows in Settings, Stores tab, YouTube keys such as LB / RB / Start, Ask where to go at start, graphics card row, NVIDIA app row).
 7. "Ask where to go at start": check that it is what the owner meant.
 8. Still to test: everything in BUILD_STATUS.md under Beta 1.1.
+9. Update feedback: when Update is pressed, show a yellow status line right next to the Update row (like "Downloading...", "Installing...", "Done, restarting") so the screen does not scroll up and the owner can tell whether it is working. Ask where exactly the line should sit.
