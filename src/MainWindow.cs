@@ -19,6 +19,7 @@ public class MainWindow : Window
         Height = 720;
         Background = Brushes.Black;
         KeyDown += OnKeyDown;
+        TextInput += OnText;
         base.Content = root;
         pad = new Gamepad(k => { if (IsActive) { hints.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
@@ -51,7 +52,7 @@ public class MainWindow : Window
         set
         {
             root.Children.Clear();
-            if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); }
+            if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); root.Children.Add(chip); }
         }
     }
 
@@ -122,7 +123,7 @@ public class MainWindow : Window
 
     void ShowSettings()
     {
-        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest);
+        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); });
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"));
     }
 
@@ -152,8 +153,44 @@ public class MainWindow : Window
         DispatcherTimer.RunOnce(Fit, TimeSpan.FromMilliseconds(1500));
     }
 
+    // ---- shortcut words: type # then a word, Enter runs it
+    readonly CodeChip chip = new();
+    string? codeBuf;
+
+    void OnText(object? sender, TextInputEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.Text) || FocusManager?.GetFocusedElement() is TextBox) return;
+        if (codeBuf == null) { if (e.Text == "#") { codeBuf = "#"; chip.Show(codeBuf); } return; }
+        if (e.Text.Length == 1 && !char.IsControl(e.Text[0])) { codeBuf += e.Text; chip.Show(codeBuf); }
+    }
+
+    void RunCode(string word)
+    {
+        bool ok = Codes.Run(word, st, a =>
+        {
+            switch (a)
+            {
+                case "home": ShowLook(); break;
+                case "apps": ShowApps(); break;
+                case "settings": case "update": ShowSettings(); break;
+                case "codes": Content = new CodesView(st, ShowLook, hints); break;
+                case "shell": st.ShellMode = !st.ShellMode; st.Save(); ApplyMode(); break;
+                case "kill": Environment.Exit(0); break;
+            }
+        }, m => chip.Flash(m));
+        if (!ok) chip.Flash("No shortcut word '" + word.TrimStart('#') + "'. Type #codes to see them.");
+    }
+
     void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (codeBuf != null)
+        {
+            if (e.Key == Key.Enter) { var w = codeBuf; codeBuf = null; chip.Hide(); RunCode(w); }
+            else if (e.Key == Key.Escape) { codeBuf = null; chip.Hide(); }
+            else if (e.Key == Key.Back) { codeBuf = codeBuf.Length > 1 ? codeBuf.Substring(0, codeBuf.Length - 1) : null; if (codeBuf == null) chip.Hide(); else chip.Show(codeBuf); }
+            e.Handled = true;
+            return;
+        }
         hints.Flash(e.Key);
         if (e.Key == Key.Q && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Alt))
             Environment.Exit(0); // emergency exit, always works

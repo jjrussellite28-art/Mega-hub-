@@ -52,6 +52,8 @@ public class AppSettings
     public bool UseGog { get; set; } = true;
     public List<string> GameFolders { get; set; } = new();
     public List<string> Favorites { get; set; } = new();
+    // your own shortcut words: type # then the word. Action: open:Apps, open:Settings, open:Home, say:text, or a program/link
+    public List<CodeEntry> CustomCodes { get; set; } = new();
     public string? WeatherCity { get; set; }
     public string? NewsFeed { get; set; }
     public string? SgdbKey { get; set; }
@@ -89,3 +91,5 @@ public class AppSettings
         catch { }
     }
 }
+
+public class CodeEntry { public string Code { get; set; } = ""; public string Action { get; set; } = ""; public string Note { get; set; } = ""; }
