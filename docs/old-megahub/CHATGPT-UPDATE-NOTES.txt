@@ -1,0 +1,62 @@
+MEGAHUB - CURRENT UPDATE
+
+Use the same MegaHub-screenshot-update folder. Open MegaHub.exe.
+No uninstall is needed. Close and reopen the app to load changed files.
+No ZIP or additional version folder was created for this update.
+
+POWER & SYSTEM LAYOUT TRIAL
+The existing Power & System tab now has categories on the left and wide
+setting rows on the right. Left/Right changes pane, Up/Down moves, A/Enter
+opens, and B/Escape returns to the category list before going back.
+Mouse clicks and wheel scrolling work too. Existing power commands and
+their confirmation behavior are preserved. Other Settings pages keep their
+previous layout while you try this one.
+
+SETUP AND THEMES
+Power & System > Setup & appearance > Restart setup opens the redesigned
+setup with a step list and wide choices. B/Escape goes to the previous step.
+Games, achievements, parent PIN and other saved data are not deleted.
+Setup on every launch repeats setup on future starts without clearing all
+saved preferences. Turn it off in the same section when finished testing.
+Deep Ocean, Plum Glass and Forest Night are added to the existing theme picker.
+You can also reach Restart setup through the existing MegaHub settings page.
+
+SECOND SCREEN
+By default the other monitor shows the themed clock with Use Windows desktop.
+Clicking this button uncovers only that monitor. MegaHub stays on its own
+screen. Return to MegaHub on the desktop restores the second-screen clock.
+Normal desktop commands also use this two-screen behavior when available.
+The existing controller emergency escape can still uncover both screens.
+With just one screen, desktop mode keeps its original full-desktop behavior.
+Restarting MegaHub returns to the default clock screen. The Screens setting
+can switch the other screen off, and that choice is kept on later launches.
+The default is applied once to existing settings for this update.
+Search/taskbar activity on the intentional desktop screen is no longer
+converted into Windows opened a window warnings or forced back to MegaHub.
+LT/RT still moves MegaHub between screens, without movement notifications.
+The extra lower clock on the standard Home layout is removed; the top-bar
+clock remains. The optional side-dock layout retains its central clock.
+
+SCREENSHOTS
+PrtSc opens drag-to-select capture across the desktop. Drag a rectangle and
+release to save that region as PNG in Pictures > MegaHub Screenshots and
+copy it to the clipboard when available. Escape/right-click cancels.
+Settings > Screenshots also offers a controller-accessible capture action.
+The Windows-key lock remains active for MegaHub and its capture overlay in
+Shell mode. Desktop windows on the other monitor accept normal keyboard
+and mouse input. Existing emergency recovery controls remain available.
+
+NOTIFICATIONS
+Card notifications stay at the right edge, including setup previews and old
+centered preferences. Bar/Pill placement and other notifications are kept.
+Old notification entries have not been deleted.
+
+VALIDATION
+Release build passed. Category/action mapping, pane navigation, refresh,
+setup selection/back behavior, saved screen overrides, new themes and split
+versus full-desktop state transitions passed automated checks. The real new
+panels were rendered and visually inspected at 1280x720 and 800x500.
+Live laptop/TV interaction, controller hardware and actual region capture
+still need an interactive check. Existing nullable warning remains; online
+package security metadata was unavailable. No original Downloads project
+was edited. The prior ChatGPT USB backup remains a separate earlier snapshot.

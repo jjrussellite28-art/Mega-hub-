@@ -1,0 +1,35 @@
+# MegaHub: new app integration ideas
+
+A separate list from MEGAHUB-CHANGES.txt (which is for fixing and improving what exists).
+This one is for new things to add. Nothing here gets built until the owner says so.
+Checked Oct 30: none of these are already in the app or on the other lists.
+
+=====================================================
+## CONTROLLERS
+=====================================================
+- [ ] Native layout detection: recognize PlayStation, Xbox and Nintendo Switch controllers.
+- [ ] Matching button symbols: detect which gamepad is plugged in and swap every on-screen button prompt to its own symbols (DualSense shapes, Switch letters) instead of always showing Xbox symbols.
+  (Today MegaHub treats every pad as an Xbox pad and always shows Xbox-style A/B/X/Y.)
+
+=====================================================
+## INFORMATION FEEDS AND SIDEBARS
+=====================================================
+- [ ] News tab: gaming news, movie/TV and product announcements, and industry columns. (Owner had no preference on sources. Plan: start with gaming news and announcements. "Celebrity passings" is optional and last.)
+- [ ] Weather widget in the existing notification sidebar (the light blue one). (Owner had no preference. Plan: the person types their city once in settings, so no location access is needed.)
+
+=====================================================
+## STREAMING AND SMART INTEGRATIONS
+=====================================================
+- [ ] Full-quality streaming apps: the owner pays for Netflix-type plans and does not want to be stuck at 720p because of a web browser. Goal: start the official apps (Netflix and others) from MegaHub so people get the quality they pay for (1080p or 4K), without breaking anything.
+  Notes: MegaHub's built-in browser may be limited by video-protection rules, so the safest route is likely the official Windows apps. To check on a real PC before promising anything.
+- [ ] Study how Stremio and Debrify work. Owner said "all". Claude can help with: (1) how the screens and controls are designed, and (2) a clean way to start official services. Claude will NOT help build anything that pulls pirated content from anywhere.
+- [ ] Smart-home assistant: control parts of MegaHub with an Echo or Google assistant, the way Google Assistant controls a TV. (Still need: Echo or Google, and which devices.)
+- [ ] Android apps: the owner's real goal is the same as above, full paid quality for apps like Netflix, not running phone apps. Windows no longer officially runs Android apps, so this is covered by the item above.
+
+=====================================================
+## DONE
+=====================================================
+(nothing yet)
+Note: the "download system stability fix" in the owner's paste is the same as the download problem already marked Done in MEGAHUB-CHANGES.txt, so it was not added twice.
+
+(Oct 30 2:47 PM) The Netflix/streaming-app tile is PAUSED. Owner says: put it below, keep it on the list, do it if we ever do a streaming section.
