@@ -40,6 +40,8 @@ public class TitleView : Grid, IKeyHandler
     readonly TextBlock seasonHead = Ui.Text("Seasons", 20, true);
     readonly WrapPanel seasonPanel = new() { Orientation = Orientation.Horizontal };
     readonly StackPanel epPanel = new() { Spacing = 8 };
+    readonly TextBlock studioHead = Ui.Text("Studios and networks", 20, true);
+    readonly WrapPanel studioPanel = new() { Orientation = Orientation.Horizontal };
     readonly TextBlock moreHead = Ui.Text("More like this", 20, true);
     readonly WrapPanel morePanel = new() { Orientation = Orientation.Horizontal };
     readonly List<Foc> more = new();
@@ -109,6 +111,7 @@ public class TitleView : Grid, IKeyHandler
         body.Children.Add(whereHead); body.Children.Add(wherePanel);
         body.Children.Add(seasonHead); body.Children.Add(seasonPanel); body.Children.Add(epPanel);
         body.Children.Add(srcHead); body.Children.Add(srcStatus); body.Children.Add(filterPanel); body.Children.Add(srcPanel);
+        body.Children.Add(studioHead); body.Children.Add(studioPanel); studioHead.IsVisible = false;
         body.Children.Add(moreHead); body.Children.Add(morePanel); moreHead.IsVisible = false;
         seasonHead.IsVisible = false; whereHead.IsVisible = false; srcHead.IsVisible = false;
         page.Children.Add(body);
@@ -133,7 +136,7 @@ public class TitleView : Grid, IKeyHandler
         if (!string.IsNullOrEmpty(tm.Logo)) { logo.IsVisible = true; titleText.IsVisible = false; _ = PickView.LoadImage(tm.Logo!, logo, 600); }
         metaLine.Text = string.Join("   ·   ", new[] { tm.Runtime, tm.Year, tm.Rating.Length > 0 ? "IMDb " + tm.Rating : "" }.Where(x => x.Length > 0));
         desc.Text = tm.Description; genres.Text = tm.Genres;
-        _ = LoadMore();
+        _ = LoadMore(); _ = LoadStudios();
         castHead.IsVisible = tm.Cast.Count > 0;
         foreach (var m in tm.Cast.Take(20))
         {
@@ -156,6 +159,21 @@ public class TitleView : Grid, IKeyHandler
         {
             Reindex();
             _ = LoadSources();
+        }
+    }
+
+    async Task LoadStudios()
+    {
+        if (string.IsNullOrEmpty(s.TmdbKey)) return;
+        var list = await Tmdb.Companies(s.TmdbKey!, meta.Type, meta.Id.Split(':')[0]);
+        if (list.Count == 0) return;
+        studioHead.IsVisible = true;
+        foreach (var (name, logo) in list.Take(10))
+        {
+            var content = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            if (logo != null) { var img = new Image { Height = 40, MaxWidth = 130, Stretch = Stretch.Uniform }; _ = PickView.LoadImage(logo, img, 260); content.Children.Add(img); }
+            var n = Ui.Text(name, 12, true, "#FF1B2A40"); n.TextAlignment = TextAlignment.Center; n.TextTrimming = TextTrimming.CharacterEllipsis; n.MaxWidth = 130; content.Children.Add(n);
+            studioPanel.Children.Add(new Border { Width = 150, Height = 84, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(12), Background = Ui.B("#FFEAF1FA"), Child = content });
         }
     }
 

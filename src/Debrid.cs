@@ -113,4 +113,77 @@ static class Debrid
         }
         return (null, "Not ready yet. TorBox is still working on it (it was not already cached). Try again in a few minutes.");
     }
+
+    // ---------------- AllDebrid
+    const string AD = "https://api.alldebrid.com";
+    static string Q(string k) => "agent=MegaHubPlus&apikey=" + Uri.EscapeDataString(k);
+    static string? S(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    static bool Ok(JsonElement? j) => j != null && S(j.Value, "status") == "success";
+
+    public static async Task<string?> AdUser(string key)
+    {
+        var j = await Send(new HttpRequestMessage(HttpMethod.Get, $"{AD}/v4/user?{Q(key)}"));
+        if (!Ok(j)) return null;
+        return j!.Value.TryGetProperty("data", out var d) && d.TryGetProperty("user", out var u) ? S(u, "username") ?? "account" : "account";
+    }
+
+    public static async Task<(string? url, string note)> AdResolve(string key, string hash, int? fileIdx)
+    {
+        var up = await Send(new HttpRequestMessage(HttpMethod.Get, $"{AD}/v4/magnet/upload?{Q(key)}&magnets[]={Uri.EscapeDataString("magnet:?xt=urn:btih:" + hash)}"));
+        if (!Ok(up)) return (null, "AllDebrid did not accept that. Check your key and plan.");
+        long id = 0;
+        try { id = up!.Value.GetProperty("data").GetProperty("magnets")[0].GetProperty("id").GetInt64(); } catch { return (null, "AllDebrid gave an answer I could not read."); }
+        for (int i = 0; i < 12; i++)
+        {
+            var st = await Send(new HttpRequestMessage(HttpMethod.Get, $"{AD}/v4.1/magnet/status?{Q(key)}&id={id}"));
+            if (Ok(st) && st!.Value.TryGetProperty("data", out var d) && d.TryGetProperty("magnets", out var mg))
+            {
+                var m = mg.ValueKind == JsonValueKind.Array && mg.GetArrayLength() > 0 ? mg[0] : mg;
+                if (m.ValueKind == JsonValueKind.Object && m.TryGetProperty("statusCode", out var sc) && sc.ValueKind == JsonValueKind.Number && sc.GetInt32() == 4 && m.TryGetProperty("links", out var ls) && ls.ValueKind == JsonValueKind.Array)
+                {
+                    string? best = null; long bestSize = -1; int n = 0;
+                    foreach (var l in ls.EnumerateArray())
+                    {
+                        var name = S(l, "filename") ?? ""; var link = S(l, "link"); long size = l.TryGetProperty("size", out var sz) && sz.ValueKind == JsonValueKind.Number ? sz.GetInt64() : 0;
+                        if (link == null || !IsVideo(name)) { n++; continue; }
+                        if (fileIdx != null && n == fileIdx) { best = link; break; }
+                        if (size > bestSize) { best = link; bestSize = size; }
+                        n++;
+                    }
+                    if (best == null) return (null, "No video file found in that torrent.");
+                    var un = await Send(new HttpRequestMessage(HttpMethod.Get, $"{AD}/v4/link/unlock?{Q(key)}&link={Uri.EscapeDataString(best)}"));
+                    var final = Ok(un) && un!.Value.TryGetProperty("data", out var ud) ? S(ud, "link") : null;
+                    return final == null ? (null, "AllDebrid could not unlock the file.") : (final, "");
+                }
+            }
+            await Task.Delay(2000);
+        }
+        return (null, "AllDebrid is still preparing it. Try again in a minute.");
+    }
+
+    // ---------------- Premiumize (cached files only)
+    const string PM = "https://www.premiumize.me/api";
+
+    public static async Task<string?> PmUser(string key)
+    {
+        var j = await Send(new HttpRequestMessage(HttpMethod.Get, $"{PM}/account/info?apikey={Uri.EscapeDataString(key)}"));
+        return Ok(j) ? (S(j!.Value, "customer_id") ?? "account") : null;
+    }
+
+    public static async Task<(string? url, string note)> PmResolve(string key, string hash, int? fileIdx)
+    {
+        var r = new HttpRequestMessage(HttpMethod.Post, $"{PM}/transfer/directdl") { Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["apikey"] = key, ["src"] = "magnet:?xt=urn:btih:" + hash }) };
+        var j = await Send(r);
+        if (!Ok(j) || !j!.Value.TryGetProperty("content", out var c) || c.ValueKind != JsonValueKind.Array) return (null, "Premiumize does not have this one cached.");
+        string? best = null; long bestSize = -1; int n = 0;
+        foreach (var f in c.EnumerateArray())
+        {
+            var name = S(f, "path") ?? ""; var link = S(f, "stream_link") ?? S(f, "link"); long size = f.TryGetProperty("size", out var sz) && sz.ValueKind == JsonValueKind.Number ? sz.GetInt64() : 0;
+            if (link == null || !IsVideo(name)) { n++; continue; }
+            if (fileIdx != null && n == fileIdx) { best = link; break; }
+            if (size > bestSize) { best = link; bestSize = size; }
+            n++;
+        }
+        return best == null ? (null, "No video file found.") : (best, "");
+    }
 }

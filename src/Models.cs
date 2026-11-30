@@ -67,6 +67,16 @@ public class AppSettings
     public int YtQuality { get; set; } = 1080;
     // title pages: false = show the source list, true = search and start the best one
     public bool AutoPlay { get; set; }
+    public string? AdToken { get; set; }
+    public string? PmToken { get; set; }
+    public string? JfUrl { get; set; }
+    public string? JfToken { get; set; }
+    public string? JfUser { get; set; }
+    public string? DavUrl { get; set; }
+    public string? DavUser { get; set; }
+    public string? DavPass { get; set; }
+    public string? IptvUrl { get; set; }
+    public string? TmdbKey { get; set; }
     public List<TrackedShow> Tracked { get; set; } = new();
     public List<string> PinnedSources { get; set; } = new();
     public int AutoQuality { get; set; } = 1080;

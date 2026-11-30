@@ -26,6 +26,11 @@ public static class YouTubeScreen
         v.SetCustomHints(("A", "Enter", "Watch"), ("Y", "Y", "Search"), ("X", "X", "Quality"), ("B", "Esc", "Back"));
         Title();
         Fill("Press Y to search YouTube.");
+        if (last.Count == 0 && YtDlp.Available)
+        {
+            v.Say("Loading trending...");
+            _ = Task.Run(async () => { last = await YtDlp.Search("trending videos today", 24); Fill("Press Y to search YouTube."); });
+        }
         return v;
     }
 }

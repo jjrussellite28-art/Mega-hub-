@@ -168,26 +168,94 @@ public class MediaFlow
         Avalonia.Threading.Dispatcher.UIThread.Post(() => { refresh(); v.Say(ok ? "Signed in." : "Sign-in did not finish. Try again."); });
     }
 
+    // ---- Jellyfin / Emby
+    public void JellyfinHome()
+    {
+        if (string.IsNullOrEmpty(s.JfToken)) { Connections(); return; }
+        var v = new PickView(s, "Jellyfin / Emby", "Your own media server.", true, home, it =>
+        {
+            var l = (LibItem)it.Tag!;
+            if (l.Kind == "Series") JellyfinEpisodes(l);
+            else { PlayerView.PendingSubs = new List<string>(); play(Jellyfin.StreamUrl(s, l.Id), l.Name); }
+        }, hints);
+        show(v); v.Say("Loading...");
+        _ = Task.Run(async () => v.SetItems((await Jellyfin.Library(s)).Select(l => new PickItem(l.Name, l.Note, l.Image, l)).ToList(), "Nothing found, or the server could not be reached."));
+    }
+
+    void JellyfinEpisodes(LibItem series)
+    {
+        var v = new PickView(s, series.Name, "Pick an episode.", false, JellyfinHome, it => { var l = (LibItem)it.Tag!; play(Jellyfin.StreamUrl(s, l.Id), series.Name + "  ·  " + l.Name); }, hints);
+        show(v); v.Say("Loading...");
+        _ = Task.Run(async () => v.SetItems((await Jellyfin.Episodes(s, series.Id)).Select(l => new PickItem(l.Name, l.Note, null, l)).ToList(), "No episodes found."));
+    }
+
+    // ---- WebDAV
+    public void DavBrowse(string? url = null, Action? up = null)
+    {
+        if (string.IsNullOrEmpty(s.DavUrl)) { Connections(); return; }
+        url ??= s.DavUrl!;
+        var v = new PickView(s, "WebDAV", url, false, up ?? home, it =>
+        {
+            var l = (LibItem)it.Tag!;
+            if (l.Kind == "Folder") DavBrowse(l.Url, () => DavBrowse(url, up));
+            else
+            {
+                var h = Dav.Header(s);
+                if (h != null) PlayerView.PendingArgs = new List<string> { "--http-header-fields=Authorization: " + h };
+                play(l.Url!, l.Name);
+            }
+        }, hints);
+        show(v); v.Say("Loading...");
+        _ = Task.Run(async () => v.SetItems((await Dav.List(s, url)).Select(l => new PickItem(l.Name, l.Note, null, l)).ToList(), "Empty, or the server could not be reached."));
+    }
+
+    // ---- Live TV
+    public void LiveTv()
+    {
+        PickView? v = null; List<LibItem> all = new();
+        void Fill(string q) => v!.SetItems(all.Where(c => q.Length == 0 || c.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || c.Note.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(300).Select(c => new PickItem(c.Name, c.Note, null, c)).ToList(), "No channels. Check the playlist link in Connections.");
+        v = new PickView(s, "Live TV", "Y searches your channels.", false, home, it => { var c = (LibItem)it.Tag!; play(c.Url!, c.Name); }, hints, async q => { Fill(q); await Task.CompletedTask; });
+        show(v);
+        if (string.IsNullOrEmpty(s.IptvUrl)) { Connections(); return; }
+        v.Say("Loading channels...");
+        _ = Task.Run(async () => { all = await Iptv.Load(s.IptvUrl!); Fill(""); });
+    }
+
     public void Tracker()
     {
-        var v = new PickView(s, "My tracker", "Pick one to open it. Add titles with the Track button on a title page.", true, home, m => Detail((Meta)m.Tag!, Tracker), hints);
+        var v = new PickView(s, "Continue watching", "Your tracked shows. Pick one to open it. Add titles with Track on a title page.", true, home, m => Detail((Meta)m.Tag!, Tracker), hints);
         show(v);
-        v.SetItems(s.Tracked.Select(t =>
-        {
-            int n = t.Watched.Count;
-            return new PickItem(t.Name, t.Type == "series" ? (n == 0 ? "Not started" : n + " watched") : (n > 0 ? "Watched" : "Movie"), t.Poster, new Meta(t.Id, t.Type, t.Name, t.Poster, null, null));
-        }).ToList(), "Nothing tracked yet. Open a title and press Track.");
         v.SetCustomHints(("A", "Enter", "Open"), ("Y", "Y", "Import from Trakt"), ("B", "Esc", "Back"));
         v.OnY = async () =>
         {
             if (string.IsNullOrEmpty(s.TraktToken)) { v.Say("Sign in to Trakt first (Media > Trakt). Debrify can sync to Trakt too, so your shows come across."); return; }
             v.Say("Importing from Trakt...");
-            int n = 0;
             foreach (var m in await Trakt.List(s, "history"))
-                if (!s.Tracked.Any(x => x.Id == m.Id)) { s.Tracked.Add(new TrackedShow { Id = m.Id, Type = m.Type, Name = m.Name, Poster = m.Poster }); n++; }
+                if (!s.Tracked.Any(x => x.Id == m.Id)) s.Tracked.Add(new TrackedShow { Id = m.Id, Type = m.Type, Name = m.Name, Poster = m.Poster });
             s.Save();
             Avalonia.Threading.Dispatcher.UIThread.Post(() => { Tracker(); });
         };
+        if (s.Tracked.Count == 0) { v.SetItems(new List<PickItem>(), "Nothing tracked yet. Open a title and press Track."); return; }
+        v.Say("Checking what is next...");
+        _ = Task.Run(async () =>
+        {
+            var items = new List<PickItem>();
+            foreach (var t in s.Tracked.ToList())
+            {
+                string note = t.Type == "series" ? "Not started" : (t.Watched.Count > 0 ? "Watched" : "Movie");
+                if (t.Type == "series")
+                {
+                    var tm = await StremioAddons.FullMeta("series", t.Id);
+                    var next = tm?.Episodes.FirstOrDefault(e => !t.Watched.Contains(e.Id));
+                    if (next != null) note = (t.Watched.Count > 0 ? "Next: " : "Start: ") + $"S{next.Season:00}E{next.Number:00}";
+                    else if (tm != null && t.Watched.Count > 0) note = "Caught up";
+                }
+                items.Add(new PickItem(t.Name, note, t.Poster, new Meta(t.Id, t.Type, t.Name, t.Poster, null, null)));
+            }
+            // shows with something to watch come first
+            items = items.OrderBy(i => i.Note.StartsWith("Next") ? 0 : i.Note.StartsWith("Start") ? 1 : 2).ToList();
+            v.SetItems(items, "Nothing tracked yet.");
+        });
     }
 
     void TraktList(string what)
@@ -206,7 +274,9 @@ public class MediaFlow
         string? url = null; string note;
         if (!string.IsNullOrEmpty(s.RdToken)) { v.Say("Asking Real-Debrid..."); (url, note) = await Debrid.RdResolve(s.RdToken!, st.InfoHash!, st.FileIdx); }
         else if (!string.IsNullOrEmpty(s.TbToken)) { v.Say("Asking TorBox..."); (url, note) = await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx); }
-        else { v.Say("This one is a torrent. Connect Real-Debrid or TorBox in Media > Connections to play it."); return; }
+        else if (!string.IsNullOrEmpty(s.AdToken)) { v.Say("Asking AllDebrid..."); (url, note) = await Debrid.AdResolve(s.AdToken!, st.InfoHash!, st.FileIdx); }
+        else if (!string.IsNullOrEmpty(s.PmToken)) { v.Say("Asking Premiumize..."); (url, note) = await Debrid.PmResolve(s.PmToken!, st.InfoHash!, st.FileIdx); }
+        else { v.Say("This one is a torrent. Connect a debrid service in Media > Connections to play it."); return; }
         if (url == null) { v.Say(note); return; }
         _ = Trakt.MarkWatched(s, type, id);
         PlayerView.PendingSubs = await StremioAddons.Subtitles(s.Addons, type, id);
@@ -225,11 +295,13 @@ public class MediaFlow
                 new("Real-Debrid", St(!string.IsNullOrEmpty(s.RdToken)), null, "rd"),
                 new("TorBox", St(!string.IsNullOrEmpty(s.TbToken)), null, "tb"),
                 new("Easynews", Easynews.Ready(s) ? "Connected" : "Not connected. Press A to connect (username, then password)", null, "en"),
-                new("AllDebrid", "Coming later", null, "later"),
-                new("Premiumize", "Coming later", null, "later"),
-                new("PikPak", "Coming later", null, "later"),
-                new("WebDAV", "Coming later", null, "later"),
-                new("Jellyfin and Emby", "Coming later", null, "later"),
+                new("AllDebrid", St(!string.IsNullOrEmpty(s.AdToken)), null, "ad"),
+                new("Premiumize", St(!string.IsNullOrEmpty(s.PmToken)) + " (cached files only)", null, "pm"),
+                new("WebDAV", string.IsNullOrEmpty(s.DavUrl) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "dav"),
+                new("Jellyfin and Emby", string.IsNullOrEmpty(s.JfToken) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "jf"),
+                new("Live TV (IPTV)", string.IsNullOrEmpty(s.IptvUrl) ? "Not set. Press A and paste your M3U playlist link" : "Playlist saved. Open Live TV from the Media tab", null, "iptv"),
+                new("TMDB (studios and networks)", string.IsNullOrEmpty(s.TmdbKey) ? "Not set. Press A and paste your own free TMDB API key" : "Connected", null, "tmdb"),
+                new("PikPak", "Not possible yet: PikPak has no public sign-in for apps", null, "later"),
                 new("Trakt", "Open Trakt in the Media tab", null, "later"),
             });
         }
@@ -239,6 +311,12 @@ public class MediaFlow
             {
                 case "rd": v!.AskText("Paste your Real-Debrid API token, then Done", async x => { v.Say("Checking..."); var u = await Debrid.RdUser(x); if (u == null) { v.Say("Real-Debrid did not accept that token."); return; } s.RdToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
                 case "tb": v!.AskText("Paste your TorBox API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.TbUser(x); if (u == null) { v.Say("TorBox did not accept that key."); return; } s.TbToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
+                case "ad": v!.AskText("Paste your AllDebrid API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.AdUser(x); if (u == null) { v.Say("AllDebrid did not accept that key."); return; } s.AdToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
+                case "pm": v!.AskText("Paste your Premiumize API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.PmUser(x); if (u == null) { v.Say("Premiumize did not accept that key."); return; } s.PmToken = x; s.Save(); Fill(); v.Say("Connected."); }); break;
+                case "dav": v!.AskText("WebDAV address (https://...), then Done", a => v.AskText("Username (or leave empty), then Done", u => v.AskText("Password (or leave empty), then Done", p => { s.DavUrl = a.Trim(); s.DavUser = u; s.DavPass = p; s.Save(); Fill(); v.Say("Saved."); }))); break;
+                case "jf": v!.AskText("Jellyfin or Emby address (http://...:8096), then Done", a => v.AskText("Username, then Done", u => v.AskText("Password, then Done", async p => { v.Say("Signing in..."); var tok = await Jellyfin.Login(a.Trim(), u, p); if (tok == null) { v.Say("Could not sign in. Check the address, username and password."); return; } s.JfUrl = a.Trim().TrimEnd('/'); s.JfUser = tok.Value.userId; s.JfToken = tok.Value.token; s.Save(); Fill(); v.Say("Connected."); }))); break;
+                case "iptv": v!.AskText("Paste your M3U playlist link, then Done", x => { s.IptvUrl = x.Trim(); s.Save(); Fill(); v.Say("Saved."); }); break;
+                case "tmdb": v!.AskText("Paste your TMDB API key (v3), then Done", x => { s.TmdbKey = x.Trim(); s.Save(); Fill(); v.Say("Saved. It is used for studios and networks on title pages."); }); break;
                 case "en":
                     v!.AskText("Easynews username, then Done", u => v.AskText("Easynews password, then Done", p => { s.EasynewsUser = u; s.EasynewsPass = p; s.Save(); Fill(); v.Say("Saved. It is checked when you search."); }));
                     break;
@@ -247,7 +325,7 @@ public class MediaFlow
         }, hints, null, "Disconnect");
         v.OnX = () =>
         {
-            switch (v!.Current?.Tag as string) { case "rd": s.RdToken = null; break; case "tb": s.TbToken = null; break; case "en": s.EasynewsUser = null; s.EasynewsPass = null; break; }
+            switch (v!.Current?.Tag as string) { case "rd": s.RdToken = null; break; case "tb": s.TbToken = null; break; case "ad": s.AdToken = null; break; case "pm": s.PmToken = null; break; case "dav": s.DavUrl = null; s.DavUser = null; s.DavPass = null; break; case "jf": s.JfUrl = null; s.JfToken = null; s.JfUser = null; break; case "iptv": s.IptvUrl = null; break; case "tmdb": s.TmdbKey = null; break; case "en": s.EasynewsUser = null; s.EasynewsPass = null; break; }
             s.Save(); Fill();
         };
         show(v); Fill();
@@ -280,6 +358,8 @@ public class MediaFlow
         if (string.IsNullOrEmpty(st.InfoHash)) return (null, "Nothing to play for this one.");
         if (!string.IsNullOrEmpty(s.RdToken)) return await Debrid.RdResolve(s.RdToken!, st.InfoHash!, st.FileIdx);
         if (!string.IsNullOrEmpty(s.TbToken)) return await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx);
-        return (null, "This one is a torrent. Connect Real-Debrid or TorBox in Media > Connections to play it.");
+        if (!string.IsNullOrEmpty(s.AdToken)) return await Debrid.AdResolve(s.AdToken!, st.InfoHash!, st.FileIdx);
+        if (!string.IsNullOrEmpty(s.PmToken)) return await Debrid.PmResolve(s.PmToken!, st.InfoHash!, st.FileIdx);
+        return (null, "This one is a torrent. Connect a debrid service (Real-Debrid, TorBox, AllDebrid, Premiumize) in Media > Connections to play it.");
     }
 }
