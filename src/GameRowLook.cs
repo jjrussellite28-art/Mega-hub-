@@ -67,6 +67,10 @@ public class GameRowLook : LookBase
         var appsBtn = GameRowStyle.Pill("Apps  (X)");
         appsBtn.Cursor = new Cursor(StandardCursorType.Hand);
         appsBtn.PointerPressed += (_, e) => { OpenApps?.Invoke(); e.Handled = true; };
+        var tabsBtn = GameRowStyle.Pill("Tabs  \u25BE  (LB)");
+        tabsBtn.Cursor = new Cursor(StandardCursorType.Hand);
+        tabsBtn.PointerPressed += (_, e) => { ShowTabs?.Invoke(); e.Handled = true; };
+        right.Children.Add(tabsBtn);
         right.Children.Add(appsBtn);
         right.Children.Add(gear);
         var header = GameRowStyle.Header(s.ShellMode, right);
@@ -223,6 +227,7 @@ public class GameRowLook : LookBase
     {
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
         if (key == Key.X) { OpenApps?.Invoke(); return; }
+        if (key == Key.PageUp || key == Key.PageDown || key == Key.T) { ShowTabs?.Invoke(); return; }
         if (Games.Length == 0) return;
         if (key == Key.Right && Sel < Games.Length - 1) { Sel++; reveal?.Select(Games[Sel]); }
         else if (key == Key.Left && Sel > 0) { Sel--; reveal?.Select(Games[Sel]); }

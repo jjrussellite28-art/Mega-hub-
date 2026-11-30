@@ -35,7 +35,7 @@ public sealed class LibraryLook : LookBase
     TextBlock notice = Ui.Text("", 16, false, "#FFD0A0");
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
 
-    static readonly (string name, string glyph)[] Rail = { ("Home", ""), ("Library", ""), ("Favorites", ""), ("Apps", ""), ("Settings", "") };
+    static readonly (string name, string glyph)[] Rail = { ("Home", ""), ("Library", ""), ("Favorites", ""), ("Tabs", "\uE8FD"), ("Apps", "\uE71D"), ("Settings", "") };
 
     public LibraryLook(AppSettings s) : base(s)
     {
@@ -279,8 +279,9 @@ public sealed class LibraryLook : LookBase
             case 0: OpenHome?.Invoke(); break;
             case 1: filter = 0; zone = 1; Sel = 0; RebuildList(); break;
             case 2: filter = Math.Max(0, Array.IndexOf(filters, "Favorites")); zone = 1; Sel = 0; RebuildList(); break;
-            case 3: OpenApps?.Invoke(); break;
-            case 4: OpenSettings?.Invoke(); break;
+            case 3: ShowTabs?.Invoke(); break;
+            case 4: OpenApps?.Invoke(); break;
+            case 5: OpenSettings?.Invoke(); break;
         }
     }
 
@@ -288,6 +289,7 @@ public sealed class LibraryLook : LookBase
     {
         if (search.IsOpen) { search.OnKey(key); return; }
         if (key == Key.Y) { search.Show(); Hints?.Invoke(true); return; }
+        if (key == Key.T) { ShowTabs?.Invoke(); return; }
         if (key == Key.X) { filter = (filter + 1) % filters.Length; Sel = 0; RebuildList(); return; }
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
 

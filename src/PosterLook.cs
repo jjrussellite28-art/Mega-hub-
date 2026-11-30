@@ -30,7 +30,7 @@ public sealed class PosterLook : LookBase
     readonly SearchPanel search = new();
     TextBlock notice = Ui.Text("", 16, false, "#FFD0A0");
 
-    static readonly (string name, string glyph)[] Nav = { ("Home", ""), ("Library", ""), ("Favorites", ""), ("Apps", ""), ("Settings", "") };
+    static readonly (string name, string glyph)[] Nav = { ("Home", ""), ("Library", ""), ("Favorites", ""), ("Tabs", "\uE8FD"), ("Apps", "\uE71D"), ("Settings", "") };
 
     public PosterLook(AppSettings s) : base(s)
     {
@@ -215,8 +215,9 @@ public sealed class PosterLook : LookBase
             case 0: OpenHome?.Invoke(); break;
             case 1: filter = 0; zone = 1; Sel = 0; Rebuild(); break;
             case 2: filter = Math.Max(0, Array.IndexOf(filters, "Favorites")); zone = 1; Sel = 0; Rebuild(); break;
-            case 3: OpenApps?.Invoke(); break;
-            case 4: OpenSettings?.Invoke(); break;
+            case 3: ShowTabs?.Invoke(); break;
+            case 4: OpenApps?.Invoke(); break;
+            case 5: OpenSettings?.Invoke(); break;
         }
     }
 
@@ -232,6 +233,7 @@ public sealed class PosterLook : LookBase
     {
         if (search.IsOpen) { search.OnKey(key); return; }
         if (key == Key.Y) { search.Show(); Hints?.Invoke(true); return; }
+        if (key == Key.T) { ShowTabs?.Invoke(); return; }
         if (key == Key.X) { filter = (filter + 1) % filters.Length; Sel = 0; Rebuild(); return; }
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
 
