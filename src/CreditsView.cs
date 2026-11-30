@@ -22,6 +22,7 @@ public class CreditsView : Grid, IKeyHandler
         ("yt-dlp (Unlicense) and QuickJS-ng (MIT)", "Finds YouTube videos and music for the YouTube and Music tabs. yt-dlp: github.com/yt-dlp/yt-dlp. YouTube is a trademark of Google; this app is not affiliated with it."),
         ("Anime4K (MIT) and FSRCNNX (LGPL-3.0+)", "The upscaling shaders in the player. By bloc97 and contributors (github.com/bloc97/Anime4K) and by igv (github.com/igv/FSRCNN-TensorFlow)."),
         ("Cinemeta, Metahub and Trakt", "Movie and show lists and posters (Stremio's public catalogue) and your own Trakt account. You use your own Trakt app. No add-ons are included; links you add are your own."),
+        ("TMDB", "This product uses the TMDB API but is not endorsed or certified by TMDB. Studio and network logos come from TMDB, only when you add your own free key. AllDebrid, Premiumize, Jellyfin, Emby and WebDAV are your own accounts and servers; nothing from them is included."),
         ("Take-down promise", "If you made Stremio, Trakt, an add-on or anything else used here and you do not want it used this way, message Jake on GitHub (jjrussellite28-art) and it will be removed right away."),
         ("Open-Meteo (CC BY 4.0)", "Weather data and city search. open-meteo.com"),
         ("SteamGridDB and IGDB", "Optional game pictures and descriptions, with your own keys. Pictures belong to their artists and owners."),
