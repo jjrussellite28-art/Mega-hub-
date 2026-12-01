@@ -15,6 +15,7 @@ class WebViewHost : NativeControlHost
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern IntPtr CreateWindowEx(int ex, string cls, string name, int style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr inst, IntPtr param);
     [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr SetFocus(IntPtr h);
 
     IntPtr child;
     CoreWebView2Controller? ctl;
@@ -44,10 +45,16 @@ class WebViewHost : NativeControlHost
 
     protected override void DestroyNativeControlCore(IPlatformHandle control)
     {
+        var top = VisualRoot as Window;
         try { ctl?.Close(); } catch { }
         ctl = null;
         if (child != IntPtr.Zero) DestroyWindow(child);
         child = IntPtr.Zero;
+        // the web view owned the keyboard focus; give it back so the controller keeps working without a mouse click
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            try { var h = top?.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero; if (h != IntPtr.Zero) SetFocus(h); top?.Activate(); top?.Focus(); } catch { }
+        });
     }
 
     async Task InitAsync()

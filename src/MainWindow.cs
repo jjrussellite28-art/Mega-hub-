@@ -53,6 +53,30 @@ public class MainWindow : Window
         void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }
         Overlay.GoHome = () => { BringFront(); ShowLook(); };
         Overlay.OpenSettings = () => { BringFront(); ShowSettings(); };
+        // when a game that Mega Hub + started closes, come back to the front on the home screen
+        {
+            Game? watched = null; bool seen = false, busy = false; int missing = 0;
+            var gw = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            gw.Tick += async (_, _) =>
+            {
+                var g = GameLibrary.Running;
+                if (g != watched) { watched = g; seen = false; missing = 0; }
+                if (g == null || busy || Overlay.IsOpen) return;
+                busy = true;
+                try
+                {
+                    bool run = await Task.Run(() => GameLibrary.IsRunning(g));
+                    if (g != GameLibrary.Running) return;
+                    if (run) { seen = true; missing = 0; return; }
+                    if (!seen || ++missing < 2) return;
+                    GameLibrary.Running = null; watched = null;
+                    if (!IsActive) { BringFront(); ShowLook(); }
+                }
+                catch { }
+                finally { busy = false; }
+            };
+            gw.Start();
+        }
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         couch = ShellControl.StartedAsShell && !Startup.Smoke;

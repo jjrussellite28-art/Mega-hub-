@@ -48,7 +48,9 @@ public static class PcTools
     public static Action<string>? Say;
     static DispatcherTimer? timer;
     static bool comboWas, aWas, bWas;
-    static int ticks;
+    static int ticks, lastX, lastY;
+    static double px, py;
+    static bool havePos;
 
     // starts watching for Left stick click + Right stick click together (toggles the mouse), from any program
     public static void Start()
@@ -61,7 +63,7 @@ public static class PcTools
 
     public static void ToggleMouse()
     {
-        MouseOn = !MouseOn;
+        MouseOn = !MouseOn; havePos = false;
         if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
         Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right stick scrolls, A click, B right-click). Click both sticks to turn off." : "Controller mouse OFF");
@@ -87,7 +89,14 @@ public static class PcTools
             if (!MouseOn || !OurWindowInFront()) { ReleasePointer(); return; }
             LockPointer();
             double x = Curve(Gamepad.LiveLX), y = Curve((short)-Gamepad.LiveLY);
-            if ((x != 0 || y != 0) && GetCursorPos(out var p)) SetCursorPos(p.X + (int)Math.Round(x * 24), p.Y + (int)Math.Round(y * 24));
+            if ((x != 0 || y != 0) && GetCursorPos(out var p))
+            {
+                // keep our own exact position; reading the pointer back every tick lost a pixel on scaled screens and pulled it one way
+                if (!havePos || Math.Abs(p.X - lastX) > 3 || Math.Abs(p.Y - lastY) > 3) { px = p.X; py = p.Y; }
+                px += x * 24; py += y * 24;
+                lastX = (int)Math.Round(px); lastY = (int)Math.Round(py);
+                SetCursorPos(lastX, lastY); havePos = true;
+            }
             bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;
             if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
             if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);

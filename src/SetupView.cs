@@ -61,6 +61,13 @@ public class SetupView : Grid, IKeyHandler
             },
             _ => { }, true, true));
 
+        steps.Add(new("Guide button menu", "The Guide / PS button opens the Mega Hub + bar from any game. Two other programs may take that button first.", "Windows and Steam settings",
+            new()
+            {
+                new("Got it", "Turn these off", new[] { "Windows: Settings › Gaming › Game Bar › turn OFF Allow your controller to open Game Bar", "Steam: Settings › Controller › turn OFF Guide Button Focuses Steam", "Or hold LB + RB + Start for 1 second (always works)" }, null, true, ""),
+            },
+            _ => { }));
+
         steps.Add(new("Plugins and pictures", "Game pictures, Steam friends and achievements. Each uses your own free key.", "Settings › Add-ons & Plugins",
             new()
             {
