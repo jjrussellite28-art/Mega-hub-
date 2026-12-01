@@ -19,6 +19,7 @@ public static class KeyLock
     static Proc? proc;
     static IntPtr hook;
     static Func<bool> active = () => false;
+    public static bool Enabled = true;   // the Settings switch
 
     public static void Start(Func<bool> isActive)
     {
@@ -43,7 +44,7 @@ public static class KeyLock
     {
         try
         {
-            if (code >= 0 && active())
+            if (code >= 0 && Enabled && active())
             {
                 var k = Marshal.PtrToStructure<Kbd>(l);
                 bool alt = (k.flags & 0x20) != 0;

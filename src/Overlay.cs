@@ -18,6 +18,8 @@ public static class Overlay
     [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
     [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
     [DllImport("user32.dll")] static extern uint GetDpiForSystem();
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
@@ -26,6 +28,9 @@ public static class Overlay
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
     [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
 
+    public static bool MinimizeExclusive = true;   // a true exclusive full-screen game cannot be drawn over: minimize it while the bar is open
+    static IntPtr targetWnd;
+    static bool minimized;
     public static bool Freeze = true;          // pause the game while the bar is open
     public static Action? GoHome, OpenSettings; // set by the main window
     static OverlayWindow? win;
@@ -52,7 +57,16 @@ public static class Overlay
             GetWindowThreadProcessId(fg, out var pid);
             bool ours = pid == (uint)Environment.ProcessId;
             targetPid = ours ? 0 : (int)pid;
-            if (targetPid != 0 && Freeze) Suspend(targetPid);
+            targetWnd = fg; minimized = false;
+            // Windows says "3" when a game owns the screen exclusively (Direct3D full screen)
+            bool exclusive = false;
+            try { exclusive = !ours && SHQueryUserNotificationState(out var qs) == 0 && qs == 3; } catch { }
+            if (exclusive && MinimizeExclusive) { ShowWindow(fg, 6); minimized = true; }   // before the pause, so the window can answer
+            if (targetPid != 0 && Freeze)
+            {
+                if (minimized) { var pid2 = targetPid; var d = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; d.Tick += (_, _) => { d.Stop(); if (win != null) Suspend(pid2); }; d.Start(); }
+                else Suspend(targetPid);
+            }
 
             // the screen the game is on
             var mi = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
@@ -71,13 +85,14 @@ public static class Overlay
         catch (Exception e) { AppLog.Write("overlay open: " + e.Message); Close(); }
     }
 
-    public static void Close()
+    public static void Close(bool restoreGame = true)
     {
         Gamepad.Intercept = null;
         watchdog?.Stop();
         ResumeAll();
         var w = win; win = null;
         try { w?.Close(); } catch { }
+        if (minimized) { minimized = false; if (restoreGame) try { ShowWindow(targetWnd, 9); } catch { } }   // bring the game back
     }
 
     static void Suspend(int pid)
@@ -109,12 +124,12 @@ public static class Overlay
 
     // ---- what the buttons do ----
     internal static void Resume() => Close();
-    internal static void Home() { Close(); GoHome?.Invoke(); }
-    internal static void Settings() { Close(); OpenSettings?.Invoke(); }
-    internal static void WiFi() { Close(); try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch { } }
+    internal static void Home() { Close(false); GoHome?.Invoke(); }
+    internal static void Settings() { Close(false); OpenSettings?.Invoke(); }
+    internal static void WiFi() { Close(false); try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch { } }
     internal static void Switch()
     {
-        Close();
+        Close(false);
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         t.Tick += (_, _) => { t.Stop(); keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x09, 0, 0, UIntPtr.Zero); keybd_event(0x09, 0, 2, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); };
         t.Start();
@@ -124,7 +139,7 @@ public static class Overlay
     internal static void CloseGame()
     {
         var pid = targetPid;
-        Close();
+        Close(false);
         if (pid == 0) return;
         try
         {

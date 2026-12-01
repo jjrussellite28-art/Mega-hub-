@@ -80,6 +80,7 @@ public class MainWindow : Window
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
+        KeyLock.Enabled = st.LockKeys; Overlay.MinimizeExclusive = st.OverlayMinimize;
         if (couch) KeyLock.Start(() => couch && IsActive);   // Couch mode only: the Windows key and other ways out are blocked
         if (Startup.SafeMode) ShowSafe();
         else if (couch) ShowChooser();

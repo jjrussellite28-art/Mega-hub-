@@ -121,6 +121,8 @@ public class AppSettings
     public string? SgdbKey { get; set; }
     public string? IgdbId { get; set; }
     public string? IgdbSecret { get; set; }
+    public bool LockKeys { get; set; } = true;          // shell mode: block the Windows key, Alt+Tab and so on
+    public bool OverlayMinimize { get; set; } = true;   // exclusive full-screen games: minimize the game while the bar is open
     public bool OverlayFreeze { get; set; } = true;   // the overlay pauses the game while it is open
     public bool IgdbOwn { get; set; }   // only true after the person presses the button to use their own key; then the free service is never asked
 
