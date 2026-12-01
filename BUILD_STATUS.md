@@ -267,3 +267,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - With your own key entered: it uses your key as before.
 - Turn off the internet: games still show, plain backgrounds where nothing was saved, no error boxes.
 - Check a game: Portal 2 should say Valve, not another game.
+- With your own IGDB key entered: only your key is used, the free service is never asked.
