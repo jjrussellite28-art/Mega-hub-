@@ -283,7 +283,7 @@ public class GameRowPage : Grid, IKeyHandler
         trailerStarted = true; trailerOff = false;
         // the same official player page the Guest Browse uses (it gives YouTube a proper web address to check, which avoids error 153)
         string dir;
-        try { dir = YtGuestView.PlayerDir(); } catch (Exception ex) { AppLog.Write("trailer: " + ex.Message); trailerStarted = false; ShowNotice("The trailer could not start."); return; }
+        try { dir = YtPlayerPage.PlayerDir(); } catch (Exception ex) { AppLog.Write("trailer: " + ex.Message); trailerStarted = false; ShowNotice("The trailer could not start."); return; }
         var web = new WebViewHost("", "webview-yt-guest", "--autoplay-policy=no-user-gesture-required")
         {
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
