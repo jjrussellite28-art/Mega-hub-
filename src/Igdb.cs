@@ -20,7 +20,7 @@ public static class Igdb
     static AppSettings? st;
 
     public static void Init(AppSettings s) => st = s;
-    public static bool Configured => st != null && !string.IsNullOrWhiteSpace(st.IgdbId) && !string.IsNullOrWhiteSpace(st.IgdbSecret);
+    public static bool Configured => st != null && st.IgdbOwn && !string.IsNullOrWhiteSpace(st.IgdbId) && !string.IsNullOrWhiteSpace(st.IgdbSecret);
 
     static string Dir
     {
@@ -167,7 +167,7 @@ public static class Igdb
 
     public static async Task<string> Test()
     {
-        if (!Configured) return "Enter the Client ID and Secret first.";
+        if (st == null || string.IsNullOrWhiteSpace(st.IgdbId) || string.IsNullOrWhiteSpace(st.IgdbSecret)) return "Enter the Client ID and Secret first.";
         try { token = null; await Token(); return "Connected to IGDB."; }
         catch (Exception e) { return e.Message; }
     }

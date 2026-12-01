@@ -268,3 +268,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Turn off the internet: games still show, plain backgrounds where nothing was saved, no error boxes.
 - Check a game: Portal 2 should say Valve, not another game.
 - With your own IGDB key entered: only your key is used, the free service is never asked.
+- Settings: "Game info source" row. Starts on the free service. Enter your own Client ID and Secret, press the row: it switches to your key only and the free service is off. Press again to go back.

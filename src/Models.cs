@@ -121,6 +121,7 @@ public class AppSettings
     public string? SgdbKey { get; set; }
     public string? IgdbId { get; set; }
     public string? IgdbSecret { get; set; }
+    public bool IgdbOwn { get; set; }   // only true after the person presses the button to use their own key; then the free service is never asked
 
     static string FilePath => Profiles.SettingsPath;
 

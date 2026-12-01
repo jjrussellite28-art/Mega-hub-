@@ -227,11 +227,16 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(new("IGDB Client ID", string.IsNullOrWhiteSpace(s.IgdbId) ? "Not set" : "Set", () => { editing = "id"; Build(); }));
                 r.Add(new("IGDB Secret", string.IsNullOrWhiteSpace(s.IgdbSecret) ? "Not set" : "Set", () => { editing = "secret"; Build(); }));
                 r.Add(new("Test IGDB connection", "", () => { status.Text = "Testing..."; Build(); _ = TestIgdb(); }));
+                r.Add(new("Game info source", s.IgdbOwn ? "My own key (the free service is off)" : "Free service built into Mega Hub +", () =>
+                {
+                    if (!s.IgdbOwn && (string.IsNullOrWhiteSpace(s.IgdbId) || string.IsNullOrWhiteSpace(s.IgdbSecret))) { status.Text = "Enter your own Client ID and Secret first, then switch."; Build(); return; }
+                    s.IgdbOwn = !s.IgdbOwn; s.Save(); status.Text = s.IgdbOwn ? "Now using only your own IGDB key. The free service is off." : "Now using the free service. Your own key is not used."; Build();
+                }));
                 foreach (var a in Addons.Scan()) r.Add(new(a.Name, a.Info, null));
                 notes.Add(("Xbox friends: make a free key at xbl.io and paste it. itch.io: make an API key at itch.io/user/settings/api-keys. Discord game status: make an application at discord.com/developers and paste its Application ID (type nothing to turn it off). Each one is your own and stays on this PC.", "#CCFFFFFF"));
                 notes.Add(("Steam: get a free key at steamcommunity.com/dev/apikey and paste it here. Your Steam game list and friends list must be public. The Friends tab then shows friends, playtime and achievements.", "#CCFFFFFF"));
                 notes.Add(("SteamGridDB (optional) gives your games sharp wide wallpapers. Make a free account at steamgriddb.com, open Preferences, then API, and paste the key here. Pictures download by themselves.", "#CCFFFFFF"));
-                notes.Add(("IGDB (optional) gives your games wide wallpapers and descriptions. Get a free Client ID and Secret at dev.twitch.tv (log in, Register Your Application, category Application Integration), then paste them here.", "#CCFFFFFF"));
+                notes.Add(("IGDB (optional) gives your games wide wallpapers and descriptions. Get a free Client ID and Secret at dev.twitch.tv (log in, Register Your Application, category Application Integration), then paste them here. Then press "Game info source" to switch to your own key. Until you do, the free service built into Mega Hub + is used. When your key is on, the free service is never asked.", "#CCFFFFFF"));
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
                 break;
             case 6:
