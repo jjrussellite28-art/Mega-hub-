@@ -10,6 +10,14 @@ public static class PcTools
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
     [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+    // the pointer is only moved while Mega Hub + is the window in front (never from the background)
+    static bool OurWindowInFront()
+    {
+        try { GetWindowThreadProcessId(GetForegroundWindow(), out var pid); return pid == (uint)Environment.ProcessId; } catch { return false; }
+    }
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
 
     public static bool MouseOn { get; private set; }
@@ -38,8 +46,8 @@ public static class PcTools
     static double Curve(short v)
     {
         double x = v / 32768.0;
-        if (Math.Abs(x) < 0.2) return 0;
-        x = (Math.Abs(x) - 0.2) / 0.8;
+        if (Math.Abs(x) < 0.28) return 0;   // bigger dead zone so a drifting stick does not move the pointer
+        x = (Math.Abs(x) - 0.28) / 0.72;
         return Math.Sign(v) * x * x;
     }
 
@@ -51,7 +59,7 @@ public static class PcTools
             bool combo = (b & 0x0040) != 0 && (b & 0x0080) != 0;
             if (combo && !comboWas) ToggleMouse();
             comboWas = combo;
-            if (!MouseOn) return;
+            if (!MouseOn || !OurWindowInFront()) return;
             double x = Curve(Gamepad.LiveLX), y = Curve((short)-Gamepad.LiveLY);
             if ((x != 0 || y != 0) && GetCursorPos(out var p)) SetCursorPos(p.X + (int)Math.Round(x * 24), p.Y + (int)Math.Round(y * 24));
             bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;

@@ -88,6 +88,8 @@ public class Gamepad
         if ((down & 0x0100) != 0) press(Key.PageUp);   // LB: previous tab
         if ((down & 0x0200) != 0) press(Key.PageDown); // RB: next tab
 
+        // while the stick is moving the mouse pointer it must not also press Left/Right (that made a sound and moved things on the page)
+        if (PcTools.MouseOn) { stickDir = 0; return; }
         int dir = s.LX < -16000 ? -1 : s.LX > 16000 ? 1 : 0;
         if (dir == 0) { stickDir = 0; return; }
         var now = DateTime.UtcNow;
