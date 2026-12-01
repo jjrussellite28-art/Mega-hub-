@@ -272,6 +272,7 @@ public class SettingsView : Grid, IKeyHandler
             default:
                 r.Add(new("Controller mouse", PcTools.MouseOn ? "On (click both sticks to turn off)" : "Off (click both sticks to turn on)", () => { PcTools.ToggleMouse(); Build(); }));
                 r.Add(new("Windows Security quick scan", "", () => { status.Text = PcTools.QuickScan(); Build(); }));
+                r.Add(Pick("Guide button bar: pause the game", new[] { "On", "Off" }, s.OverlayFreeze ? 0 : 1, i => { s.OverlayFreeze = i == 0; Overlay.Freeze = s.OverlayFreeze; s.Save(); }));
                 r.Add(Pick("Emergency keys (hold 1.5 s to close)", Hatch.KillNames, s.KillKeys, i => { s.KillKeys = i; Hatch.Kill = i; s.Save(); }));
                 r.Add(new("Second screen helper", SecondScreenWindow.Current != null ? "On" : "Off", () => { status.Text = SecondScreenWindow.Toggle((TopLevel.GetTopLevel(this) as Window)!, SecondScreenWindow.Current == null); Build(); }));
                 r.Add(new("Windows desktop", "Ctrl + Alt + F12 brings Mega Hub + back", () => toggleDesktop?.Invoke()));

@@ -297,3 +297,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Controller mouse: no more upward creep.
 - Quitting a game started by Mega Hub +: comes back to the front on the home screen.
 - Setup has a new "Guide button menu" step (Game Bar and Steam settings to turn off).
+- Settings > Power/Tools list: new switch "Guide button bar: pause the game" (On/Off).
