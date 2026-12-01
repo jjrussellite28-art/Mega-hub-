@@ -18,10 +18,11 @@ class Program
         };
         ShellControl.Detect();
         AppLog.Write("start" + (Startup.SafeMode ? " (safe start)" : "") + (Startup.Smoke ? " (smoke test)" : ""));
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => { Startup.Crashed = true; AppLog.Write("unhandled: " + e.ExceptionObject); ShellControl.RestoreDesktopIfNeeded(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => { Startup.Crashed = true; AppLog.Write("unhandled: " + e.ExceptionObject); PcTools.ReleasePointer(); ShellControl.RestoreDesktopIfNeeded(); };
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
             AppLog.Write("exit");
+            PcTools.ReleasePointer();   // never leave the pointer fenced in
             if (!Startup.Crashed) Startup.MarkOk();   // a normal quit is not a failed start
             ShellControl.RestoreDesktopIfNeeded();
         };

@@ -13,6 +13,24 @@ public static class PcTools
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
 
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern bool ClipCursor(ref RECT r);
+    [DllImport("user32.dll")] static extern bool ClipCursor(IntPtr r);
+    static bool clipped;
+
+    // keeps the pointer inside the Mega Hub + window (so it cannot wander onto the second monitor)
+    static void LockPointer()
+    {
+        try { if (GetWindowRect(GetForegroundWindow(), out var r)) { ClipCursor(ref r); clipped = true; } } catch { }
+    }
+    public static void ReleasePointer()
+    {
+        if (!clipped) return;
+        try { ClipCursor(IntPtr.Zero); } catch { }
+        clipped = false;
+    }
+
     // the pointer is only moved while Mega Hub + is the window in front (never from the background)
     static bool OurWindowInFront()
     {
@@ -39,6 +57,7 @@ public static class PcTools
     public static void ToggleMouse()
     {
         MouseOn = !MouseOn;
+        if (!MouseOn) ReleasePointer();
         if (!RightClick) return;   // inside the browser: no message
         Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right stick scrolls, A click, B right-click). Click both sticks to turn off." : "Controller mouse OFF");
     }
@@ -59,7 +78,8 @@ public static class PcTools
             bool combo = (b & 0x0040) != 0 && (b & 0x0080) != 0;
             if (combo && !comboWas) ToggleMouse();
             comboWas = combo;
-            if (!MouseOn || !OurWindowInFront()) return;
+            if (!MouseOn || !OurWindowInFront()) { ReleasePointer(); return; }
+            LockPointer();
             double x = Curve(Gamepad.LiveLX), y = Curve((short)-Gamepad.LiveLY);
             if ((x != 0 || y != 0) && GetCursorPos(out var p)) SetCursorPos(p.X + (int)Math.Round(x * 24), p.Y + (int)Math.Round(y * 24));
             bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;
