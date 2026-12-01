@@ -15,7 +15,8 @@ public class GameRowLook : LookBase
 
     readonly StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 14 };
     readonly ScrollViewer scroller;
-    readonly TextBlock source = Ui.Text("", 15, false, "#D2E3F5");
+    readonly TextBlock source = Ui.Text("", 18, true, "#E5EFFB");
+    readonly Image steamIcon = new() { Width = 21, Height = 21, Stretch = Stretch.Uniform, IsVisible = false };
     readonly TextBlock title = Ui.Text("", 42, true);
     readonly Image gameLogo = new()
     {
@@ -94,10 +95,17 @@ public class GameRowLook : LookBase
 
         // title block, bottom left
         var summary = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
-        source.Margin = new Thickness(0, 0, 0, 8);
+        using (var stream = Avalonia.Platform.AssetLoader.Open(new Uri("avares://MegaHubPlus/Assets/app/steam-source.png")))
+            steamIcon.Source = new Bitmap(stream);
+        RenderOptions.SetBitmapInterpolationMode(steamIcon, BitmapInterpolationMode.HighQuality);
+        var sourceRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 7, Margin = new Thickness(0, 0, 0, 8),
+            Children = { steamIcon, source },
+        };
         title.TextWrapping = TextWrapping.Wrap; title.LineHeight = 58;
         RenderOptions.SetBitmapInterpolationMode(gameLogo, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
-        summary.Children.Add(source); summary.Children.Add(gameLogo); summary.Children.Add(title);
+        summary.Children.Add(sourceRow); summary.Children.Add(gameLogo); summary.Children.Add(title);
         empty.IsVisible = false; empty.TextWrapping = TextWrapping.Wrap;
         summary.Children.Add(empty);
         Grid.SetRow(summary, 2);
@@ -184,7 +192,7 @@ public class GameRowLook : LookBase
     {
         if (g == null)
         {
-            title.Text = ""; source.Text = ""; gameLogo.Source = null; gameLogo.IsVisible = false; empty.IsVisible = true;
+            title.Text = ""; source.Text = ""; steamIcon.IsVisible = false; gameLogo.Source = null; gameLogo.IsVisible = false; empty.IsVisible = true;
             return;
         }
         empty.IsVisible = false;
@@ -196,6 +204,7 @@ public class GameRowLook : LookBase
         Avalonia.Automation.AutomationProperties.SetName(gameLogo, g.Title);
         title.LineHeight = title.FontSize * 1.14;
         source.Text = g.Source ?? (g.AppId != null ? "Steam" : g.Exe != null ? "Added by you" : "");
+        steamIcon.IsVisible = string.Equals(source.Text, "Steam", StringComparison.OrdinalIgnoreCase);
         var (accent, _, _) = GameRowStyle.Tone(g);
         for (int i = 0; i < cards.Count; i++)
         {
