@@ -12,7 +12,7 @@ public class AddonLink
     public string Badges() => string.Join(" · ", new[] { Streams ? "STREAMS" : null, Subs ? "SUBTITLES" : null, Catalog ? "LISTS" : null, NeedsDebrid ? "NEEDS DEBRID" : null }.Where(x => x != null));
 }
 
-public record Meta(string Id, string Type, string Name, string? Poster, string? Description, string? Year);
+public record Meta(string Id, string Type, string Name, string? Poster, string? Description, string? Year) { public string? Background { get; init; } }
 public record Episode(string Id, string Title, int Season, int Number, string? Thumb = null, string? Overview = null);
 public record CastMember(string Name, string Role, string? Photo);
 public record TitleMeta(string Name, string? Poster, string? Background, string? Logo, string Description, string Genres, string Runtime, string Year, string Rating, List<CastMember> Cast, List<Episode> Episodes);
@@ -90,7 +90,7 @@ static class StremioAddons
             {
                 var id = Str(m, "id"); var name = Str(m, "name");
                 if (id == null || name == null) continue;
-                list.Add(new Meta(id, type, name, Str(m, "poster"), Str(m, "description"), Str(m, "releaseInfo") ?? Str(m, "year")));
+                list.Add(new Meta(id, type, name, Str(m, "poster"), Str(m, "description"), Str(m, "releaseInfo") ?? Str(m, "year")) { Background = Str(m, "background") });
                 if (list.Count >= 60) break;
             }
         return list;
@@ -106,7 +106,7 @@ static class StremioAddons
             {
                 var id = Str(m, "id"); var name = Str(m, "name");
                 if (id == null || name == null || id == excludeId) continue;
-                list.Add(new Meta(id, type, name, Str(m, "poster"), Str(m, "description"), Str(m, "releaseInfo") ?? Str(m, "year")));
+                list.Add(new Meta(id, type, name, Str(m, "poster"), Str(m, "description"), Str(m, "releaseInfo") ?? Str(m, "year")) { Background = Str(m, "background") });
                 if (list.Count >= 16) break;
             }
         return list;

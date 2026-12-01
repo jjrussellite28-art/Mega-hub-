@@ -38,6 +38,23 @@ public class MediaFlow
         });
     }
 
+    // search from the Media home: movies and shows together
+    public void SearchTitles(string q)
+    {
+        PickView? v = null;
+        Task<List<Meta>> Fetch(string t) => s.UseTmdbCatalog && !string.IsNullOrEmpty(s.TmdbKey) ? Tmdb.Catalog(s.TmdbKey!, t, q) : StremioAddons.Catalog(t, q);
+        v = new PickView(s, "Search: " + q, "Movies and shows.", true, home, m => Detail((Meta)m.Tag!, () => SearchTitles(q)), hints);
+        v.SetCustomHints(("A", "Enter", "Open"), ("B", "Esc", "Back"));
+        show(v);
+        _ = Task.Run(async () =>
+        {
+            v.Say("Searching...");
+            var a = await Task.WhenAll(Fetch("movie"), Fetch("series"));
+            v.SetItems(ToItems(a[0].Concat(a[1]).ToList()), "No results.");
+            v.Say("");
+        });
+    }
+
     static List<PickItem> ToItems(List<Meta> l) => l.Select(m => new PickItem(m.Name, m.Year ?? "", m.Poster, m)).ToList();
 
     public void OpenTitle(Meta m, Action back) => Detail(m, back);

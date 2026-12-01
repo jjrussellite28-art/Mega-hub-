@@ -47,6 +47,7 @@ public class MainWindow : Window
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
         Hatch.PadHome = ShowControlCenter;
+        GameRowStyle.OpenTabs = ShowTabsScreen;
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         if (Startup.SafeMode) ShowSafe();
@@ -264,14 +265,26 @@ public class MainWindow : Window
     void ShowYouTube() { OpenExtraTab(5); }
     void ShowMusic() { OpenExtraTab(6); }
 
+    MediaFlow NewFlow() => new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints));
+
+    void RunMediaKey(MediaFlow f, string k)
+    {
+        if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }
+        else if (k.StartsWith("search:")) f.SearchTitles(k.Substring(7));
+        else if (k == "addons") f.AddonList(); else if (k == "tracker") f.Tracker(); else if (k == "iptv") f.LiveTv(); else if (k == "jellyfin") f.JellyfinHome(); else if (k == "dav") f.DavBrowse(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
+    }
+
+    // Media home: featured title and rows. "More" opens the older grid with every connection, your files and streaming sites.
     void ShowMedia()
     {
-        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints));
-        Content = new MediaView(st, ShowTabsScreen, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMedia, hints); }, hints, k =>
-        {
-            if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }
-            else if (k == "addons") f.AddonList(); else if (k == "tracker") f.Tracker(); else if (k == "iptv") f.LiveTv(); else if (k == "jellyfin") f.JellyfinHome(); else if (k == "dav") f.DavBrowse(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
-        });
+        var f = NewFlow();
+        Content = new MediaHome(st, ShowTabsScreen, m => f.OpenTitle(m, ShowMedia), k => RunMediaKey(f, k), ShowMediaMore, ShowYouTube, hints);
+    }
+
+    void ShowMediaMore()
+    {
+        var f = NewFlow();
+        Content = new MediaView(st, ShowMedia, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMediaMore, hints); }, hints, k => RunMediaKey(f, k));
     }
 
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }

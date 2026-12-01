@@ -176,9 +176,11 @@ static class Tmdb
             var name = (r.TryGetProperty("title", out var t1) ? t1.GetString() : null) ?? (r.TryGetProperty("name", out var t2) ? t2.GetString() : null) ?? "";
             var date = (r.TryGetProperty("release_date", out var d1) ? d1.GetString() : null) ?? (r.TryGetProperty("first_air_date", out var d2) ? d2.GetString() : null) ?? "";
             var poster = r.TryGetProperty("poster_path", out var pp) && pp.ValueKind == JsonValueKind.String ? "https://image.tmdb.org/t/p/w342" + pp.GetString() : null;
+            var back = r.TryGetProperty("backdrop_path", out var bp) && bp.ValueKind == JsonValueKind.String ? "https://image.tmdb.org/t/p/w780" + bp.GetString() : null;
+            var over = r.TryGetProperty("overview", out var ov) && ov.ValueKind == JsonValueKind.String ? ov.GetString() : null;
             var ext = await Get($"https://api.themoviedb.org/3/{kind}/{id}/external_ids?api_key={k}");
             var imdb = ext != null && ext.Value.TryGetProperty("imdb_id", out var im) && im.ValueKind == JsonValueKind.String ? im.GetString() : null;
-            return string.IsNullOrEmpty(imdb) ? null : new Meta(imdb!, type, name, poster, null, date.Length >= 4 ? date.Substring(0, 4) : "");
+            return string.IsNullOrEmpty(imdb) ? null : new Meta(imdb!, type, name, poster, over, date.Length >= 4 ? date.Substring(0, 4) : "") { Background = back };
         }).ToList();
         foreach (var m in await Task.WhenAll(tasks)) if (m != null) res.Add(m);
         return res;
