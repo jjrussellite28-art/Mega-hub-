@@ -250,3 +250,14 @@ Media features and broader store integrations can follow after the first tester 
 - Plugins with your own keys: Xbox friends (OpenXBL) in Friends, itch.io owned games in Stores, Discord game status (Rich Presence, needs your Application ID). YouTube subscription groups (Feed: <group>). All untested; OpenXBL/itch field names unverified.
 - Startup & Modes: 'Ask where to go at start' (shows the Tabs screen each start, off by default). Untested.
 - Credits page now fills the screen (wide and tall); Discord credit text updated. Untested.
+
+## Test list: Games row + YouTube modes (built, untested on a real PC)
+Update first: Settings > Power > Update Mega Hub +, then restart. Use the controller.
+
+1. Games row: no "Game actions" button under the title; Left/Right across 5+ games keeps it gone; A opens the actions; B returns to the same game; mouse click on a tile opens the actions.
+2. YouTube Website (Tabs > YouTube): loads; Y types a search; stick+A clicks a video and it plays; B goes back a page; Start (≡) while playing stops the sound and lands on the same game on the Games row.
+3. Guest Browse: no sign-in; Y pastes a link and it plays; A pauses/plays; Left/Right seek 10 s; B back to list (sound gone); Start = Home, same game; LB adds to Watch later, X removes.
+4. Errors: paste a made-up 11-character id; an error shows and A offers "Open on YouTube" (nothing opens by itself).
+5. Search fix: Y on Tabs > YouTube, type "batman", results appear.
+
+Report back: pass/fail per number, a photo plus exact error text for fails, whether sound keeps playing after Start/B, whether Google sign-in works in YouTube Website. Optional: a YouTube Data API key (YtApiKey in settings.json) enables full search in Guest Browse.
