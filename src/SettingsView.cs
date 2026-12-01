@@ -136,6 +136,7 @@ public class SettingsView : Grid, IKeyHandler
                 r.Add(Pick("Wallpaper", Walls.Select(w => w.name).ToArray(), Math.Max(wi, 0), i => { s.Wall = Walls[i].v; s.Save(); }));
                 var si = Array.FindIndex(Shapes, w => w.v == s.Shape);
                 r.Add(Pick("Tile shape", Shapes.Select(w => w.name).ToArray(), Math.Max(si, 0), i => { s.Shape = Shapes[i].v; s.Save(); }));
+                r.Add(Pick("Game Row tile size", new[] { "Small", "Medium", "Large" }, Math.Clamp(s.GameRowTileSize, 0, 2), i => { s.GameRowTileSize = i; s.Save(); }));
                 var bgNames = new List<string> { "None (use the colour theme)" };
                 var bgFiles = Backdrops.Names();
                 bgNames.AddRange(bgFiles.Select(n => (Backdrops.IsFolder(n) ? "\u25B6 " : "") + n));

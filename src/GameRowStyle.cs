@@ -23,8 +23,8 @@ internal static class GameRowStyle
         };
     }
 
-    // landscape picture for the background: SteamGridDB, then Steam's own hero, then IGDB; null = none
-    public static string? WallPath(Game g) => Sgdb.ArtPath(g) ?? g.HeroPath ?? Igdb.ArtPath(g);
+    // Prefer a Steam hero already cached on this PC before optional providers.
+    public static string? WallPath(Game g) => g.HeroPath ?? Sgdb.ArtPath(g) ?? Igdb.ArtPath(g);
 
     static RadialGradientBrush Radial(double x, double y, double r, string color) => new()
     {
@@ -95,9 +95,15 @@ internal static class GameRowStyle
     }
 
     // darkens the left side (for the title) and the top and bottom edges
-    public static Control Scrims(bool strongLeft)
+    public static Control Scrims(bool strongLeft, bool brighterHero = false)
     {
         var g = new Grid { IsHitTestVisible = false };
+        if (brighterHero)
+        {
+            g.Children.Add(new Border { Background = Lin(0, 0, 1, 0, ("#DD07111E", 0), ("#7707111E", 0.24), ("#0007111E", 0.61)) });
+            g.Children.Add(new Border { Background = Lin(0, 0, 0, 1, ("#EA070E19", 0), ("#00070E19", 0.30), ("#00070E19", 0.64), ("#FA070E19", 0.94)) });
+            return g;
+        }
         g.Children.Add(new Border { Background = Lin(0, 0, 1, 0, ("#07111E", 0.01), (strongLeft ? "#EE07111E" : "#E807111E", strongLeft ? 0.29 : 0.19), (strongLeft ? "#6507111E" : "#3807111E", strongLeft ? 0.59 : 0.68), ("#0007111E", 1)) });
         g.Children.Add(new Border { Background = Lin(0, 1, 0, 0, ("#070E19", 0), ("#AB070E19", 0.24), ("#00070E19", 0.57), ("#C9070E19", 1)) });
         return g;
@@ -112,9 +118,11 @@ internal static class GameRowStyle
         readonly Border outer = new();
         readonly Border inner = new();
         readonly Image img = new();
+        readonly bool softEdges;
 
-        public Wall(double fadeMs = 320)
+        public Wall(double fadeMs = 320, bool softEdges = true)
         {
+            this.softEdges = softEdges;
             IsHitTestVisible = false;
             Opacity = 0;
             Transitions = new Transitions { new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(fadeMs) } };
@@ -132,7 +140,7 @@ internal static class GameRowStyle
                 Margin = new Thickness(0);
                 img.Stretch = Stretch.UniformToFill;
                 outer.OpacityMask = null; inner.OpacityMask = null;
-                outer.VerticalAlignment = VerticalAlignment.Stretch; outer.MaxHeight = double.PositiveInfinity;
+                outer.VerticalAlignment = VerticalAlignment.Stretch; outer.HorizontalAlignment = HorizontalAlignment.Stretch; outer.MaxHeight = double.PositiveInfinity;
             }
             else
             {
@@ -142,7 +150,8 @@ internal static class GameRowStyle
                 outer.VerticalAlignment = VerticalAlignment.Center;
                 outer.MaxHeight = Math.Max(areaHeight * 0.76, 100);
                 outer.Margin = new Thickness(0);
-                outer.OpacityMask = FadeX(); inner.OpacityMask = FadeY(0.23);
+                outer.OpacityMask = softEdges ? FadeX() : Lin(0, 0, 1, 0, ("#00000000", 0), ("#FF000000", 0.12));
+                inner.OpacityMask = FadeY(softEdges ? 0.23 : 0.12);
             }
             Opacity = visible && bmp != null ? 0.94 : 0;
         }

@@ -291,7 +291,11 @@ public static class GameLibrary
                     var folder = instDir == "" ? null : Path.Combine(apps, "common", instDir);
                     var pal = Palette[int.Parse(id) % Palette.Length];
                     list.Add(new Game(name, pal[0], pal[1], id,
-                        FindArt(steam, id, "library_600x900"), FindArt(steam, id, "library_hero"), FindArt(steam, id, "logo", "png"), folder, sizeOnDisk));
+                        FindArt(steam, id, "library_600x900_2x") ?? FindArt(steam, id, "library_600x900"),
+                        FindArt(steam, id, "library_hero_2x", "png") ?? FindArt(steam, id, "library_hero_2x") ??
+                        FindArt(steam, id, "library_hero", "png") ?? FindArt(steam, id, "library_hero"),
+                        FindArt(steam, id, "logo", "png"), folder, sizeOnDisk,
+                        WideCoverPath: FindArt(steam, id, "library_header") ?? FindArt(steam, id, "header")));
                 }
             }
             Info = "Steam found at " + steam + ". Libraries checked: " + libs.Count + ". Installed games found: " + list.Count + ".";

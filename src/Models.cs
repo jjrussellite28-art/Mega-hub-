@@ -9,7 +9,7 @@ public enum WallFit { Fill, Crop, Fit, Cover }   // Cover = the game's cover art
 // saved as numbers, so keep this order: Wide 16:9, Short = Box cover 3:4, Poster = Steam poster 2:3, then the rest
 public enum TileShape { Wide, Short, Poster, Square, Retro, Slim, Original }
 
-public record Game(string Title, string C1, string C2, string? AppId = null, string? CoverPath = null, string? HeroPath = null, string? LogoPath = null, string? Folder = null, long SizeBytes = 0, string? Exe = null, string? Source = null);
+public record Game(string Title, string C1, string C2, string? AppId = null, string? CoverPath = null, string? HeroPath = null, string? LogoPath = null, string? Folder = null, long SizeBytes = 0, string? Exe = null, string? Source = null, string? WideCoverPath = null);
 
 public static class Demo
 {
@@ -33,6 +33,7 @@ public class AppSettings
 {
     public LookKind? Look { get; set; }
     public TileShape Shape { get; set; } = TileShape.Short;
+    public int GameRowTileSize { get; set; } = 1;
     public WallFit Wall { get; set; } = WallFit.Fill;
     // false = App mode (normal window). true = Shell mode (full screen, always on top). Switch any time.
     public bool ShellMode { get; set; }
