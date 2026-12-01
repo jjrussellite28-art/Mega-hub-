@@ -8,7 +8,11 @@ namespace MegaHubPlus;
 // Optional add-on. Each person pastes their own free Twitch Client ID + Secret in Settings. Everything is saved on this PC.
 public static class Igdb
 {
-    public record Meta(string? Summary, string? Dev, string? Pub, string? Date, string? Genres, string? ArtFile);
+    public record Meta(string? Summary, string? Dev, string? Pub, string? Date, string? Genres, string? ArtFile, string? Trailer = null);
+
+    // Free game-info service (a Cloudflare Worker that holds the secret key). Used when the person has not entered their own IGDB key.
+    // The address lives only here so it is easy to change.
+    const string WorkerUrl = "https://megahub-info.megahubplus.workers.dev/lookup";
 
     static string? token;
     static DateTime tokenUntil;
@@ -51,7 +55,7 @@ public static class Igdb
     // Finds the game on IGDB, saves its info and the best wide picture. Cached after the first time.
     public static async Task<Meta?> GetAsync(Game g)
     {
-        if (!Configured) return null;
+        if (!Configured) return await GetViaWorker(g);
         try
         {
             var metaFile = Path.Combine(Dir, Key(g) + ".json");
@@ -103,10 +107,56 @@ public static class Igdb
         catch (Exception e) { AppLog.Write("igdb: " + e.Message); return null; }
     }
 
+    // Order: saved on this PC first, then the free service, quietly giving up if it does not answer.
+    static async Task<Meta?> GetViaWorker(Game g)
+    {
+        try
+        {
+            var file = Path.Combine(Dir, Key(g) + ".w.json");
+            var artFile = Path.Combine(Dir, Key(g) + ".jpg");
+            string? json = null;
+            if (File.Exists(file))
+            {
+                var txt = await File.ReadAllTextAsync(file);
+                // a "not found" answer is tried again after a week, real answers are kept
+                if (txt.Trim() != "null" || DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < TimeSpan.FromDays(7)) json = txt;
+            }
+            if (json == null)
+            {
+                var name = g.Title.Replace("™", "").Replace("®", "").Trim();
+                if (name.Length == 0) return null;
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+                var payload = JsonSerializer.Serialize(new { names = new[] { name } });
+                using var resp = await http.PostAsync(WorkerUrl, new StringContent(payload, Encoding.UTF8, "application/json"), cts.Token);
+                if (!resp.IsSuccessStatusCode) return null;
+                using var all = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                var results = all.RootElement.GetProperty("results");
+                json = results.TryGetProperty(name, out var one) ? one.GetRawText() : "null";
+                await File.WriteAllTextAsync(file, json);
+            }
+            using var doc = JsonDocument.Parse(json);
+            var d = doc.RootElement;
+            if (d.ValueKind != JsonValueKind.Object) return null;
+            string? Str(string n) => d.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            if (!File.Exists(artFile))
+            {
+                var url = Str("artwork") ?? Str("screenshot");
+                if (url != null && url.StartsWith("https://images.igdb.com/"))
+                {
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    var bytes = await http.GetByteArrayAsync(url, cts.Token);
+                    if (bytes.Length > 10000) await File.WriteAllBytesAsync(artFile, bytes);
+                }
+            }
+            string? date = d.TryGetProperty("released", out var fr) && fr.ValueKind == JsonValueKind.Number ? DateTimeOffset.FromUnixTimeSeconds(fr.GetInt64()).ToString("MMM d, yyyy") : null;
+            return new Meta(Str("summary"), Str("developer"), Str("publisher"), date, Str("genres"), File.Exists(artFile) ? artFile : null, Str("trailer"));
+        }
+        catch (Exception e) { AppLog.Write("igdb service: " + e.Message); return null; }
+    }
+
     // fetch art for every game in the background, one at a time
     public static async Task PrefetchAsync(IEnumerable<Game> games)
     {
-        if (!Configured) return;
         foreach (var g in games.ToList())
         {
             if (ArtPath(g) != null) continue;

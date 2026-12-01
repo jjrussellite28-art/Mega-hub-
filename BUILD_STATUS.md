@@ -261,3 +261,9 @@ Update first: Settings > Power > Update Mega Hub +, then restart. Use the contro
 5. Search fix: Y on Tabs > YouTube, type "batman", results appear.
 
 Report back: pass/fail per number, a photo plus exact error text for fails, whether sound keeps playing after Start/B, whether Google sign-in works in YouTube Website. Optional: a YouTube Data API key (YtApiKey in settings.json) enables full search in Guest Browse.
+
+## Game info from the free service (build after Dec 1)
+- With NO IGDB key entered: game pictures and descriptions should still appear (from the free Worker). Wait a minute after first start.
+- With your own key entered: it uses your key as before.
+- Turn off the internet: games still show, plain backgrounds where nothing was saved, no error boxes.
+- Check a game: Portal 2 should say Valve, not another game.
