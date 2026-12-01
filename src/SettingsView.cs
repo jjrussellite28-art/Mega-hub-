@@ -173,7 +173,7 @@ public class SettingsView : Grid, IKeyHandler
                     r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => { confirmShell = true; confirmUninstall = false; status.Text = ""; Build(); }));
                     if (s.ShellMode && ShellControl.IsRegistered && ShellControl.ExplorerRunning())
                         r.Add(new("Sign out now to start Shell mode", "", ShellControl.SignOut));
-                    notes.Add(("Stuck? Press Ctrl+Alt+Q, or hold Back + Start on the controller for 3 seconds. You get the normal desktop back.", "#CCFFFFFF"));
+                    notes.Add(("In Shell mode the Windows key, Alt+Tab and Task Manager are blocked. Stuck? Hold Esc + F12 for 2 seconds (or press Ctrl+Alt+Q), or hold Back + Start on the controller for 3 seconds. You get the normal desktop back. Uninstall is always here, no code needed.", "#CCFFFFFF"));
                 }
                 break;
             case 2:

@@ -16,6 +16,7 @@ class Program
             Args = args,
             ShutdownMode = ShutdownMode.OnLastWindowClose,
         };
+        ShellControl.Detect();
         AppLog.Write("start" + (Startup.SafeMode ? " (safe start)" : "") + (Startup.Smoke ? " (smoke test)" : ""));
         AppDomain.CurrentDomain.UnhandledException += (_, e) => { Startup.Crashed = true; AppLog.Write("unhandled: " + e.ExceptionObject); ShellControl.RestoreDesktopIfNeeded(); };
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>

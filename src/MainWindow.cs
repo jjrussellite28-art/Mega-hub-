@@ -50,11 +50,38 @@ public class MainWindow : Window
         GameRowStyle.OpenTabs = ShowTabsScreen;
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
+        couch = ShellControl.StartedAsShell && !Startup.Smoke;
+        if (couch) KeyLock.Start(() => couch && IsActive);   // Couch mode only: the Windows key and other ways out are blocked
         if (Startup.SafeMode) ShowSafe();
-        else if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
+        else if (couch) ShowChooser();
+        else NormalStart();
+    }
+
+    bool couch;
+
+    void NormalStart()
+    {
+        if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
         else if (!st.SetupDone) ShowSetup();
         else if (st.AskModeAtStart && !Startup.Smoke) ShowTabsScreen();   // "where to?" screen at every start
         else ShowLook();
+    }
+
+    // right after Windows sign-in, when Mega Hub + is the shell
+    void ShowChooser()
+    {
+        Content = new StartChooser(st, NormalStart, PcMode, ShowSettings, hints);
+    }
+
+    // PC mode: bring the normal desktop up and close Mega Hub + completely
+    void PcMode()
+    {
+        couch = false; KeyLock.Stop();
+        ShellControl.SkipRestore = true;
+        ShellControl.StartExplorer();
+        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        t.Tick += (_, _) => Environment.Exit(0);
+        t.Start();
     }
 
     // opened from a running game with View + Menu held on the pad

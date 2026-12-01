@@ -9,7 +9,10 @@ namespace MegaHubPlus;
 public static class ShellControl
 {
     const string Key = @"Software\Microsoft\Windows NT\CurrentVersion\Winlogon";
-    public static bool SkipRestore;   // set while updating so Explorer isn't started in between
+    public static bool SkipRestore;
+    // true when Windows started us as the shell (we are registered and there is no desktop yet): the start chooser is shown
+    public static bool StartedAsShell;
+    public static void Detect() { try { StartedAsShell = IsRegistered && !ExplorerRunning(); } catch { } }   // set while updating so Explorer isn't started in between
 
     static string? Exe => Environment.ProcessPath;
 
