@@ -153,11 +153,11 @@ internal static class GameRowStyle
         readonly Border outer = new();
         readonly Border inner = new();
         readonly Image img = new();
-        readonly bool softEdges;
+        readonly bool framed;
 
-        public Wall(double fadeMs = 320, bool softEdges = true)
+        public Wall(double fadeMs = 320, bool framed = false)
         {
-            this.softEdges = softEdges;
+            this.framed = framed;
             IsHitTestVisible = false;
             Opacity = 0;
             Transitions = new Transitions { new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(fadeMs) } };
@@ -167,15 +167,41 @@ internal static class GameRowStyle
             Children.Add(outer);
         }
 
-        public void Show(Avalonia.Media.Imaging.Bitmap? bmp, int fit, double areaHeight, bool visible)
+        public void Show(Avalonia.Media.Imaging.Bitmap? bmp, int fit, double areaHeight, bool visible, double areaWidth = 0)
         {
             img.Source = bmp;
+            outer.Width = outer.Height = double.NaN;
+            outer.BorderThickness = new Thickness(0);
             if (fit == 1)
             {
                 Margin = new Thickness(0);
                 img.Stretch = Stretch.UniformToFill;
                 outer.OpacityMask = null; inner.OpacityMask = null;
                 outer.VerticalAlignment = VerticalAlignment.Stretch; outer.HorizontalAlignment = HorizontalAlignment.Stretch; outer.MaxHeight = double.PositiveInfinity;
+            }
+            else if (framed)
+            {
+                if (bmp == null || areaWidth <= 2 || areaHeight <= 2)
+                {
+                    Opacity = 0;
+                    return;
+                }
+
+                const double frame = 1;
+                const double inset = 12;
+                var scale = Math.Min(
+                    Math.Max(1, areaWidth - 2 * (inset + frame)) / bmp.PixelSize.Width,
+                    Math.Max(1, areaHeight - 2 * (inset + frame)) / bmp.PixelSize.Height);
+                outer.Width = bmp.PixelSize.Width * scale + 2 * frame;
+                outer.Height = bmp.PixelSize.Height * scale + 2 * frame;
+                outer.MaxHeight = double.PositiveInfinity;
+                outer.HorizontalAlignment = HorizontalAlignment.Center;
+                outer.VerticalAlignment = VerticalAlignment.Center;
+                outer.BorderThickness = new Thickness(frame);
+                outer.BorderBrush = Ui.B("#526887A2");
+                outer.OpacityMask = null;
+                inner.OpacityMask = null;
+                img.Stretch = Stretch.Uniform;
             }
             else
             {
@@ -185,10 +211,10 @@ internal static class GameRowStyle
                 outer.VerticalAlignment = VerticalAlignment.Center;
                 outer.MaxHeight = Math.Max(areaHeight * 0.76, 100);
                 outer.Margin = new Thickness(0);
-                outer.OpacityMask = softEdges ? FadeX() : Lin(0, 0, 1, 0, ("#00000000", 0), ("#FF000000", 0.12));
-                inner.OpacityMask = FadeY(softEdges ? 0.23 : 0.12);
+                outer.OpacityMask = FadeX();
+                inner.OpacityMask = FadeY(0.23);
             }
-            Opacity = visible && bmp != null ? 0.94 : 0;
+            Opacity = visible && bmp != null ? (framed && fit != 1 ? 1 : 0.94) : 0;
         }
     }
 

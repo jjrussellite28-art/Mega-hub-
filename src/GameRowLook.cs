@@ -25,8 +25,9 @@ public class GameRowLook : LookBase
         Margin = new Thickness(0, 0, 0, 6), IsVisible = false, IsHitTestVisible = false,
     };
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
-    readonly GameRowStyle.Wall[] walls = { new(softEdges: false), new(softEdges: false) };
+    readonly GameRowStyle.Wall[] walls = { new(framed: true), new(framed: true) };
     readonly Grid atmosphereHost = new();
+    readonly Control cropScrims = GameRowStyle.Scrims(false, brighterHero: true);
     readonly List<(Border Card, double Ratio)> cards = new();
     GameRowReveal? reveal;
     int front = 1;
@@ -43,7 +44,8 @@ public class GameRowLook : LookBase
 
         Children.Add(atmosphereHost);
         Children.Add(walls[0]); Children.Add(walls[1]);
-        Children.Add(GameRowStyle.Scrims(false, brighterHero: true));
+        cropScrims.IsVisible = false;
+        Children.Add(cropScrims);
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
 
@@ -226,7 +228,8 @@ public class GameRowLook : LookBase
         }
         int next = 1 - front;
         int fit = S.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : 0;
-        walls[next].Show(backdrop, fit, Bounds.Height, true);
+        cropScrims.IsVisible = fit == 1;
+        walls[next].Show(backdrop, fit, Bounds.Height, true, Bounds.Width);
         walls[front].Opacity = 0;
         front = next;
         var (_, _, ambient) = GameRowStyle.Tone(g);
