@@ -88,7 +88,7 @@ public static class AppLibrary
 }
 
 // The Apps screen: your own list first, then everything in the Start menu.
-public class AppsView : Grid, IKeyHandler
+public class AppsView : Grid, IKeyHandler, ITopAware
 {
     const double TileW = 250, TileH = 84, Gap = 14;
     readonly Action back;
@@ -148,6 +148,7 @@ public class AppsView : Grid, IKeyHandler
         if (sel < cards.Count) cards[sel].BringIntoView();
     }
 
+    public bool AtTop => sel < Cols;
     int Cols => Math.Max(1, (int)((Bounds.Width - 128 + Gap) / (TileW + Gap)));
 
     void Open()

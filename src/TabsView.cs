@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // Pick a tab (Games, Media, Store, Friends, News), laid out like the Apps screen.
-public class TabsView : Grid, IKeyHandler
+public class TabsView : Grid, IKeyHandler, ITopAware
 {
     const double Gap = 14;
     readonly Action back;
@@ -28,9 +28,20 @@ public class TabsView : Grid, IKeyHandler
         ("Music", "Open the music player and browse background music.", ""),
     };
 
-    public TabsView(AppSettings s, int current, Action back, Action<int> pick, HintBar hints)
+    // what is shown: Home and Apps first, then the tabs. Real is the old tab number; -1 = Home (front page), -2 = Apps.
+    static readonly (string name, string glyph, int real)[] Shown =
     {
-        this.back = back; this.pick = pick; sel = current;
+        ("Home", "\uE80F", -1), ("Apps", "\uE71D", -2),
+        ("Games", Tabs[0].glyph, 0), ("Media", Tabs[1].glyph, 1), ("Store", Tabs[2].glyph, 2), ("Friends", Tabs[3].glyph, 3),
+        ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6),
+    };
+    readonly Action? openApps;
+    public bool AtTop => sel < Cols;
+
+    public TabsView(AppSettings s, int current, Action back, Action<int> pick, HintBar hints, Action? openApps = null)
+    {
+        this.back = back; this.pick = pick; this.openApps = openApps;
+        sel = Math.Max(0, Array.FindIndex(Shown, x => x.real == current));
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(null));
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
@@ -42,12 +53,12 @@ public class TabsView : Grid, IKeyHandler
         Grid.SetRow(head, 1); page.Children.Add(head);
 
         wrap = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
-        for (int i = 0; i < Tabs.Length; i++)
+        for (int i = 0; i < Shown.Length; i++)
         {
             int idx = i;
             var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 10 };
-            col.Children.Add(new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(13), Background = Ui.Grad("#2E7BD6", "#1E3E7A"), HorizontalAlignment = HorizontalAlignment.Center, Child = PlusParts.Glyph(Tabs[i].glyph, 24) });
-            var nm = Ui.Text(Tabs[i].name, 18, true); nm.HorizontalAlignment = HorizontalAlignment.Center; col.Children.Add(nm);
+            col.Children.Add(new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(13), Background = Ui.Grad("#2E7BD6", "#1E3E7A"), HorizontalAlignment = HorizontalAlignment.Center, Child = PlusParts.Glyph(Shown[i].glyph, 24) });
+            var nm = Ui.Text(Shown[i].name, 18, true); nm.HorizontalAlignment = HorizontalAlignment.Center; col.Children.Add(nm);
             var card = new Border { Height = 150, Margin = new Thickness(0, 0, Gap, Gap), Padding = new Thickness(6), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = col, Cursor = new Cursor(StandardCursorType.Hand) };
             card.PointerPressed += (_, e) => { sel = idx; Paint(); Choose(); e.Handled = true; };
             card.PointerEntered += (_, _) => { sel = idx; Paint(); };
@@ -67,7 +78,7 @@ public class TabsView : Grid, IKeyHandler
     void ArrangeCards()
     {
         double avail = Math.Max(300, Bounds.Width - 128);
-        int cols = avail >= 1000 ? Tabs.Length : avail >= 640 ? 4 : 2;
+        int cols = avail >= 1000 ? 5 : avail >= 640 ? 4 : 2;   // two even shelves at TV width
         double w = Math.Floor((avail - Gap * (cols - 1)) / cols);   // cards wrap onto a second row when there are more of them
         foreach (var c in cards) c.Width = w;
         shownCols = cols;
@@ -75,7 +86,10 @@ public class TabsView : Grid, IKeyHandler
 
     void Choose()
     {
-        pick(sel);
+        var r = Shown[sel].real;
+        if (r == -1) back();
+        else if (r == -2) { if (openApps != null) openApps(); else back(); }
+        else pick(r);
     }
 
     int Cols => Math.Max(1, shownCols);
@@ -96,9 +110,9 @@ public class TabsView : Grid, IKeyHandler
     {
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         int c = Cols;
-        if (key == Key.Right && sel < Tabs.Length - 1) sel++;
+        if (key == Key.Right && sel < Shown.Length - 1) sel++;
         else if (key == Key.Left && sel > 0) sel--;
-        else if (key == Key.Down) sel = Math.Min(Tabs.Length - 1, sel + c);
+        else if (key == Key.Down) sel = Math.Min(Shown.Length - 1, sel + c);
         else if (key == Key.Up) sel = Math.Max(0, sel - c);
         else if (key == Key.Enter || key == Key.Space) { Choose(); return; }
         else return;

@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // Home layout "Game Row": one row of covers, the title big underneath, the picture of the game behind everything.
-public class GameRowLook : LookBase
+public class GameRowLook : LookBase, ITopAware
 {
     public static int LastSel;
     public Action<Game>? OpenGame;
@@ -24,6 +24,8 @@ public class GameRowLook : LookBase
     int front = 1;
     int request;
     double cardW = 130;
+
+    public bool AtTop => true;
 
     static bool IsFav(AppSettings s, Game g) => s.Favorites.Contains(GameRowStyle.Key(g));
 
@@ -69,8 +71,6 @@ public class GameRowLook : LookBase
         var tabsBtn = GameRowStyle.Pill("Tabs  \u25BE  (LB)");
         tabsBtn.Cursor = new Cursor(StandardCursorType.Hand);
         tabsBtn.PointerPressed += (_, e) => { ShowTabs?.Invoke(); e.Handled = true; };
-        right.Children.Add(tabsBtn);
-        right.Children.Add(appsBtn);
         right.Children.Add(gear);
         var header = GameRowStyle.Header(s.ShellMode, right);
         page.Children.Add(header);

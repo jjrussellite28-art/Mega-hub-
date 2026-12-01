@@ -24,7 +24,7 @@ public class MainWindow : Window
         DiscordRpc.Start(st);
         TextInput += OnText;
         base.Content = root;
-        pad = new Gamepad(k => { if (IsActive) { Sfx.ForKey(k); hints.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
+        pad = new Gamepad(k => { if (IsActive) { Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
         {
@@ -48,7 +48,7 @@ public class MainWindow : Window
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
         Hatch.PadHome = ShowControlCenter;
-        GameRowStyle.OpenTabs = ShowTabsScreen;
+        GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowLook;
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
@@ -244,7 +244,7 @@ public class MainWindow : Window
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
         look.OpenApps = ShowApps;
-        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (OpenExtraTab(i)) return; ConsoleRowLook.LastTab = i; ShowLook(); }, hints); }; }
+        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (OpenExtraTab(i)) return; ConsoleRowLook.LastTab = i; ShowLook(); }, hints, ShowApps); }; }
         Content = look;
         void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
         BrowseHints();
@@ -255,7 +255,7 @@ public class MainWindow : Window
     // the Tabs screen for the layouts without a tab row: Games goes home, News opens the headlines
     void ShowTabsScreen()
     {
-        Content = new TabsView(st, 0, ShowLook, i => { if (!OpenExtraTab(i)) ShowLook(); }, hints);
+        Content = new TabsView(st, 0, ShowLook, i => { if (!OpenExtraTab(i)) ShowLook(); }, hints, ShowApps);
     }
 
     // play a link or file: the built-in video player if it is installed, else the web engine
@@ -449,6 +449,7 @@ public class MainWindow : Window
         else if (e.Key == Key.F8) SaveLog();
         else if (e.Key == Key.F11)
             WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
+        else if (GameRowStyle.HeaderKey(e.Key, Content)) e.Handled = true;
         else if (Content is IKeyHandler h)
             h.OnKey(e.Key);
     }

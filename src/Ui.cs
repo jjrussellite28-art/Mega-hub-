@@ -9,6 +9,9 @@ namespace MegaHubPlus;
 
 public interface IKeyHandler { void OnKey(Key key); }
 
+// a screen that can say whether the selection is on its top row, so Up can move into the header
+public interface ITopAware { bool AtTop { get; } }
+
 public static class Ui
 {
     public static SolidColorBrush B(string hex) => new(Color.Parse(hex));

@@ -179,23 +179,70 @@ internal static class GameRowStyle
         };
     }
 
-    // set once by the main window: clicking the Mega Hub + logo on any screen opens Tabs
+    // set once by the main window: the logo goes back to the front page, the green plus opens Tabs
     public static Action? OpenTabs;
+    public static Action? GoHome;
 
+    static Border? logoBtn, plusBtn;
+    static int headerFocus = -1;   // -1 = not in the header, 0 = logo, 1 = green plus
+
+    static void PaintHeader()
+    {
+        if (logoBtn != null) { logoBtn.BorderBrush = headerFocus == 0 ? Brushes.White : Brushes.Transparent; logoBtn.Background = headerFocus == 0 ? Ui.B("#44FFFFFF") : Brushes.Transparent; }
+        if (plusBtn != null) { plusBtn.BorderBrush = headerFocus == 1 ? Brushes.White : Ui.B("#7BE08F"); plusBtn.BoxShadow = headerFocus == 1 ? BoxShadows.Parse("0 0 22 4 #FFFFFFAA") : BoxShadows.Parse("0 0 16 1 #553DDC84"); }
+    }
+
+    // Controller and keyboard: Up from the top row enters the header, Left/Right pick the logo or the plus, A/Enter opens it, Down or B leaves.
+    public static bool HeaderKey(Key k, object? content)
+    {
+        if (headerFocus >= 0)
+        {
+            if (k == Key.Left) headerFocus = 0;
+            else if (k == Key.Right) headerFocus = 1;
+            else if (k == Key.Enter || k == Key.Space) { var f = headerFocus; headerFocus = -1; PaintHeader(); (f == 0 ? (GoHome ?? OpenTabs) : OpenTabs)?.Invoke(); return true; }
+            else if (k == Key.Down || k == Key.Escape || k == Key.Back) headerFocus = -1;
+            else return false;
+            PaintHeader();
+            return true;
+        }
+        if (k == Key.Up && logoBtn != null && content is ITopAware t && t.AtTop) { headerFocus = 0; PaintHeader(); return true; }
+        return false;
+    }
+
+    // The top banner: logo (Home), name, green plus (Tabs), then mode pill and whatever the screen puts on the right.
     public static Control Header(bool coupled, Control? right, Action? logo = null)
     {
+        headerFocus = -1;
+        var bar = new Border
+        {
+            CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1.5), BorderBrush = Ui.B("#668BC4FF"),
+            Background = Lin(0, 0, 1, 0, ("#E6103A7A", 0), ("#E61A56B8", 0.6), ("#E6123E80", 1)),
+            Padding = new Thickness(16, 8), BoxShadow = BoxShadows.Parse("0 0 24 0 #331B5FC4"),
+        };
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
-        brand.Children.Add(Mark());
-        brand.Children.Add(Ui.Text("Mega Hub +", 22, true));
-        var go = logo ?? OpenTabs;
-        if (go != null) { brand.Cursor = new Cursor(StandardCursorType.Hand); brand.Background = Brushes.Transparent; brand.PointerPressed += (_, e) => { go(); e.Handled = true; }; }
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, VerticalAlignment = VerticalAlignment.Center };
+        var mark = Mark();
+        logoBtn = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Padding = new Thickness(3), Child = mark, Cursor = new Cursor(StandardCursorType.Hand) };
+        var home = logo ?? GoHome ?? OpenTabs;
+        if (home != null) logoBtn.PointerPressed += (_, e) => { home(); e.Handled = true; };
+        brand.Children.Add(logoBtn);
+        brand.Children.Add(Ui.Text("Mega Hub", 30, true));
+        var plus = Ui.Text("+", 30, true, "#FFFFFF"); plus.HorizontalAlignment = HorizontalAlignment.Center; plus.VerticalAlignment = VerticalAlignment.Center; plus.Margin = new Thickness(0, -4, 0, 0);
+        plusBtn = new Border
+        {
+            Width = 44, Height = 44, CornerRadius = new CornerRadius(11), BorderThickness = new Thickness(2), BorderBrush = Ui.B("#7BE08F"),
+            Background = Lin(0, 0, 1, 1, ("#3FA84F", 0), ("#1F6B2E", 1)), Child = plus, Cursor = new Cursor(StandardCursorType.Hand),
+        };
+        if (OpenTabs != null) plusBtn.PointerPressed += (_, e) => { OpenTabs(); e.Handled = true; };
+        brand.Children.Add(plusBtn);
         g.Children.Add(brand);
         var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
         r.Children.Add(Pill(coupled ? "Couch Mode" : "Desktop Mode"));
         if (right != null) r.Children.Add(right);
         Grid.SetColumn(r, 1);
         g.Children.Add(r);
-        return g;
+        bar.Child = g;
+        PaintHeader();
+        return bar;
     }
 }

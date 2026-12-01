@@ -12,7 +12,7 @@ namespace MegaHubPlus;
 public record PickItem(string Name, string Note, string? Image, object? Tag);
 
 // A screen of tiles to choose from: posters (movies/shows) or wide rows (episodes, streams, add-ons). Items can arrive later.
-public class PickView : Grid, IKeyHandler
+public class PickView : Grid, IKeyHandler, ITopAware
 {
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(20) };
     readonly Action back;
@@ -128,6 +128,7 @@ public class PickView : Grid, IKeyHandler
         finally { gate.Release(); }
     }
 
+    public bool AtTop => sel < Cols;
     int Cols => Math.Max(1, (int)((Bounds.Width - 128 + Gap) / (W + Gap)));
 
     void Paint()
