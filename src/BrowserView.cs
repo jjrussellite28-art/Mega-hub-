@@ -141,13 +141,13 @@ public class BrowserView : Grid, IKeyHandler
         web.Failed = m => Avalonia.Threading.Dispatcher.UIThread.Post(() => { note.Text = m; title.Text = m; });
         web.Scope = scope;
         web.Blocked = u => Avalonia.Threading.Dispatcher.UIThread.Post(() => title.Text = "Blocked: that address is outside YouTube (" + (Uri.TryCreate(u, UriKind.Absolute, out var bu) ? bu.Host : u) + ")");
-        if (scoped) web.Accel = (vk, alt) => { if (vk == 0xAC || (alt && vk == 0x24)) Avalonia.Threading.Dispatcher.UIThread.Post(() => OnKey(Key.Home)); };   // Browser Home key or Alt+Home work even while the page has focus
+        if (scoped) web.Accel = (vk, alt) => { if (vk == 0xAC || (alt && (vk == 0x24 || vk == 0x31))) Avalonia.Threading.Dispatcher.UIThread.Post(() => OnKey(Key.Home)); };   // Browser Home key or Alt+Home work even while the page has focus
         Grid.SetRow(web, 2); Children.Add(web);
         title.Text = url;
 
         PcTools.RightClick = false;           // B means Back here
         if (!PcTools.MouseOn) PcTools.ToggleMouse();
-        if (scoped) hints.Set(("A", "Enter", "Click"), ("B", "Esc", "Back"), ("Y", "Y", "Search"), ("LB", "PageUp", "Back page"), ("RB", "PageDown", "Forward"), ("≡", "S", "Home"));
+        if (scoped) hints.Set(("A", "Enter", "Click"), ("B", "Esc", "Back"), ("Y", "Y", "Search"), ("LB", "PageUp", "Back page"), ("RB", "PageDown", "Forward"), ("≡", "Alt+1", "Home"));
         else hints.Set(("A", "Enter", "Click"), ("B", "Esc", "Back"), ("Y", "Y", "Address"), ("LB", "PageUp", "Back page"), ("RB", "PageDown", "Forward"));
         DetachedFromVisualTree += (_, _) => { if (scoped) web.Stop(); PcTools.RightClick = true; if (PcTools.MouseOn) PcTools.ToggleMouse(); };
     }
