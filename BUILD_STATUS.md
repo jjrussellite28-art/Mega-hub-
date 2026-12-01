@@ -283,3 +283,9 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Locked web screens show "Leave: Alt+1 or Start" in the corner of the page for about 4 seconds the first time a page loads.
 - Game Row header: Wi-Fi, Bluetooth and settings buttons are reachable with the controller (Up to the banner, then Left/Right). The globe (VPN) button is gone. They still open the Windows Wi-Fi/Bluetooth pages (may not work in shell mode, see the in-app Wi-Fi/Bluetooth idea).
 - Up-to-banner (controller) now also on: game page, Media list, News, Music, Credits, Codes. Still missing: Settings, Media home, web screens, player.
+
+## Overlay (note 67) - built, untested
+- Guide/PS button (or hold LB+RB+Start 1 s) opens the bar from a game, movie or web screen.
+- Screen dims; game pauses and resumes on close (also after exit/crash, max 10 min).
+- Resume, Home, Switch, Volume (Up/Down), Wi-Fi, Mouse, Settings, Close game (A twice).
+- Needs Windows Game Bar controller shortcut turned off. Setup text for this still to add.
