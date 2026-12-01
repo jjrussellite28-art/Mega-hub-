@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 namespace MegaHubPlus;
 
@@ -25,6 +26,40 @@ internal static class GameRowStyle
 
     // Prefer a Steam hero already cached on this PC before optional providers.
     public static string? WallPath(Game g) => g.HeroPath ?? Sgdb.ArtPath(g) ?? Igdb.ArtPath(g);
+
+    public static double? ArtRatio(string? path)
+    {
+        var size = ArtSize(path);
+        return size is { } pixels ? (double)pixels.Width / pixels.Height : null;
+    }
+
+    static PixelSize? ArtSize(string? path)
+    {
+        if (path == null) return null;
+        try
+        {
+            using var codec = SkiaSharp.SKCodec.Create(path);
+            if (codec is { Info.Width: > 0, Info.Height: > 0 })
+                return new PixelSize(codec.Info.Width, codec.Info.Height);
+        }
+        catch { }
+        return null;
+    }
+
+    // Display-sized images bypass the library's shared full-resolution bitmap cache.
+    public static Bitmap? LoadDisplayArt(string? path, int maxEdge)
+    {
+        if (path == null || ArtSize(path) is not { } size) return null;
+        try
+        {
+            if (size.Width <= maxEdge && size.Height <= maxEdge) return new Bitmap(path);
+            using var stream = File.OpenRead(path);
+            return size.Width >= size.Height
+                ? Bitmap.DecodeToWidth(stream, maxEdge, BitmapInterpolationMode.HighQuality)
+                : Bitmap.DecodeToHeight(stream, maxEdge, BitmapInterpolationMode.HighQuality);
+        }
+        catch { return null; }
+    }
 
     static RadialGradientBrush Radial(double x, double y, double r, string color) => new()
     {

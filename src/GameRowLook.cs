@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 namespace MegaHubPlus;
 
@@ -25,10 +26,11 @@ public class GameRowLook : LookBase
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
     readonly GameRowStyle.Wall[] walls = { new(softEdges: false), new(softEdges: false) };
     readonly Grid atmosphereHost = new();
-    readonly List<Border> cards = new();
+    readonly List<(Border Card, double Ratio)> cards = new();
     GameRowReveal? reveal;
     int front = 1;
-    int request;
+    string? backdropPath;
+    Bitmap? backdrop;
 
     static bool IsFav(AppSettings s, Game g) => s.Favorites.Contains(GameRowStyle.Key(g));
 
@@ -118,17 +120,22 @@ public class GameRowLook : LookBase
         for (int i = 0; i < Games.Length; i++)
         {
             int idx = i; var g = Games[i];
-            var art = S.Shape is TileShape.Wide or TileShape.Retro
-                ? GameLibrary.ArtBrush(g.WideCoverPath, Stretch.Uniform) ?? GameLibrary.ArtBrush(g.HeroPath, Stretch.Uniform)
-                : null;
-            art ??= GameLibrary.ArtBrush(g.CoverPath, Stretch.Uniform);
+            var path = S.Shape is TileShape.Wide or TileShape.Retro
+                ? g.WideCoverPath ?? g.HeroPath ?? g.CoverPath
+                : g.CoverPath;
+            var (width, height) = S.Shape == TileShape.Original
+                ? (GameRowStyle.ArtRatio(path) ?? 0.75, 1.0)
+                : Ui.Size(S.Shape, g);
             var inner = new Grid();
-            if (art == null)
-            {
-                var t = Ui.Text(g.Title, 15, true); t.TextWrapping = TextWrapping.Wrap; t.TextAlignment = TextAlignment.Center;
-                t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(8);
-                inner.Children.Add(t);
-            }
+            var fallback = Ui.Text(g.Title, 15, true);
+            fallback.TextWrapping = TextWrapping.Wrap;
+            fallback.TextAlignment = TextAlignment.Center;
+            fallback.VerticalAlignment = VerticalAlignment.Center;
+            fallback.Margin = new Thickness(8);
+            inner.Children.Add(fallback);
+            var art = new Image { Stretch = Stretch.Uniform };
+            RenderOptions.SetBitmapInterpolationMode(art, BitmapInterpolationMode.HighQuality);
+            inner.Children.Add(art);
             if (IsFav(S, g))
             {
                 var star = Ui.Text("★", 20, true, "#FFD54A");
@@ -140,12 +147,22 @@ public class GameRowLook : LookBase
                 Background = Ui.B("#101B2B"), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
                 BorderBrush = Ui.B("#55A1BBDF"), ClipToBounds = true, Child = inner, Cursor = new Cursor(StandardCursorType.Hand),
             };
-            if (art is ImageBrush ib) { ib.AlignmentY = AlignmentY.Center; }
-            RenderOptions.SetBitmapInterpolationMode(inner, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
-            if (art != null) inner.Background = art;
+            if (path != null)
+            {
+                bool loaded = false;
+                card.EffectiveViewportChanged += (_, e) =>
+                {
+                    bool visible = e.EffectiveViewport.Intersects(new Rect(card.Bounds.Size));
+                    if (visible == loaded) return;
+                    loaded = visible;
+                    art.Source = visible ? GameRowStyle.LoadDisplayArt(path, 960) : null;
+                    fallback.IsVisible = art.Source == null;
+                };
+                card.DetachedFromVisualTree += (_, _) => { art.Source = null; loaded = false; };
+            }
             card.PointerEntered += (_, _) => { Sel = idx; LastSel = idx; reveal?.Select(Games[idx]); };
             card.PointerPressed += (_, e) => { Sel = idx; LastSel = idx; reveal?.Select(Games[idx], true); Open(); e.Handled = true; };
-            cards.Add(card); row.Children.Add(card);
+            cards.Add((card, width / height)); row.Children.Add(card);
         }
         ResizeCards();
     }
@@ -154,11 +171,10 @@ public class GameRowLook : LookBase
     {
         var scale = Math.Clamp(S.GameRowTileSize, 0, 2) switch { 0 => 0.8, 2 => 1.2, _ => 1.0 };
         var height = Math.Clamp((Bounds.Height > 0 ? Bounds.Height * 0.255 : 195) * scale, 82, 330);
-        for (int i = 0; i < cards.Count; i++)
+        foreach (var (card, ratio) in cards)
         {
-            var (w, h) = Ui.Size(S.Shape, Games[i]);
-            cards[i].Width = height * w / h;
-            cards[i].Height = height;
+            card.Width = height * ratio;
+            card.Height = height;
         }
         row.Margin = new Thickness(4, 8, 4, 14);
     }
@@ -173,7 +189,7 @@ public class GameRowLook : LookBase
         }
         empty.IsVisible = false;
         title.Text = g.Title;
-        gameLogo.Source = GameLibrary.LoadBitmap(g.LogoPath);
+        gameLogo.Source = GameRowStyle.LoadDisplayArt(g.LogoPath, 720);
         gameLogo.IsVisible = gameLogo.Source != null;
         title.FontSize = gameLogo.IsVisible ? 20 : Math.Clamp(Bounds.Width * 0.036, 28, 58);
         title.LineHeight = title.FontSize * 1.14;
@@ -182,22 +198,24 @@ public class GameRowLook : LookBase
         for (int i = 0; i < cards.Count; i++)
         {
             bool on = i == Sel;
-            cards[i].BorderBrush = Ui.B(on ? accent : "#55A1BBDF");
-            cards[i].BoxShadow = on ? BoxShadows.Parse("0 0 12 0 " + accent + "66") : default;
+            cards[i].Card.BorderBrush = Ui.B(on ? accent : "#55A1BBDF");
+            cards[i].Card.BoxShadow = on ? BoxShadows.Parse("0 0 12 0 " + accent + "66") : default;
         }
-        if (Sel < cards.Count) cards[Sel].BringIntoView();
+        if (Sel < cards.Count) cards[Sel].Card.BringIntoView();
     }
 
     // the picture behind everything changes after the pause: new layer fades in over the old one
     void PaintBackdrop(Game g)
     {
-        int my = ++request;
         var path = GameRowStyle.WallPath(g);
-        var bmp = GameLibrary.LoadBitmap(path);
-        if (my != request || reveal?.Selected == null) return;
+        if (path != backdropPath)
+        {
+            backdropPath = path;
+            backdrop = GameRowStyle.LoadDisplayArt(path, 3840);
+        }
         int next = 1 - front;
         int fit = S.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : 0;
-        walls[next].Show(bmp, fit, Bounds.Height, true);
+        walls[next].Show(backdrop, fit, Bounds.Height, true);
         walls[front].Opacity = 0;
         front = next;
         var (_, _, ambient) = GameRowStyle.Tone(g);
