@@ -68,7 +68,7 @@ public class TabsView : Grid, IKeyHandler
     {
         double avail = Math.Max(300, Bounds.Width - 128);
         int cols = avail >= 1000 ? Tabs.Length : avail >= 640 ? 4 : 2;
-        double w = Math.Floor((avail - Gap * cols) / cols);   // every card carries a right margin of Gap
+        double w = Math.Floor((avail - Gap * (cols - 1)) / cols);   // cards wrap onto a second row when there are more of them
         foreach (var c in cards) c.Width = w;
         shownCols = cols;
     }
