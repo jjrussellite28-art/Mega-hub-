@@ -93,6 +93,11 @@ Media features and broader store integrations can follow after the first tester 
 ## Later (Jake asked to save for later)
 - Manual games: add any game/emulator by picking its .exe (retro and other launchers), plus extra Steam library folders. Button placement not chosen yet (Settings Games section, the ••• button on home, or both).
 - Epic / GOG games, per-game controller screen, restyle Blades and Wide Home to match the concept images.
+### IPTV backup servers (Media)
+
+- Add a controller-friendly **Switch server** option under Media → IPTV → Settings. Save one primary address and optional provider-supplied backup addresses on the same IPTV profile when they share a login. If an address requires different credentials, save it as a separate profile.
+- Start with manual switching. Validate the backup before making it active. When switching during playback, stop the current stream before opening another. If switching fails, keep the previous address selected and show the error.
+- Reuse the saved login and keep favorites, recent channels, and settings on the IPTV profile. Test with a backup that uses different channel IDs. Match channels where possible and keep any unmatched favorites saved.
 
 ## Stability pass (2026-11-25)
 - Built: safe start screen (after 2 failed starts), settings file repair, logs in %AppData%\MegaHubPlus\logs + "Copy log" button, controller unplug/replug handling, update download checks (size, Windows program, GitHub checksum), smoke test in the GitHub build (app must start and exit cleanly or no release).
