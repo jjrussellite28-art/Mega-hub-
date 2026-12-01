@@ -141,3 +141,4 @@ Only post after these are tested by the owner. A tester should not have to see s
 71. Exclusive-fullscreen games: most "fullscreen" games already show the overlay; for truly exclusive ones, offer a switch (default on) that pauses and minimizes the game while the bar is open, then restores it. Not built.
 72. Game exit: when a launched game closes, Mega Hub + comes to the front on the home screen (safety net, also for shell mode). Not built.
 73. Shell mode lockdown: no Windows visible (taskbar, Start, Windows key); one switch to turn it off; crash restores the desktop; restart PC as last resort. Ctrl+Alt+Del not blocked, not needed. Not built.
+74. Bug: after leaving YouTube (web screen) the controller does nothing until you click with the mouse. Likely the web view keeps keyboard focus. Fix: when a web screen closes, the app window takes focus back. Not built.
