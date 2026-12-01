@@ -4,7 +4,7 @@ A separate design track for Clyde. These captures show the Windows setup wizard 
 
 ## Visual direction
 
-Use a charcoal frame, bright white text, and electric blue for the main action. Use green for completed steps and reserve red for errors. The Mega Hub+ icon and wordmark should be consistent with the Windows app. Keep the current step visible and give each screen one clear primary action.
+Use a charcoal frame, bright white text, and electric blue for the main action. Use green for completed steps and reserve red for errors. Use plain white Mega Hub lettering and a green plus in the installer header. Keep the current step visible and give each screen one clear primary action.
 
 - **Install location** — Show the selected folder, a clear Browse button, and required disk space.
 - **Setup options** — Present the desktop shortcut as a labeled checkbox with a short description.
