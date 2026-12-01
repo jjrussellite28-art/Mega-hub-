@@ -16,6 +16,7 @@ public class MainWindow : Window
     public MainWindow()
     {
         Title = "Mega Hub +";
+        try { Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://MegaHubPlus/Assets/app/megahubplus.png"))); } catch { }
         Width = 1280;
         Height = 720;
         Background = Brushes.Black;

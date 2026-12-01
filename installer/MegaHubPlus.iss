@@ -5,6 +5,7 @@
 #endif
 
 [Setup]
+SetupIconFile=..\src\Assets\app\megahubplus.ico
 AppId={{6C1F2A52-5B1E-4D77-9C0B-0A1B2C3D4E5F}
 AppName={#AppName}
 AppVersion={#AppVersion}
