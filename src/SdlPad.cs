@@ -66,6 +66,7 @@ public sealed unsafe class SdlPad
             if (B(GameControllerButton.B)) buttons |= 0x2000;
             if (B(GameControllerButton.Y)) buttons |= 0x8000;
             if (B(GameControllerButton.X)) buttons |= 0x4000;
+            if (B(GameControllerButton.Guide)) buttons |= 0x0400;
             if (B(GameControllerButton.Leftstick)) buttons |= 0x0040;
             if (B(GameControllerButton.Rightstick)) buttons |= 0x0080;
             if (B(GameControllerButton.Leftshoulder)) buttons |= 0x0100;

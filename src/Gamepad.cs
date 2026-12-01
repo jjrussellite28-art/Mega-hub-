@@ -14,6 +14,19 @@ public class Gamepad
     [DllImport("xinput1_4.dll")]
     static extern int XInputGetState(int user, out XState state);
 
+    // while the overlay is open it takes every key; the rest of the app and anything behind gets nothing
+    public static Func<Key, bool>? Intercept;
+    [DllImport("xinput1_4.dll", EntryPoint = "#100")]
+    static extern int XInputGetStateEx(int user, out XState state);   // the same as XInputGetState, plus the Guide button
+    static bool exFailed;
+    static int GetState(int i, out XState s)
+    {
+        if (!exFailed) { try { return XInputGetStateEx(i, out s); } catch { exFailed = true; } }
+        return XInputGetState(i, out s);
+    }
+    bool guideWas, overlayCombo;
+    DateTime? overlayComboSince;
+
     readonly Action<Key> press;
     readonly Action? emergencyQuit;
     DateTime? comboSince;
@@ -34,7 +47,7 @@ public class Gamepad
 
     public Gamepad(Action<Key> press, Action? emergencyQuit = null)
     {
-        this.press = press;
+        this.press = k => { if (Intercept != null && Intercept(k)) return; press(k); };
         this.emergencyQuit = emergencyQuit;
         timer.Tick += (_, _) => Poll();
         timer.Start();
@@ -52,7 +65,7 @@ public class Gamepad
             // a PlayStation / Nintendo pad that is already in use is read first
             if (Connected && Kind != "Xbox" && sdlPad.TryRead(out var b0, out var lx0)) { Handle(new XState { Buttons = b0, LX = lx0 }); return; }
             for (int i = 0; i < 4; i++)
-                if (XInputGetState(i, out s) == 0) { Connected = true; Kind = "Xbox"; Preset = "Xbox-Series"; Handle(s); return; }
+                if (GetState(i, out s) == 0) { Connected = true; Kind = "Xbox"; Preset = "Xbox-Series"; Handle(s); return; }
             if (sdlPad.TryRead(out var b, out var lx)) { Connected = true; Kind = sdlPad.Kind; Preset = sdlPad.Preset; Handle(new XState { Buttons = b, LX = lx }); return; }
         }
         catch (Exception ex) { AppLog.Write("controller read: " + ex.Message); }
@@ -67,6 +80,16 @@ public class Gamepad
     {
         ushort b = s.Buttons;
         LiveButtons = b; LiveLT = s.LT; LiveRT = s.RT; LiveLX = s.LX; LiveLY = s.LY; LiveRX = s.RX; LiveRY = s.RY;
+        // the overlay: the Guide button, or LB + RB + Start held for a second while you are in another program
+        bool guide = (b & 0x0400) != 0;
+        if (guide && !guideWas) Overlay.Toggle();
+        guideWas = guide;
+        if ((b & 0x0310) == 0x0310 && !Overlay.IsOpen && !Overlay.OurInFront())
+        {
+            overlayComboSince ??= DateTime.UtcNow;
+            if (!overlayCombo && DateTime.UtcNow - overlayComboSince.Value > TimeSpan.FromSeconds(1)) { overlayCombo = true; Overlay.Toggle(); }
+        }
+        else if ((b & 0x0310) != 0x0310) { overlayComboSince = null; overlayCombo = false; }
         // emergency exit: hold Back + Start for 3 seconds
         if ((b & 0x0030) == 0x0030)
         {

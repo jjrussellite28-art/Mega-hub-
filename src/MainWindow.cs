@@ -49,6 +49,10 @@ public class MainWindow : Window
         Hatch.Start(ToggleDesktop);
         Hatch.PadHome = ShowControlCenter;
         GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowLook;
+        Overlay.Freeze = st.OverlayFreeze;
+        void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }
+        Overlay.GoHome = () => { BringFront(); ShowLook(); };
+        Overlay.OpenSettings = () => { BringFront(); ShowSettings(); };
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
         ApplyMode();
         couch = ShellControl.StartedAsShell && !Startup.Smoke;

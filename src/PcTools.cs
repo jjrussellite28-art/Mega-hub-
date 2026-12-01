@@ -83,6 +83,7 @@ public static class PcTools
             bool combo = (b & 0x0040) != 0 && (b & 0x0080) != 0;
             if (combo && !comboWas) ToggleMouse();
             comboWas = combo;
+            if (Overlay.IsOpen) { ReleasePointer(); return; }
             if (!MouseOn || !OurWindowInFront()) { ReleasePointer(); return; }
             LockPointer();
             double x = Curve(Gamepad.LiveLX), y = Curve((short)-Gamepad.LiveLY);
