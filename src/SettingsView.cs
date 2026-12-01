@@ -43,7 +43,11 @@ public class SettingsView : Grid, IKeyHandler
     readonly Action? openCodes;
     readonly Action? toggleDesktop;
     readonly Action? openCredits;
-    readonly TextBlock status = Ui.Text("", 14, false, "#F5C542");
+    readonly TextBlock status = Ui.Text("", 15, true, "#F5C542");
+    readonly Border statusBox = new() { IsVisible = false, CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 10), Margin = new Thickness(0, 8, 0, 0), Background = Ui.B("#E60B1A33"), BorderBrush = Ui.B("#F5C542"), BorderThickness = new Thickness(1) };
+    ScrollViewer? curScroll;
+    double scrollY;
+    int lastCat = -1;
     bool confirmUninstall;
     bool confirmShell;
     // a pop-up list of choices (like Mode in CouchHUD): up/down, A to pick, B to close
@@ -118,6 +122,18 @@ public class SettingsView : Grid, IKeyHandler
         this.toggleDesktop = toggleDesktop;
         this.openCredits = openCredits;
         cat = startCat;
+        statusBox.Child = status;
+        status.TextWrapping = TextWrapping.Wrap;
+        status.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) statusBox.IsVisible = !string.IsNullOrEmpty(status.Text); };
+        // mouse wheel scrolls the list, with a soft tick
+        PointerWheelChanged += (_, e) =>
+        {
+            if (curScroll == null || e.Delta.Y == 0) return;
+            var max = Math.Max(0, curScroll.Extent.Height - curScroll.Viewport.Height);
+            var to = Math.Clamp(curScroll.Offset.Y - e.Delta.Y * 90, 0, max);
+            if (Math.Abs(to - curScroll.Offset.Y) > 0.5) { curScroll.Offset = new Vector(0, to); scrollY = to; Sfx.Move(); }
+            e.Handled = true;
+        };
         this.s = s;
         this.back = back;
         this.applyMode = applyMode;
@@ -255,8 +271,6 @@ public class SettingsView : Grid, IKeyHandler
                 break;
             default:
                 r.Add(new("Controller mouse", PcTools.MouseOn ? "On (click both sticks to turn off)" : "Off (click both sticks to turn on)", () => { PcTools.ToggleMouse(); Build(); }));
-                r.Add(new("NordVPN connect", "", () => { status.Text = PcTools.Vpn(true); Build(); }));
-                r.Add(new("NordVPN disconnect", "", () => { status.Text = PcTools.Vpn(false); Build(); }));
                 r.Add(new("Windows Security quick scan", "", () => { status.Text = PcTools.QuickScan(); Build(); }));
                 r.Add(Pick("Emergency keys (hold 1.5 s to close)", Hatch.KillNames, s.KillKeys, i => { s.KillKeys = i; Hatch.Kill = i; s.Save(); }));
                 r.Add(new("Second screen helper", SecondScreenWindow.Current != null ? "On" : "Off", () => { status.Text = SecondScreenWindow.Toggle((TopLevel.GetTopLevel(this) as Window)!, SecondScreenWindow.Current == null); Build(); }));
@@ -309,7 +323,9 @@ public class SettingsView : Grid, IKeyHandler
 
     void Build()
     {
-        (status.Parent as Panel)?.Children.Remove(status);
+        if (curScroll != null) scrollY = curScroll.Offset.Y;   // keep the place in the list (a click used to jump to the top)
+        if (cat != lastCat) { scrollY = 0; lastCat = cat; status.Text = ""; }   // a message belongs to its own section
+        (statusBox.Parent as Panel)?.Children.Remove(statusBox);
         Children.Clear();
         RowDefinitions.Clear();
         RowDefinitions.Add(new RowDefinition(GridLength.Auto));
@@ -365,6 +381,7 @@ public class SettingsView : Grid, IKeyHandler
         var notes = new List<(string text, string color)>();
         rows = RowsFor(cat, notes);
         ri = Math.Clamp(ri, 0, Math.Max(rows.Count - 1, 0));
+        Border? selRow = null;
         var right = new StackPanel();
         right.Children.Add(Ui.Text(Cats[cat].name, 24, true));
         ((TextBlock)right.Children[0]).Margin = new Thickness(0, 0, 0, 12);
@@ -392,7 +409,7 @@ public class SettingsView : Grid, IKeyHandler
                 BorderBrush = Ui.B(f ? "#4C8DFF" : "#00000000"), BorderThickness = new Thickness(2),
                 Child = g,
             };
-            if (f) rb.BoxShadow = BoxShadows.Parse("0 0 18 1 #664C8DFF");
+            if (f) { rb.BoxShadow = BoxShadows.Parse("0 0 18 1 #664C8DFF"); selRow = rb; }
             rb.PointerPressed += (_, _) => { inRight = true; ri = idx; row.Act?.Invoke(); if (row.Act == null) Build(); };
             right.Children.Add(rb);
         }
@@ -424,13 +441,21 @@ public class SettingsView : Grid, IKeyHandler
             right.Children.Add(osk);
             Avalonia.Threading.Dispatcher.UIThread.Post(() => box.Focus());
         }
-        status.Margin = new Thickness(4, 12, 0, 0);
-        status.TextWrapping = TextWrapping.Wrap;
-        right.Children.Add(status);
         var scroll = new ScrollViewer { Content = right, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
-        Grid.SetColumn(scroll, 1);
-        Grid.SetRow(scroll, 1);
-        body.Children.Add(scroll);
+        curScroll = scroll;
+        // messages sit under the list, always on screen, not at the end of a long list
+        var rightGrid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        rightGrid.Children.Add(scroll);
+        Grid.SetRow(statusBox, 1); rightGrid.Children.Add(statusBox);
+        Grid.SetColumn(rightGrid, 1);
+        Grid.SetRow(rightGrid, 1);
+        body.Children.Add(rightGrid);
+        var keepY = scrollY; var focusRow = selRow;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            scroll.Offset = new Vector(0, keepY);
+            focusRow?.BringIntoView();   // the chosen row is always in view
+        }, Avalonia.Threading.DispatcherPriority.Loaded);
 
         if (browsing)
         {

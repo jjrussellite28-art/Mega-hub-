@@ -289,3 +289,11 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Screen dims; game pauses and resumes on close (also after exit/crash, max 10 min).
 - Resume, Home, Switch, Volume (Up/Down), Wi-Fi, Mouse, Settings, Close game (A twice).
 - Needs Windows Game Bar controller shortcut turned off. Setup text for this still to add.
+
+## Settings fixes (notes 45, 56-59) + focus/mouse/game-exit/setup step - built, untested
+- Settings: NordVPN rows gone; messages show in a bar under the list (always visible) and clear when you change section.
+- Settings: a click keeps your place in the list (no jump to top); the chosen row is kept in view; mouse wheel scrolls with a soft tick.
+- Leaving YouTube: controller works again without a mouse click.
+- Controller mouse: no more upward creep.
+- Quitting a game started by Mega Hub +: comes back to the front on the home screen.
+- Setup has a new "Guide button menu" step (Game Bar and Steam settings to turn off).

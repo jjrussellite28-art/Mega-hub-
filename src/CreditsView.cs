@@ -32,7 +32,7 @@ public class CreditsView : Grid, IKeyHandler, ITopAware
         ("Take-down promise", "If you made Stremio, Trakt, an add-on or anything else used here and you do not want it used this way, message Jake on GitHub (jjrussellite28-art) and it will be removed right away."),
         ("Open-Meteo (CC BY 4.0)", "Weather data and city search. open-meteo.com"),
         ("SteamGridDB and IGDB", "Optional game pictures and descriptions, with your own keys. Pictures belong to their artists and owners."),
-        ("Trademarks", "Steam, Epic Games, GOG, Xbox, PlayStation, Nintendo and NordVPN belong to their owners. Mega Hub + is not affiliated with them. It only reads your installed games and starts programs you installed."),
+        ("Trademarks", "Steam, Epic Games, GOG, Xbox, PlayStation, and Nintendo belong to their owners. Mega Hub + is not affiliated with them. It only reads your installed games and starts programs you installed."),
         ("Licence", "Mega Hub +'s own code is released under GPL-3.0."),
     };
 

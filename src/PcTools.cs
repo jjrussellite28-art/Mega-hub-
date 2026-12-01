@@ -4,7 +4,7 @@ using Avalonia.Threading;
 
 namespace MegaHubPlus;
 
-// Extras from the old MegaHub: controller as mouse, NordVPN on/off, Windows Security quick scan.
+// Extras from the old MegaHub: controller as mouse, Windows Security quick scan.
 public static class PcTools
 {
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
@@ -108,25 +108,6 @@ public static class PcTools
             }
         }
         catch { }
-    }
-
-    // ---- NordVPN (you sign in inside the NordVPN app once; Mega Hub + never sees account details)
-    public static string? NordExe()
-    {
-        foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
-        {
-            var p = Path.Combine(root, "NordVPN", "NordVPN.exe");
-            if (File.Exists(p)) return p;
-        }
-        return null;
-    }
-
-    public static string Vpn(bool connect)
-    {
-        var exe = NordExe();
-        if (exe == null) return "NordVPN is not installed on this PC.";
-        try { Process.Start(new ProcessStartInfo(exe, connect ? "-c" : "-d") { UseShellExecute = true }); return connect ? "Connecting NordVPN..." : "Disconnecting NordVPN..."; }
-        catch (Exception ex) { return "Could not start NordVPN: " + ex.Message; }
     }
 
     // ---- Windows Security quick scan (Microsoft Defender)
