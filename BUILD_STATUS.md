@@ -302,3 +302,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Lockdown switch + exclusive full-screen (notes 71, 73) - built, untested
 - Settings > Power list: "Shell mode: lock Windows key and Alt+Tab" (On/Off, default On).
 - Settings: "Guide button bar: minimize full-screen games" (On/Off, default On). When Windows reports a true exclusive full-screen game, the game is minimized, then paused, while the bar is open; Resume brings it back. Home/Settings/Switch/Close game leave it minimized.
+
+## Web apps on the Apps shelf (notes 62/63) - built, untested
+- Apps: YouTube (locked, full window), Tubi, Pluto TV, Twitch (each locked to its own site, whole window, exit with Alt+1 / Alt+Home / Browser Home / Start), DuckDuckGo (open browser).
+- Placement chosen by me (Apps shelf); tell me if you want them on a Tabs card or in Media instead.
+- Ad frames or sign-in pages on other sites may be blocked by the lock; if a video will not play, tell me which site and I will widen the allowed list.

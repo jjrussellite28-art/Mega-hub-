@@ -24,6 +24,39 @@ public static class YtScope
 }
 
 
+// Web apps that open full window and stay on their own site (no address bar). Exit with Alt+1, Alt+Home, Browser Home or Start.
+public static class SiteScope
+{
+    static readonly (string label, string[] hosts)[] sites =
+    {
+        ("Tubi", new[] { "tubitv.com", "tubi.tv", "tubi.io", "adrise.tv", "tubitvstatic.com", "google.com", "gstatic.com", "doubleclick.net" }),
+        ("Pluto TV", new[] { "pluto.tv", "plutotv.net", "pluto.tv.cdn.cloudflare.net", "google.com", "gstatic.com", "doubleclick.net" }),
+        ("Twitch", new[] { "twitch.tv", "ttvnw.net", "jtvnw.net", "twitchcdn.net", "twitchsvc.net", "twitchapps.com", "google.com", "gstatic.com" }),
+    };
+
+    static int PrimaryCount(string label) => label == "Tubi" ? 2 : label == "Pluto TV" ? 2 : 1;   // the first hosts in each list are the site itself
+
+    public static (string label, Func<string, bool> allows)? For(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) return null;
+        var h = u.Host.ToLowerInvariant();
+        if (h == "youtube.com" || h.EndsWith(".youtube.com")) return ("YouTube", YtScope.Allows);
+        foreach (var (label, hosts) in sites)
+        {
+            if (!hosts.Take(PrimaryCount(label)).Any(d => h == d || h.EndsWith("." + d))) continue;
+            Func<string, bool> allow = x =>
+            {
+                if (x.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase)) return true;
+                if (!Uri.TryCreate(x, UriKind.Absolute, out var v) || v.Scheme != "https") return false;
+                var hh = v.Host.ToLowerInvariant();
+                return hosts.Any(d => hh == d || hh.EndsWith("." + d));
+            };
+            return (label, allow);
+        }
+        return null;
+    }
+}
+
 // The official YouTube player page used for game trailers.
 public static class YtPlayerPage
 {

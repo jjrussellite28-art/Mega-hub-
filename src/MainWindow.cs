@@ -344,7 +344,12 @@ public class MainWindow : Window
 
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 
-    void ShowBrowser(string url) { Content = new BrowserView(st, url, ShowApps, hints); }
+    void ShowBrowser(string url)
+    {
+        var sc = SiteScope.For(url);
+        if (sc.HasValue) Content = new BrowserView(st, url, ShowApps, hints, sc.Value.label, sc.Value.allows, ShowLook);   // locked to its own site, whole window
+        else Content = new BrowserView(st, url, ShowApps, hints);
+    }
 
     // Home from the Library / Poster layouts: the Game Row, without changing your saved choice
     void ShowHome()

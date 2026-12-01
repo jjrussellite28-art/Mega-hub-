@@ -39,7 +39,11 @@ public static class AppLibrary
         var list = new List<AppEntry>();
         EnsureSample();
         list.Add(new AppEntry("Browser", "megahub:browser:https://www.google.com", null, "Built into Mega Hub +", true));
-        list.Add(new AppEntry("YouTube", "megahub:browser:https://www.youtube.com/tv", null, "YouTube for the big screen", true));
+        list.Add(new AppEntry("YouTube", "megahub:browser:https://www.youtube.com", null, "The official site, full window", true));
+        list.Add(new AppEntry("Tubi", "megahub:browser:https://tubitv.com", null, "Free movies and TV, full window", true));
+        list.Add(new AppEntry("Pluto TV", "megahub:browser:https://pluto.tv", null, "Free live TV, full window", true));
+        list.Add(new AppEntry("Twitch", "megahub:browser:https://www.twitch.tv", null, "Live streams, full window", true));
+        list.Add(new AppEntry("DuckDuckGo", "megahub:browser:https://duckduckgo.com", null, "Private web search", true));
         if (DiscordTools.Installed) list.Add(new AppEntry("Discord", DiscordTools.Exe()!, "--processStart Discord.exe", "Chat and voice (the real app)", true));
         else list.Add(new AppEntry("Discord", "megahub:browser:https://discord.com/app", null, "Discord in the built-in browser", true));
         list.Add(new AppEntry("Browser (default)", "https://www.google.com", null, "Opens your own web browser", true));
