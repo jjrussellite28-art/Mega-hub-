@@ -103,3 +103,5 @@ Rule: I do not build or change the app until the owner says build. Every item is
 6. Real name removed from the repo (item 1).
 7. A simple first-run setup that works without any keys, and a clear "known problems" note for testers.
 Only post after these are tested by the owner. A tester should not have to see search or video playback fail on first launch.
+
+48. HEADER (owner, ChatGPT picture): blue textured banner, M icon, green plus tile, pill buttons like Games. Click the green plus = Tabs button; remove the separate Tabs button; controller must reach it. Inside Tabs add an "Apps" entry and a "Home" entry (Home = all your custom stuff). Picture first, then build when told.
