@@ -27,7 +27,7 @@ public class GameRowPage : Grid, IKeyHandler
     string? wallPath;
     WebViewHost? trailer;
     string? trailerUrl;
-    bool trailerStarted;
+    bool trailerStarted, trailerOff;
     Avalonia.Threading.DispatcherTimer? trailerTimer;
     readonly Action backTo;
 
@@ -76,7 +76,11 @@ public class GameRowPage : Grid, IKeyHandler
         });
         var settingsBtn = Button("Settings", false, () => TogglePanel(settingsPanel, infoPanel));
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
-        var trailerBtn = Button("Trailer", false, () => { if (trailerUrl != null) StartTrailer(); else ShowNotice("No trailer found for this game yet."); });
+        var trailerBtn = Button("Trailer", false, () =>
+        {
+            if (trailer != null) { StopTrailer(); return; }   // pressing it again closes the trailer
+            if (trailerUrl != null) StartTrailer(); else ShowNotice("No trailer found for this game yet.");
+        });
         actions.Children.Add(play); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(trailerBtn);
         copy.Children.Add(actions);
 
@@ -255,11 +259,18 @@ public class GameRowPage : Grid, IKeyHandler
     // after about 10 seconds on the page the trailer starts by itself
     void ScheduleTrailer()
     {
-        if (trailerUrl == null || trailerStarted || trailerTimer != null) return;
+        if (trailerUrl == null || trailerStarted || trailerOff || trailerTimer != null) return;
         trailerTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
         trailerTimer.Tick += (_, _) => { trailerTimer?.Stop(); StartTrailer(); };
         trailerTimer.Start();
         DetachedFromVisualTree += (_, _) => { trailerTimer?.Stop(); trailer?.Stop(); };
+    }
+
+    void StopTrailer()
+    {
+        trailerTimer?.Stop(); trailerOff = true;
+        if (trailer != null) { trailer.Stop(); Children.Remove(trailer); trailer = null; }
+        trailerStarted = false;
     }
 
     // The trailer plays in the picture area on the right (a web video cannot sit behind the text on Windows). It keeps playing
@@ -269,7 +280,7 @@ public class GameRowPage : Grid, IKeyHandler
         trailerTimer?.Stop();
         var id = VideoId(trailerUrl);
         if (id == null || trailerStarted) return;
-        trailerStarted = true;
+        trailerStarted = true; trailerOff = false;
         // the same official player page the Guest Browse uses (it gives YouTube a proper web address to check, which avoids error 153)
         string dir;
         try { dir = YtGuestView.PlayerDir(); } catch (Exception ex) { AppLog.Write("trailer: " + ex.Message); trailerStarted = false; ShowNotice("The trailer could not start."); return; }
@@ -293,6 +304,7 @@ public class GameRowPage : Grid, IKeyHandler
         }
         Size(); SizeChanged += (_, _) => Size();
         trailer = web;
+        web.Failed = m => Avalonia.Threading.Dispatcher.UIThread.Post(() => { StopTrailer(); ShowNotice("The trailer could not play. " + m); });
         Children.Add(web);
     }
 

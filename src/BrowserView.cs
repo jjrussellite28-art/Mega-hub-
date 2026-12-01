@@ -125,6 +125,7 @@ public class BrowserView : Grid, IKeyHandler
         title.Margin = new Thickness(16, 0); title.TextTrimming = TextTrimming.CharacterEllipsis; Grid.SetColumn(title, 1); top.Children.Add(title);
         var clock = Ui.Clock(); clock.FontSize = 18; Grid.SetColumn(clock, 2); top.Children.Add(clock);
         Children.Add(top);
+        if (scope != null) top.IsVisible = false;   // official YouTube: the page gets the whole window
 
         addr.Margin = new Thickness(18, 0);
         addr.Children.Add(box);
