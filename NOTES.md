@@ -105,3 +105,4 @@ Rule: I do not build or change the app until the owner says build. Every item is
 Only post after these are tested by the owner. A tester should not have to see search or video playback fail on first launch.
 
 48. HEADER (owner, ChatGPT picture): blue textured banner, M icon, green plus tile, pill buttons like Games. Click the green plus = Tabs button; remove the separate Tabs button; controller must reach it. Inside Tabs add an "Apps" entry and a "Home" entry (Home = all your custom stuff). Picture first, then build when told.
+49. Header agreed (owner loved the picture): app icon replaces the M box, then "Mega Hub", then green plus. Clicking the icon/logo = Home (back to the front page). Plus = Tabs. Tabs on two even shelves of four, Home first, then Apps. Build when owner says build.
