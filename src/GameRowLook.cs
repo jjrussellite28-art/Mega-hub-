@@ -16,7 +16,6 @@ public class GameRowLook : LookBase
     readonly ScrollViewer scroller;
     readonly TextBlock source = Ui.Text("", 15, false, "#D2E3F5");
     readonly TextBlock title = Ui.Text("", 56, true);
-    readonly Border openBtn;
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
     readonly GameRowStyle.Wall[] walls = { new(), new() };
     readonly Grid atmosphereHost = new();
@@ -90,14 +89,7 @@ public class GameRowLook : LookBase
         var summary = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
         source.Margin = new Thickness(0, 0, 0, 8);
         title.TextWrapping = TextWrapping.Wrap; title.LineHeight = 58;
-        openBtn = new Border
-        {
-            Margin = new Thickness(0, 22, 0, 0), Padding = new Thickness(22, 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
-            HorizontalAlignment = HorizontalAlignment.Left, Cursor = new Cursor(StandardCursorType.Hand),
-            Child = Ui.Text("Game actions", 17, true, "#F7FBFF"),
-        };
-        openBtn.PointerPressed += (_, e) => { Open(); e.Handled = true; };
-        summary.Children.Add(source); summary.Children.Add(title); summary.Children.Add(openBtn);
+        summary.Children.Add(source); summary.Children.Add(title);
         empty.IsVisible = false; empty.TextWrapping = TextWrapping.Wrap;
         summary.Children.Add(empty);
         Grid.SetRow(summary, 2);
@@ -143,8 +135,8 @@ public class GameRowLook : LookBase
             if (art is ImageBrush ib) { ib.AlignmentY = AlignmentY.Center; }
             card.Background = art != null ? new SolidColorBrush(Color.Parse("#152A43")) : Ui.B("#152A43");
             if (art != null) inner.Background = art;
-            card.PointerEntered += (_, _) => { Sel = idx; reveal?.Select(Games[idx]); };
-            card.PointerPressed += (_, e) => { Sel = idx; reveal?.Select(Games[idx], true); Open(); e.Handled = true; };
+            card.PointerEntered += (_, _) => { Sel = idx; LastSel = idx; reveal?.Select(Games[idx]); };
+            card.PointerPressed += (_, e) => { Sel = idx; LastSel = idx; reveal?.Select(Games[idx], true); Open(); e.Handled = true; };
             cards.Add(card); row.Children.Add(card);
         }
         ResizeCards();
@@ -162,20 +154,14 @@ public class GameRowLook : LookBase
     {
         if (g == null)
         {
-            title.Text = ""; source.Text = ""; openBtn.IsVisible = false; empty.IsVisible = true;
+            title.Text = ""; source.Text = ""; empty.IsVisible = true;
             return;
         }
-        empty.IsVisible = false; openBtn.IsVisible = true;
+        empty.IsVisible = false;
         title.Text = g.Title;
         title.FontSize = Math.Clamp(Bounds.Width * 0.045, 34, 72); title.LineHeight = title.FontSize * 1.03;
         source.Text = g.AppId != null ? "Steam" : g.Folder != null && g.Folder.Contains("Epic", StringComparison.OrdinalIgnoreCase) ? "Epic Games" : g.Exe != null ? "Added by you" : "";
-        var (accent, light, _) = GameRowStyle.Tone(g);
-        openBtn.BorderBrush = Ui.B(accent);
-        openBtn.Background = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-            GradientStops = new GradientStops { new GradientStop(Color.Parse(light), 0), new GradientStop(Color.Parse("#152934"), 1) },
-        };
+        var (accent, _, _) = GameRowStyle.Tone(g);
         for (int i = 0; i < cards.Count; i++)
         {
             bool on = i == Sel;
@@ -218,7 +204,7 @@ public class GameRowLook : LookBase
         if (!S.Favorites.Remove(k)) S.Favorites.Add(k);
         S.Save();
         Games = GameLibrary.Games.OrderBy(x => IsFav(S, x) ? 0 : 1).ToArray();
-        Sel = Math.Max(0, Array.IndexOf(Games, g));
+        Sel = Math.Max(0, Array.IndexOf(Games, g)); LastSel = Sel;
         BuildCards();
         PaintSelection(Games[Sel]);
     }
@@ -229,8 +215,8 @@ public class GameRowLook : LookBase
         if (key == Key.X) { OpenApps?.Invoke(); return; }
         if (key == Key.PageUp || key == Key.PageDown || key == Key.T) { ShowTabs?.Invoke(); return; }
         if (Games.Length == 0) return;
-        if (key == Key.Right && Sel < Games.Length - 1) { Sel++; reveal?.Select(Games[Sel]); }
-        else if (key == Key.Left && Sel > 0) { Sel--; reveal?.Select(Games[Sel]); }
+        if (key == Key.Right && Sel < Games.Length - 1) { Sel++; LastSel = Sel; reveal?.Select(Games[Sel]); }
+        else if (key == Key.Left && Sel > 0) { Sel--; LastSel = Sel; reveal?.Select(Games[Sel]); }
         else if (key == Key.Enter || key == Key.Space) Open();
         else if (key == Key.Y) ToggleFavorite();
     }

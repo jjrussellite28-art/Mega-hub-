@@ -22,8 +22,16 @@ class WebViewHost : NativeControlHost
     public string Url { get; private set; }
     public Action<string>? Changed;
     public Action<string>? Failed;
+    // optional: keep navigation inside a set of sites, a separate profile folder, extra engine switches, a hook to set things up before the first page
+    public Func<string, bool>? Scope;
+    public Action<string>? Blocked;
+    public Action<uint, bool>? Accel;
+    public Action<CoreWebView2>? Ready;
+    readonly string folder, args;
 
-    public WebViewHost(string url) { start = url; Url = url; }
+    public WebViewHost(string url, string folder = "webview", string args = "") { start = url; Url = url; this.folder = folder; this.args = args; }
+
+    public void Stop() { try { Web?.Navigate("about:blank"); } catch { } }
 
     public CoreWebView2? Web => ctl?.CoreWebView2;
 
@@ -46,16 +54,19 @@ class WebViewHost : NativeControlHost
     {
         try
         {
-            var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "webview");
-            var env = await CoreWebView2Environment.CreateAsync(null, data);
+            var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", folder);
+            var env = await CoreWebView2Environment.CreateAsync(null, data, args.Length > 0 ? new CoreWebView2EnvironmentOptions(args) : null);
             ctl = await env.CreateCoreWebView2ControllerAsync(child);
             Resize();
             ctl.IsVisible = true;
             var w = ctl.CoreWebView2;
             w.Settings.AreDevToolsEnabled = false;
             w.SourceChanged += (_, _) => { Url = w.Source; Changed?.Invoke(w.Source); };
-            w.NewWindowRequested += (_, e) => { e.Handled = true; w.Navigate(e.Uri); };   // stay in this one view
-            w.Navigate(start);
+            w.NewWindowRequested += (_, e) => { e.Handled = true; if (Scope != null && !Scope(e.Uri)) { Blocked?.Invoke(e.Uri); return; } w.Navigate(e.Uri); };   // stay in this one view
+            w.NavigationStarting += (_, e) => { if (Scope != null && !Scope(e.Uri)) { e.Cancel = true; Blocked?.Invoke(e.Uri); } };
+            ctl.AcceleratorKeyPressed += (_, e) => { if (Accel != null && e.KeyEventKind is CoreWebView2KeyEventKind.KeyDown or CoreWebView2KeyEventKind.SystemKeyDown) Accel(e.VirtualKey, e.KeyEventKind == CoreWebView2KeyEventKind.SystemKeyDown); };
+            Ready?.Invoke(w);
+            if (start.Length > 0) w.Navigate(start);
         }
         catch (Exception ex)
         {
@@ -101,14 +112,16 @@ public class BrowserView : Grid, IKeyHandler
     readonly StackPanel addr = new() { IsVisible = false };
     readonly TextBox box = new() { FontSize = 18, Watermark = "Type a web address or what to search for, then Enter", Margin = new Thickness(0, 6, 0, 0) };
     OskPanel? osk;
+    readonly Action? home;
+    readonly bool scoped;
 
-    public BrowserView(AppSettings s, string url, Action close, HintBar hints)
+    public BrowserView(AppSettings s, string url, Action close, HintBar hints, string label = "Browser", Func<string, bool>? scope = null, Action? home = null)
     {
-        this.close = close;
+        this.close = close; this.home = home; scoped = scope != null;
         Background = Ui.B("#07111E");
         RowDefinitions = new RowDefinitions("Auto,Auto,*");
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(18, 10) };
-        top.Children.Add(Ui.Text("Browser", 20, true));
+        top.Children.Add(Ui.Text(label, 20, true));
         title.Margin = new Thickness(16, 0); title.TextTrimming = TextTrimming.CharacterEllipsis; Grid.SetColumn(title, 1); top.Children.Add(title);
         var clock = Ui.Clock(); clock.FontSize = 18; Grid.SetColumn(clock, 2); top.Children.Add(clock);
         Children.Add(top);
@@ -125,13 +138,17 @@ public class BrowserView : Grid, IKeyHandler
         web = new WebViewHost(url);
         web.Changed = u => Avalonia.Threading.Dispatcher.UIThread.Post(() => title.Text = u);
         web.Failed = m => Avalonia.Threading.Dispatcher.UIThread.Post(() => { note.Text = m; title.Text = m; });
+        web.Scope = scope;
+        web.Blocked = u => Avalonia.Threading.Dispatcher.UIThread.Post(() => title.Text = "Blocked: that address is outside YouTube (" + (Uri.TryCreate(u, UriKind.Absolute, out var bu) ? bu.Host : u) + ")");
+        if (scoped) web.Accel = (vk, alt) => { if (vk == 0xAC || (alt && vk == 0x24)) Avalonia.Threading.Dispatcher.UIThread.Post(() => OnKey(Key.Home)); };   // Browser Home key or Alt+Home work even while the page has focus
         Grid.SetRow(web, 2); Children.Add(web);
         title.Text = url;
 
         PcTools.RightClick = false;           // B means Back here
         if (!PcTools.MouseOn) PcTools.ToggleMouse();
-        hints.Set(("A", "Enter", "Click"), ("B", "Esc", "Back"), ("Y", "Y", "Address"), ("LB", "PageUp", "Back page"), ("RB", "PageDown", "Forward"));
-        DetachedFromVisualTree += (_, _) => { PcTools.RightClick = true; if (PcTools.MouseOn) PcTools.ToggleMouse(); };
+        if (scoped) hints.Set(("A", "Enter", "Click"), ("B", "Esc", "Back"), ("Y", "Y", "Search"), ("LB", "PageUp", "Back page"), ("RB", "PageDown", "Forward"), ("≡", "S", "Home"));
+        else hints.Set(("A", "Enter", "Click"), ("B", "Esc", "Back"), ("Y", "Y", "Address"), ("LB", "PageUp", "Back page"), ("RB", "PageDown", "Forward"));
+        DetachedFromVisualTree += (_, _) => { if (scoped) web.Stop(); PcTools.RightClick = true; if (PcTools.MouseOn) PcTools.ToggleMouse(); };
     }
 
     void OpenAddr()
@@ -151,7 +168,14 @@ public class BrowserView : Grid, IKeyHandler
         if (!PcTools.MouseOn) PcTools.ToggleMouse();
     }
 
-    void Commit() { var t = box.Text ?? ""; CloseAddr(); web.Go(t); }
+    void Commit()
+    {
+        var t = box.Text ?? ""; CloseAddr();
+        if (scoped) { if (t.Trim().Length > 0) web.Web?.Navigate("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(t.Trim())); }
+        else web.Go(t);
+    }
+
+    void Leave(Action? to) { if (scoped) web.Stop(); (to ?? close)(); }
 
     public void OnKey(Key key)
     {
@@ -159,13 +183,14 @@ public class BrowserView : Grid, IKeyHandler
         var w = web.Web;
         switch (key)
         {
-            case Key.Escape: if (w != null && w.CanGoBack) w.GoBack(); else close(); break;
+            case Key.Escape: if (w != null && w.CanGoBack) w.GoBack(); else Leave(null); break;
+            case Key.Home: if (scoped) Leave(home); break;
             case Key.Y: OpenAddr(); break;
             case Key.PageUp: if (w != null && w.CanGoBack) w.GoBack(); break;
             case Key.PageDown: if (w != null && w.CanGoForward) w.GoForward(); break;
             case Key.Down: _ = w?.ExecuteScriptAsync("window.scrollBy(0,260)"); break;
             case Key.Up: _ = w?.ExecuteScriptAsync("window.scrollBy(0,-260)"); break;
-            case Key.S: close(); break;
+            case Key.S: if (scoped) Leave(home); else close(); break;
         }
     }
 }

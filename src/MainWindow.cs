@@ -253,7 +253,9 @@ public class MainWindow : Window
             case 2: Content = StoresScreen.Create(st, ShowTabsScreen, c => Content = c, hints); return true;
             case 3: Content = FriendsScreen.Create(st, ShowTabsScreen, c => Content = c, hints, u => Content = new BrowserView(st, u, ShowTabsScreen, hints)); return true;
             case 4: Content = new NewsView(st, ShowTabsScreen, hints); return true;
-            case 5: Content = YouTubeScreen.Create(st, ShowTabsScreen, (u, n) => PlayMedia(u, n, ShowYouTube), hints, u => Content = new BrowserView(st, u, ShowYouTube, hints), c => Content = c); return true;
+            case 5: Content = YouTubeScreen.Create(st, ShowTabsScreen, (u, n) => PlayMedia(u, n, ShowYouTube), hints, u => Content = new BrowserView(st, u, ShowYouTube, hints), c => Content = c,
+                () => Content = new BrowserView(st, "https://www.youtube.com", ShowYouTube, hints, "YouTube", YtScope.Allows, ShowLook),
+                () => Content = new YtGuestView(st, ShowYouTube, ShowLook, u => Content = new BrowserView(st, u, ShowYouTube, hints, "YouTube", YtScope.Allows, ShowLook), hints)); return true;
             case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
         }
         return false;
