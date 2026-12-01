@@ -87,6 +87,7 @@ Rule: I do not build or change the app until the owner says build. Every item is
 39. NOTE: add a notification bell (top bar). Placement and what it shows: ask the owner before building.
 40. NOTE: make a better setup screen (first-run). Do a picture first and agree it before building. Nothing built now.
 41. NOTE: make our own overlay (the Home/menu over a running game) so the Windows Game Bar can be turned off or disabled. Goes with item 14 (Game Bar off switch in setup and Settings). Answered: the owner does not use Game Bar for anything and dislikes it, so our overlay only needs the Home menu. Nothing built now.
+42. Games row: the big background picture should change as soon as a game is highlighted (like the PS5), not only after a click. Cause found: GameRowReveal waits 2 seconds before the background changes (kept calm while flicking through games). Fix when told to build: change it right away with the existing fade, or a very short wait (about 0.15 s). Mouse hover already changes the title; check hover also changes the picture.
 
 ## Before the Reddit tester post (must be fixed first, in this order)
 1. Search works everywhere (item 24).
