@@ -24,6 +24,11 @@ public static class PcTools
     {
         try { if (GetWindowRect(GetForegroundWindow(), out var r)) { ClipCursor(ref r); clipped = true; } } catch { }
     }
+    // when the controller mouse is switched on, the pointer jumps to the middle of the Mega Hub + window so you can see it
+    static void CenterPointer()
+    {
+        try { var h = GetForegroundWindow(); if (OurWindowInFront() && GetWindowRect(h, out var r)) SetCursorPos((r.L + r.R) / 2, (r.T + r.B) / 2); } catch { }
+    }
     public static void ReleasePointer()
     {
         if (!clipped) return;
@@ -57,7 +62,7 @@ public static class PcTools
     public static void ToggleMouse()
     {
         MouseOn = !MouseOn;
-        if (!MouseOn) ReleasePointer();
+        if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
         Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right stick scrolls, A click, B right-click). Click both sticks to turn off." : "Controller mouse OFF");
     }
