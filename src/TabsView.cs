@@ -15,9 +15,6 @@ public class TabsView : Grid, IKeyHandler
     readonly List<Border> cards = new();
     int sel, shownCols = 7;
     readonly WrapPanel wrap;
-    Border summary = new();
-    readonly TextBlock sumTitle = Ui.Text("", 40, true);
-    readonly TextBlock sumNote = Ui.Text("", 18, false, "#BFD3E8");
     readonly TextBlock notice = Ui.Text("", 16, false, "#FFD0A0");
 
     static readonly (string name, string note, string glyph)[] Tabs =
@@ -56,17 +53,8 @@ public class TabsView : Grid, IKeyHandler
             card.PointerEntered += (_, _) => { sel = idx; Paint(); };
             cards.Add(card); wrap.Children.Add(card);
         }
-        // the big summary under the row: what the lit card leads to
-        sumTitle.TextWrapping = TextWrapping.Wrap;
-        sumNote.TextWrapping = TextWrapping.Wrap; sumNote.MaxWidth = 640;
-        var sumText = new StackPanel(); sumText.Children.Add(sumTitle); sumText.Children.Add(sumNote);
-        summary = new Border
-        {
-            Margin = new Thickness(0, 4, 0, 0), Padding = new Thickness(30, 24), CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1),
-            BorderBrush = Ui.B("#553D607B"), Background = Ui.Grad("#D9142842", "#D60B1828"), Child = sumText,
-        };
         notice.Margin = new Thickness(4, 6, 0, 0);
-        var below = new StackPanel(); below.Children.Add(wrap); below.Children.Add(summary); below.Children.Add(notice);
+        var below = new StackPanel(); below.Children.Add(wrap); below.Children.Add(notice);
         Grid.SetRow(below, 2); page.Children.Add(below);
         Children.Add(page);
         SizeChanged += (_, _) => ArrangeCards();
@@ -80,7 +68,7 @@ public class TabsView : Grid, IKeyHandler
     {
         double avail = Math.Max(300, Bounds.Width - 128);
         int cols = avail >= 1000 ? Tabs.Length : avail >= 640 ? 4 : 2;
-        double w = Math.Floor((avail - Gap * (cols - 1)) / cols);
+        double w = Math.Floor((avail - Gap * cols) / cols);   // every card carries a right margin of Gap
         foreach (var c in cards) c.Width = w;
         shownCols = cols;
     }
@@ -101,7 +89,7 @@ public class TabsView : Grid, IKeyHandler
             cards[i].BorderBrush = Ui.B(on ? "#79BDFF" : "#6641617F");
             cards[i].BoxShadow = on ? BoxShadows.Parse("0 0 18 1 #409AFF55") : default;
         }
-        sumTitle.Text = Tabs[sel].name; sumNote.Text = Tabs[sel].note;
+
     }
 
     public void OnKey(Key key)
