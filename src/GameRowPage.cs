@@ -270,10 +270,18 @@ public class GameRowPage : Grid, IKeyHandler
         var id = VideoId(trailerUrl);
         if (id == null || trailerStarted) return;
         trailerStarted = true;
-        var web = new WebViewHost("https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=" + id, "webview-yt-guest", "--autoplay-policy=no-user-gesture-required")
+        // the same official player page the Guest Browse uses (it gives YouTube a proper web address to check, which avoids error 153)
+        string dir;
+        try { dir = YtGuestView.PlayerDir(); } catch (Exception ex) { AppLog.Write("trailer: " + ex.Message); trailerStarted = false; ShowNotice("The trailer could not start."); return; }
+        var web = new WebViewHost("", "webview-yt-guest", "--autoplay-policy=no-user-gesture-required")
         {
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
-            Scope = u => u.StartsWith("https://www.youtube-nocookie.com/") || u.StartsWith("https://www.youtube.com/") || u.StartsWith("about:") || u.Contains("google") || u.Contains("gstatic") || u.Contains("ytimg") || u.Contains("googlevideo"),
+            Scope = u => u.StartsWith("https://mhp.local/") || u.StartsWith("https://www.youtube-nocookie.com/") || u.StartsWith("https://www.youtube.com/") || u.StartsWith("about:") || u.Contains("google") || u.Contains("gstatic") || u.Contains("ytimg") || u.Contains("googlevideo"),
+            Ready = w =>
+            {
+                w.SetVirtualHostNameToFolderMapping("mhp.local", dir, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+                w.Navigate("https://mhp.local/player.html?v=" + id);
+            },
         };
         // keys pressed while the video has focus still work (Esc leaves the page)
         web.Accel = (vk, _) => { if (vk == 0x1B) Avalonia.Threading.Dispatcher.UIThread.Post(() => OnKey(Key.Escape)); };

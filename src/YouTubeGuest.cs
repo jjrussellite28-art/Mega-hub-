@@ -182,7 +182,7 @@ public class YtGuestView : Grid, IKeyHandler
     }
 
     // ---- playing: the official embedded player (its own controls and ads), nothing is blocked or skipped ----
-    static string PlayerDir()
+    internal static string PlayerDir()
     {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "ytplayer");
         Directory.CreateDirectory(dir);
