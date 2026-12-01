@@ -34,6 +34,7 @@ public class AppSettings
     public LookKind? Look { get; set; }
     public TileShape Shape { get; set; } = TileShape.Short;
     public int GameRowTileSize { get; set; } = 1;
+    public bool GameRowUseTextTitles { get; set; }
     public WallFit Wall { get; set; } = WallFit.Fill;
     // false = App mode (normal window). true = Shell mode (full screen, always on top). Switch any time.
     public bool ShellMode { get; set; }

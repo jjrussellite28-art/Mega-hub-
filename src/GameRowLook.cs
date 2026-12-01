@@ -20,7 +20,7 @@ public class GameRowLook : LookBase
     readonly Image gameLogo = new()
     {
         Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-        HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 360, MaxHeight = 96,
+        HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 520, MaxHeight = 140,
         Margin = new Thickness(0, 0, 0, 6), IsVisible = false, IsHitTestVisible = false,
     };
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
@@ -189,9 +189,11 @@ public class GameRowLook : LookBase
         }
         empty.IsVisible = false;
         title.Text = g.Title;
-        gameLogo.Source = GameRowStyle.LoadDisplayArt(g.LogoPath, 720);
+        gameLogo.Source = S.GameRowUseTextTitles ? null : GameRowStyle.LoadDisplayArt(g.LogoPath, 1080);
         gameLogo.IsVisible = gameLogo.Source != null;
-        title.FontSize = gameLogo.IsVisible ? 20 : Math.Clamp(Bounds.Width * 0.036, 28, 58);
+        title.IsVisible = !gameLogo.IsVisible;
+        title.FontSize = Math.Clamp(Bounds.Width * 0.036, 28, 58);
+        Avalonia.Automation.AutomationProperties.SetName(gameLogo, g.Title);
         title.LineHeight = title.FontSize * 1.14;
         source.Text = g.Source ?? (g.AppId != null ? "Steam" : g.Exe != null ? "Added by you" : "");
         var (accent, _, _) = GameRowStyle.Tone(g);
