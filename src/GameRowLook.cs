@@ -52,7 +52,8 @@ public class GameRowLook : LookBase, ITopAware
             Cursor = new Cursor(StandardCursorType.Hand),
         };
         gear.PointerPressed += (_, e) => { OpenSettings?.Invoke(); e.Handled = true; };
-        foreach (var (glyph, uri, wifi) in new[] { ("\uE701", "ms-settings:network-wifi", true), ("\uE702", "ms-settings:bluetooth", false), ("\uE774", "ms-settings:network-vpn", false) })
+        var headerItems = new List<(Border, Action)>();
+        foreach (var (glyph, uri, wifi) in new[] { ("\uE701", "ms-settings:network-wifi", true), ("\uE702", "ms-settings:bluetooth", false) })
         {
             bool online = !wifi || System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
             var ic = new Border
@@ -62,7 +63,9 @@ public class GameRowLook : LookBase, ITopAware
                 Cursor = new Cursor(StandardCursorType.Hand),
             };
             var u = uri;
-            ic.PointerPressed += (_, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u) { UseShellExecute = true }); } catch { } e.Handled = true; };
+            Action openIt = () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u) { UseShellExecute = true }); } catch { } };
+            ic.PointerPressed += (_, e) => { openIt(); e.Handled = true; };
+            headerItems.Add((ic, openIt));
             right.Children.Add(ic);
         }
         var appsBtn = GameRowStyle.Pill("Apps  (X)");
@@ -73,6 +76,8 @@ public class GameRowLook : LookBase, ITopAware
         tabsBtn.PointerPressed += (_, e) => { ShowTabs?.Invoke(); e.Handled = true; };
         right.Children.Add(gear);
         var header = GameRowStyle.Header(s.ShellMode, right);
+        foreach (var (hb, ha) in headerItems) GameRowStyle.AddHeaderItem(hb, ha);
+        GameRowStyle.AddHeaderItem(gear, () => OpenSettings?.Invoke());
         page.Children.Add(header);
 
         // the row of covers

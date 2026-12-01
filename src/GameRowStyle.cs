@@ -184,22 +184,43 @@ internal static class GameRowStyle
     public static Action? GoHome;
 
     static Border? logoBtn, plusBtn;
-    static int headerFocus = -1;   // -1 = not in the header, 0 = logo, 1 = green plus
+    static Action? homeAct;
+    static readonly List<(Border box, Action act)> extras = new();
+    static int headerFocus = -1;   // -1 = not in the header, 0 = logo, 1 = green plus, 2... = buttons on the right
+
+    // a screen can put its own buttons (Wi-Fi, settings...) into the header's controller path
+    public static void AddHeaderItem(Border box, Action act) => extras.Add((box, act));
+
+    static List<(Border box, Action act)> HeaderItems()
+    {
+        var l = new List<(Border, Action)>();
+        if (logoBtn != null) l.Add((logoBtn, () => (homeAct ?? OpenTabs)?.Invoke()));
+        if (plusBtn != null) l.Add((plusBtn, () => OpenTabs?.Invoke()));
+        l.AddRange(extras);
+        return l;
+    }
 
     static void PaintHeader()
     {
-        if (logoBtn != null) { logoBtn.BorderBrush = headerFocus == 0 ? Brushes.White : Brushes.Transparent; logoBtn.Background = headerFocus == 0 ? Ui.B("#44FFFFFF") : Brushes.Transparent; }
-        if (plusBtn != null) { plusBtn.BorderBrush = headerFocus == 1 ? Brushes.White : Ui.B("#7BE08F"); plusBtn.BoxShadow = headerFocus == 1 ? BoxShadows.Parse("0 0 22 4 #FFFFFFAA") : BoxShadows.Parse("0 0 16 1 #553DDC84"); }
+        var items = HeaderItems();
+        for (int i = 0; i < items.Count; i++)
+        {
+            bool on = i == headerFocus; var bx = items[i].box;
+            if (bx == logoBtn) { bx.BorderBrush = on ? Brushes.White : Brushes.Transparent; bx.Background = on ? Ui.B("#44FFFFFF") : Brushes.Transparent; }
+            else if (bx == plusBtn) { bx.BorderBrush = on ? Brushes.White : Ui.B("#7BE08F"); bx.BoxShadow = on ? BoxShadows.Parse("0 0 22 4 #FFFFFFAA") : BoxShadows.Parse("0 0 16 1 #553DDC84"); }
+            else { bx.BorderBrush = on ? Brushes.White : Ui.B("#558BC4FF"); bx.BorderThickness = new Thickness(on ? 3 : 1); bx.BoxShadow = on ? BoxShadows.Parse("0 0 18 3 #FFFFFFAA") : default; }
+        }
     }
 
-    // Controller and keyboard: Up from the top row enters the header, Left/Right pick the logo or the plus, A/Enter opens it, Down or B leaves.
+    // Controller and keyboard: Up from the top row enters the header, Left/Right move along it, A/Enter opens, Down or B leaves.
     public static bool HeaderKey(Avalonia.Input.Key k, object? content)
     {
         if (headerFocus >= 0)
         {
-            if (k == Avalonia.Input.Key.Left) headerFocus = 0;
-            else if (k == Avalonia.Input.Key.Right) headerFocus = 1;
-            else if (k == Avalonia.Input.Key.Enter || k == Avalonia.Input.Key.Space) { var f = headerFocus; headerFocus = -1; PaintHeader(); (f == 0 ? (GoHome ?? OpenTabs) : OpenTabs)?.Invoke(); return true; }
+            var items = HeaderItems();
+            if (k == Avalonia.Input.Key.Left) headerFocus = Math.Max(0, headerFocus - 1);
+            else if (k == Avalonia.Input.Key.Right) headerFocus = Math.Min(items.Count - 1, headerFocus + 1);
+            else if (k == Avalonia.Input.Key.Enter || k == Avalonia.Input.Key.Space) { var f = headerFocus; headerFocus = -1; PaintHeader(); if (f < items.Count) items[f].act(); return true; }
             else if (k == Avalonia.Input.Key.Down || k == Avalonia.Input.Key.Escape || k == Avalonia.Input.Key.Back) headerFocus = -1;
             else return false;
             PaintHeader();
@@ -212,7 +233,7 @@ internal static class GameRowStyle
     // The top banner: logo (Home), name, green plus (Tabs), then mode pill and whatever the screen puts on the right.
     public static Control Header(bool coupled, Control? right, Action? logo = null)
     {
-        headerFocus = -1;
+        headerFocus = -1; extras.Clear();
         var bar = new Border
         {
             CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1.5), BorderBrush = Ui.B("#668BC4FF"),
@@ -224,6 +245,7 @@ internal static class GameRowStyle
         var mark = Mark();
         logoBtn = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Padding = new Thickness(3), Child = mark, Cursor = new Cursor(StandardCursorType.Hand) };
         var home = logo ?? GoHome ?? OpenTabs;
+        homeAct = home;
         if (home != null) logoBtn.PointerPressed += (_, e) => { home(); e.Handled = true; };
         brand.Children.Add(logoBtn);
         brand.Children.Add(Ui.Text("Mega Hub", 30, true));

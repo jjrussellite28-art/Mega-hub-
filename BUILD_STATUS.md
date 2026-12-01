@@ -280,3 +280,5 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Controller mouse stays inside the Mega Hub + window (cannot reach the second monitor). Turning the mouse off, leaving the app, or quitting frees it. Check: with two monitors, push the stick toward the other screen.
 - Controller mouse ON: the pointer jumps to the middle of the Mega Hub + window and stays inside it. Controller mouse OFF: your real mouse moves freely, also onto the other monitor.
 - Leaving YouTube (and other locked sites) from the keyboard: Alt+1 (easy), Alt+Home, or Browser Home key; controller Start. The hint bar shows Alt+1 Home. Bare number keys are not used because they would be typed into search boxes.
+- Locked web screens show "Leave: Alt+1 or Start" in the corner of the page for about 4 seconds the first time a page loads.
+- Game Row header: Wi-Fi, Bluetooth and settings buttons are reachable with the controller (Up to the banner, then Left/Right). The globe (VPN) button is gone. They still open the Windows Wi-Fi/Bluetooth pages (may not work in shell mode, see the in-app Wi-Fi/Bluetooth idea).

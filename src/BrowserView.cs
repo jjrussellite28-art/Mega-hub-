@@ -142,6 +142,19 @@ public class BrowserView : Grid, IKeyHandler
         web.Scope = scope;
         web.Blocked = u => Avalonia.Threading.Dispatcher.UIThread.Post(() => title.Text = "Blocked: that address is outside YouTube (" + (Uri.TryCreate(u, UriKind.Absolute, out var bu) ? bu.Host : u) + ")");
         if (scoped) web.Accel = (vk, alt) => { if (vk == 0xAC || (alt && (vk == 0x24 || vk == 0x31))) Avalonia.Threading.Dispatcher.UIThread.Post(() => OnKey(Key.Home)); };   // Browser Home key or Alt+Home work even while the page has focus
+        if (scoped)
+        {
+            // a short reminder in the corner of the page for the first few seconds: how to leave
+            web.Ready = w =>
+            {
+                bool shown = false;
+                w.NavigationCompleted += (_, _) =>
+                {
+                    if (shown) return; shown = true;
+                    _ = w.ExecuteScriptAsync("(function(){var d=document.createElement('div');d.textContent='Leave: Alt+1  or  Start (≡) on the controller';d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147483647;background:rgba(10,20,40,.92);color:#fff;font:600 16px Segoe UI,Arial;padding:10px 16px;border-radius:10px;border:1px solid #6EBCFF;transition:opacity .6s';document.body.appendChild(d);setTimeout(function(){d.style.opacity=0},4000);setTimeout(function(){d.remove()},4800)})()");
+                };
+            };
+        }
         Grid.SetRow(web, 2); Children.Add(web);
         title.Text = url;
 
