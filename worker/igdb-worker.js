@@ -21,18 +21,28 @@ async function token(env, ctx) {
 const img = (id, size) => id ? "https://images.igdb.com/igdb/image/upload/t_" + size + "/" + id + ".jpg" : null;
 
 async function one(name, env, ctx) {
-  const key = new Request("https://cache.local/game/" + encodeURIComponent(name.toLowerCase()));
+  const key = new Request("https://cache.local/game2/" + encodeURIComponent(name.toLowerCase()));
   const hit = await caches.default.match(key);
   if (hit) return await hit.json();
   const t = await token(env, ctx);
   const safe = name.replace(/["\\]/g, " ");
-  const r = await fetch("https://api.igdb.com/v4/games", {
-    method: "POST",
-    headers: { "Client-ID": env.TWITCH_CLIENT_ID, "Authorization": "Bearer " + t, "Accept": "application/json" },
-    body: 'search "' + safe + '"; fields name,summary,first_release_date,genres.name,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,artworks.image_id,screenshots.image_id,cover.image_id,videos.video_id; limit 1;',
-  });
-  if (!r.ok) throw new Error("igdb " + r.status);
-  const a = await r.json();
+  const fields = "fields name,summary,first_release_date,total_rating_count,genres.name,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,artworks.image_id,screenshots.image_id,cover.image_id,videos.video_id;";
+  const q = async body => {
+    const r = await fetch("https://api.igdb.com/v4/games", {
+      method: "POST",
+      headers: { "Client-ID": env.TWITCH_CLIENT_ID, "Authorization": "Bearer " + t, "Accept": "application/json" },
+      body,
+    });
+    if (!r.ok) throw new Error("igdb " + r.status);
+    return await r.json();
+  };
+  const pop = g => g.total_rating_count || 0;
+  // 1) exact name (any letter case), most popular first; 2) otherwise a search, take the most popular of the first 8
+  let a = await q(fields + ' where name ~ "' + safe + '"; sort total_rating_count desc; limit 5;');
+  if (!a.length) {
+    a = await q('search "' + safe + '"; ' + fields + ' limit 8;');
+    a.sort((x, y) => pop(y) - pop(x));
+  }
   let out = null;
   if (a.length) {
     const d = a[0], ic = d.involved_companies || [];
