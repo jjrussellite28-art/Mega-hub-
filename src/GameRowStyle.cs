@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -167,12 +168,17 @@ internal static class GameRowStyle
         };
     }
 
-    public static Control Header(bool coupled, Control? right)
+    // set once by the main window: clicking the Mega Hub + logo on any screen opens Tabs
+    public static Action? OpenTabs;
+
+    public static Control Header(bool coupled, Control? right, Action? logo = null)
     {
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
         brand.Children.Add(Mark());
         brand.Children.Add(Ui.Text("Mega Hub +", 22, true));
+        var go = logo ?? OpenTabs;
+        if (go != null) { brand.Cursor = new Cursor(StandardCursorType.Hand); brand.Background = Brushes.Transparent; brand.PointerPressed += (_, e) => { go(); e.Handled = true; }; }
         g.Children.Add(brand);
         var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
         r.Children.Add(Pill(coupled ? "Couch Mode" : "Desktop Mode"));

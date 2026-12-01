@@ -38,7 +38,7 @@ public class TabsView : Grid, IKeyHandler
         Children.Add(GameRowStyle.Atmosphere(null));
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
         var clock = Ui.Clock(); clock.FontSize = 20;
-        page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
+        page.Children.Add(GameRowStyle.Header(s.ShellMode, clock, back));
         var title = Ui.Text("Tabs", 30, true); title.Margin = new Thickness(0, 22, 0, 4);
         var sub = Ui.Text("Pick where you want to go.", 15, false, "#AAFFFFFF");
         var head = new StackPanel(); head.Children.Add(title); head.Children.Add(sub);
