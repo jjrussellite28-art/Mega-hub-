@@ -157,8 +157,19 @@ internal static class GameRowStyle
         };
     }
 
+    static Avalonia.Media.Imaging.Bitmap? logo;
+    static bool logoTried;
+
+    // The Mega Hub + icon next to the name. Falls back to the plain "M+" box if the picture is missing.
     public static Border Mark()
     {
+        if (!logoTried)
+        {
+            logoTried = true;
+            try { logo = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://MegaHubPlus/Assets/app/megahubplus.png"))); } catch { logo = null; }
+        }
+        if (logo != null)
+            return new Border { Width = 40, Height = 40, Child = new Image { Source = logo, Stretch = Stretch.Uniform } };
         var t = Ui.Text("M+", 15, true);
         t.HorizontalAlignment = HorizontalAlignment.Center;
         return new Border
