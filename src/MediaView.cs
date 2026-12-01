@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // Media tab: streaming sites (open in the built-in browser) and your own video/music files.
-public class MediaView : Grid, IKeyHandler
+public class MediaView : Grid, IKeyHandler, ITopAware
 {
     const double TileW = 250, TileH = 84, Gap = 14;
     readonly AppSettings s;
@@ -171,6 +171,8 @@ public class MediaView : Grid, IKeyHandler
         }
         if (sel >= 0 && sel < cards.Count) cards[sel].BringIntoView();
     }
+
+    public bool AtTop => !adder.IsOpen && sel < Cols;
 
     public void OnKey(Key key)
     {

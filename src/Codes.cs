@@ -67,7 +67,7 @@ public class CodeChip : Border
 }
 
 // The list of shortcut words.
-public class CodesView : Grid, IKeyHandler
+public class CodesView : Grid, IKeyHandler, ITopAware
 {
     readonly Action back;
     public CodesView(AppSettings s, Action back, HintBar hints)
@@ -94,5 +94,6 @@ public class CodesView : Grid, IKeyHandler
         sp.Children.Add(x); sp.Children.Add(Ui.Text(b, 16, false, "#E6FFFFFF"));
         return new Border { Padding = new Thickness(16, 12), CornerRadius = new CornerRadius(12), Background = Ui.B("#CC101C30"), Child = sp };
     }
+    public bool AtTop => true;
     public void OnKey(Key key) { if (key == Key.Escape || key == Key.Back) back(); }
 }

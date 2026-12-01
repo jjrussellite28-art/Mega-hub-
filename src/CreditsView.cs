@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // Who made what, and the parts Mega Hub + uses.
-public class CreditsView : Grid, IKeyHandler
+public class CreditsView : Grid, IKeyHandler, ITopAware
 {
     readonly Action back;
     readonly ScrollViewer scroll;
@@ -59,6 +59,8 @@ public class CreditsView : Grid, IKeyHandler
         Children.Add(page);
         hints.Set(("▲▼", "↑↓", "Scroll"), ("B", "Esc", "Back"));
     }
+
+    public bool AtTop => scroll.Offset.Y <= 1;
 
     public void OnKey(Key key)
     {

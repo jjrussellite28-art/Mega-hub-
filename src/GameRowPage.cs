@@ -8,7 +8,7 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // The page of one game in the Game Row layout: big picture, title, description, Play / Settings / Info.
-public class GameRowPage : Grid, IKeyHandler
+public class GameRowPage : Grid, IKeyHandler, ITopAware
 {
     readonly Game g;
     readonly AppSettings s;
@@ -307,6 +307,8 @@ public class GameRowPage : Grid, IKeyHandler
         web.Failed = m => Avalonia.Threading.Dispatcher.UIThread.Post(() => { StopTrailer(); ShowNotice("The trailer could not play. " + m); });
         Children.Add(web);
     }
+
+    public bool AtTop => sel == 0;
 
     public void OnKey(Key key)
     {

@@ -282,3 +282,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Leaving YouTube (and other locked sites) from the keyboard: Alt+1 (easy), Alt+Home, or Browser Home key; controller Start. The hint bar shows Alt+1 Home. Bare number keys are not used because they would be typed into search boxes.
 - Locked web screens show "Leave: Alt+1 or Start" in the corner of the page for about 4 seconds the first time a page loads.
 - Game Row header: Wi-Fi, Bluetooth and settings buttons are reachable with the controller (Up to the banner, then Left/Right). The globe (VPN) button is gone. They still open the Windows Wi-Fi/Bluetooth pages (may not work in shell mode, see the in-app Wi-Fi/Bluetooth idea).
+- Up-to-banner (controller) now also on: game page, Media list, News, Music, Credits, Codes. Still missing: Settings, Media home, web screens, player.

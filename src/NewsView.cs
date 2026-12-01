@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // The News tab as its own screen (for the layouts that have no tab row). A / Enter opens the story in your browser.
-public class NewsView : Grid, IKeyHandler
+public class NewsView : Grid, IKeyHandler, ITopAware
 {
     readonly Action back;
     readonly AppSettings s;
@@ -74,6 +74,8 @@ public class NewsView : Grid, IKeyHandler
         if (sel < News.Items.Count)
             try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(News.Items[sel].Link) { UseShellExecute = true }); } catch { }
     }
+
+    public bool AtTop => sel == 0;
 
     public void OnKey(Key key)
     {

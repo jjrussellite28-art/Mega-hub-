@@ -11,7 +11,7 @@ using Avalonia.Threading;
 namespace MegaHubPlus;
 
 // Music tab: a spinning disc, your own music files and YouTube Music (audio only). The music keeps playing when you leave this screen.
-public class MusicView : Grid, IKeyHandler
+public class MusicView : Grid, IKeyHandler, ITopAware
 {
     record Row(string Title, string Sub, string? Src, string? Url);
     static readonly string[] Exts = { ".mp3", ".flac", ".wav", ".ogg", ".m4a", ".aac", ".opus", ".wma" };
@@ -212,6 +212,8 @@ public class MusicView : Grid, IKeyHandler
             bar.Width = st.Dur > 0 ? Math.Min(320, 320 * st.Pos / st.Dur) : 0;
         });
     }
+
+    public bool AtTop => !search.IsOpen && sel == 0;
 
     public void OnKey(Key key)
     {
