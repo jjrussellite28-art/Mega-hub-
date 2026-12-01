@@ -17,25 +17,33 @@ public class GameRowPage : Grid, IKeyHandler
     readonly List<(Border box, Action act)> items = new();
     readonly TextBlock genre, desc, notice;
     readonly StackPanel settingsPanel = new() { IsVisible = false };
-    readonly StackPanel infoPanel = new() { IsVisible = false };
+    readonly StackPanel infoPanel = new() { IsVisible = true };
     readonly GameRowStyle.Wall wall = new(0);
     readonly Border fitBtn;
     readonly TextBlock fitText;
     Border? cover;
-    int sel = 1;   // Play
+    int sel = 0;   // Play
     int fit;
+    string? wallPath;
+    WebViewHost? trailer;
+    string? trailerUrl;
+    bool trailerStarted;
+    Avalonia.Threading.DispatcherTimer? trailerTimer;
+    readonly Action backTo;
 
     public GameRowPage(Game g, AppSettings s, Action back, HintBar hints)
     {
-        this.g = g; this.s = s; this.back = back;
+        this.g = g; this.s = s; this.back = back; backTo = back;
         (accent, light, ambient) = GameRowStyle.Tone(g);
-        fit = s.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : 0;
+        // the sharp 16:9 picture from the game database is preferred when we have it
+        wallPath = Igdb.ArtPath(g) ?? GameRowStyle.WallPath(g);
+        var bmp = GameLibrary.LoadBitmap(wallPath);
+        // wide pictures fill the screen by default, so they are not shown as a squashed strip; a saved choice wins
+        fit = s.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : (bmp != null && bmp.PixelSize.Height > 0 && (double)bmp.PixelSize.Width / bmp.PixelSize.Height >= 1.4 ? 1 : 0);
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(ambient));
 
         // picture
-        var path = GameRowStyle.WallPath(g);
-        var bmp = GameLibrary.LoadBitmap(path);
         Children.Add(wall);
         wall.Show(bmp, fit, 760, true);
         Opacity = 1;
@@ -51,11 +59,6 @@ public class GameRowPage : Grid, IKeyHandler
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), Margin = new Thickness(64, 26, 64, 70) };
         var clock = Ui.Clock(); clock.FontSize = 20;
         page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
-
-        var backBtn = Button("Back to games", false, back);
-        backBtn.HorizontalAlignment = HorizontalAlignment.Left; backBtn.Margin = new Thickness(0, 14, 0, 0);
-        Grid.SetRow(backBtn, 1);
-        page.Children.Add(backBtn);
 
         var copy = new StackPanel { MaxWidth = 680, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
         genre = Ui.Text("", 15, true, accent);
@@ -73,7 +76,8 @@ public class GameRowPage : Grid, IKeyHandler
         });
         var settingsBtn = Button("Settings", false, () => TogglePanel(settingsPanel, infoPanel));
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
-        actions.Children.Add(play); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn);
+        var trailerBtn = Button("Trailer", false, () => { if (trailerUrl != null) StartTrailer(); else ShowNotice("No trailer found for this game yet."); });
+        actions.Children.Add(play); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(trailerBtn);
         copy.Children.Add(actions);
 
         // settings panel: background fit
@@ -148,7 +152,7 @@ public class GameRowPage : Grid, IKeyHandler
         FocusRing();
     }
 
-    void ShowNotice(string t) { settingsPanel.IsVisible = false; infoPanel.IsVisible = false; notice.Text = t; notice.IsVisible = true; }
+    void ShowNotice(string t) { settingsPanel.IsVisible = false; notice.Text = t; notice.IsVisible = true; }
 
     void RefreshFit() => fitText.Text = fit == 0 ? "Show whole picture" : "Fill screen (crop edges)";
 
@@ -157,7 +161,7 @@ public class GameRowPage : Grid, IKeyHandler
         fit = 1 - fit;
         s.GameFit[GameRowStyle.Key(g)] = fit; s.Save();
         RefreshFit();
-        wall.Show(GameLibrary.LoadBitmap(GameRowStyle.WallPath(g)), fit, Bounds.Height, true);
+        wall.Show(GameLibrary.LoadBitmap(wallPath), fit, Bounds.Height, true);
     }
 
     // info panel: only the facts that are known
@@ -229,18 +233,64 @@ public class GameRowPage : Grid, IKeyHandler
         }
         catch (Exception e) { AppLog.Write("game row details failed: " + e.Message); }
         string? summary = null;
-        try { summary = (await Igdb.GetAsync(g))?.Summary; } catch { }
+        try { var ig = await Igdb.GetAsync(g); summary = ig?.Summary; trailerUrl = ig?.Trailer; } catch { }
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             desc.Text = !string.IsNullOrWhiteSpace(m?.Desc) ? m!.Desc! : summary ?? "";
             genre.Text = m?.Genres?.Split(',')[0] ?? "";
             FillInfo(m ?? new Meta(null, null, null, null, null, null));
+            ScheduleTrailer();
         });
+    }
+
+    static string? VideoId(string? url)
+    {
+        if (url == null) return null;
+        var i = url.IndexOf("v=", StringComparison.Ordinal);
+        if (i < 0) return null;
+        var id = new string(url.Substring(i + 2).TakeWhile(c => char.IsLetterOrDigit(c) || c == '_' || c == '-').ToArray());
+        return id.Length == 11 ? id : null;
+    }
+
+    // after about 10 seconds on the page the trailer starts by itself
+    void ScheduleTrailer()
+    {
+        if (trailerUrl == null || trailerStarted || trailerTimer != null) return;
+        trailerTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        trailerTimer.Tick += (_, _) => { trailerTimer?.Stop(); StartTrailer(); };
+        trailerTimer.Start();
+        DetachedFromVisualTree += (_, _) => { trailerTimer?.Stop(); trailer?.Stop(); };
+    }
+
+    // The trailer plays in the picture area on the right (a web video cannot sit behind the text on Windows). It keeps playing
+    // while you move around and press buttons; it stops when you leave this page.
+    void StartTrailer()
+    {
+        trailerTimer?.Stop();
+        var id = VideoId(trailerUrl);
+        if (id == null || trailerStarted) return;
+        trailerStarted = true;
+        var web = new WebViewHost("https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=" + id, "webview-yt-guest", "--autoplay-policy=no-user-gesture-required")
+        {
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+            Scope = u => u.StartsWith("https://www.youtube-nocookie.com/") || u.StartsWith("https://www.youtube.com/") || u.StartsWith("about:") || u.Contains("google") || u.Contains("gstatic") || u.Contains("ytimg") || u.Contains("googlevideo"),
+        };
+        // keys pressed while the video has focus still work (Esc leaves the page)
+        web.Accel = (vk, _) => { if (vk == 0x1B) Avalonia.Threading.Dispatcher.UIThread.Post(() => OnKey(Key.Escape)); };
+        void Size()
+        {
+            double w = Math.Clamp(Bounds.Width - 64 - 780, 320, 1100);
+            web.Width = w; web.Height = Math.Round(w * 9 / 16);
+            web.Margin = new Thickness(0, 0, 64, 0);
+        }
+        Size(); SizeChanged += (_, _) => Size();
+        trailer = web;
+        Children.Add(web);
     }
 
     public void OnKey(Key key)
     {
-        if (key == Key.Escape) { back(); return; }
+        if (key == Key.Escape) { trailer?.Stop(); back(); return; }
         int count = items.Count + (settingsPanel.IsVisible ? 1 : 0);
         if (key == Key.Down || key == Key.Right) sel = (sel + 1) % count;
         else if (key == Key.Up || key == Key.Left) sel = (sel - 1 + count) % count;

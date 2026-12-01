@@ -269,3 +269,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Check a game: Portal 2 should say Valve, not another game.
 - With your own IGDB key entered: only your key is used, the free service is never asked.
 - Settings: "Game info source" row. Starts on the free service. Enter your own Client ID and Secret, press the row: it switches to your key only and the free service is off. Press again to go back.
+
+## New header, Tabs, game page (Dec 1)
+- Every screen: blue banner. Click the logo = front page. Click the green plus = Tabs. Controller: press Up on the top row to enter the banner, Left/Right picks logo or plus, A opens, Down/B leaves. Works on the Game Row, Tabs, Apps and list screens. Not yet on Media home, web screens, Settings, player.
+- Tabs: Home and Apps first, two shelves (5 + 4). Home goes to the front page, Apps opens your apps.
+- Game page: no Back to games button (B goes back), Info shows by itself, picture fills the screen, Trailer button plus auto start after about 10 s (needs the free service or your key to know the trailer). Trailer plays in the picture area on the right, keeps going while you press buttons, stops when you leave. Some videos may refuse to play inside another app.
