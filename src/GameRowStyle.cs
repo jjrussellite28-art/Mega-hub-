@@ -193,19 +193,19 @@ internal static class GameRowStyle
     }
 
     // Controller and keyboard: Up from the top row enters the header, Left/Right pick the logo or the plus, A/Enter opens it, Down or B leaves.
-    public static bool HeaderKey(Key k, object? content)
+    public static bool HeaderKey(Avalonia.Input.Key k, object? content)
     {
         if (headerFocus >= 0)
         {
-            if (k == Key.Left) headerFocus = 0;
-            else if (k == Key.Right) headerFocus = 1;
-            else if (k == Key.Enter || k == Key.Space) { var f = headerFocus; headerFocus = -1; PaintHeader(); (f == 0 ? (GoHome ?? OpenTabs) : OpenTabs)?.Invoke(); return true; }
-            else if (k == Key.Down || k == Key.Escape || k == Key.Back) headerFocus = -1;
+            if (k == Avalonia.Input.Key.Left) headerFocus = 0;
+            else if (k == Avalonia.Input.Key.Right) headerFocus = 1;
+            else if (k == Avalonia.Input.Key.Enter || k == Avalonia.Input.Key.Space) { var f = headerFocus; headerFocus = -1; PaintHeader(); (f == 0 ? (GoHome ?? OpenTabs) : OpenTabs)?.Invoke(); return true; }
+            else if (k == Avalonia.Input.Key.Down || k == Avalonia.Input.Key.Escape || k == Avalonia.Input.Key.Back) headerFocus = -1;
             else return false;
             PaintHeader();
             return true;
         }
-        if (k == Key.Up && logoBtn != null && content is ITopAware t && t.AtTop) { headerFocus = 0; PaintHeader(); return true; }
+        if (k == Avalonia.Input.Key.Up && logoBtn != null && content is ITopAware t && t.AtTop) { headerFocus = 0; PaintHeader(); return true; }
         return false;
     }
 
