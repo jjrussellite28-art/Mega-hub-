@@ -23,7 +23,7 @@ public class PickView : Grid, IKeyHandler
     readonly SearchPanel search;
     Action<string>? textDone;
     public PickItem? Current => sel >= 0 && sel < items.Count ? items[sel] : null;
-    public void AskText(string watermark, Action<string> done) { textDone = done; search.Box.Watermark = watermark; search.Box.Text = ""; search.Show(); hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel")); }
+    public void AskText(string watermark, Action<string>? done) { textDone = done; search.Box.Watermark = watermark; search.Box.Text = ""; search.Show(); hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel")); }
     readonly HintBar hints;
     readonly Func<string, Task>? onSearch;
     readonly List<Border> cards = new();
@@ -146,7 +146,7 @@ public class PickView : Grid, IKeyHandler
         if (search.IsOpen) { search.OnKey(key); return; }
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         if (key == Key.Y && OnY != null) { OnY(); return; }
-        if (key == Key.Y && onSearch != null) { AskText("Search, then choose Done", _ => { }); return; }
+        if (key == Key.Y && onSearch != null) { AskText("Search, then choose Done", null); return; }
         if (key == Key.X && OnX != null) { OnX(); return; }
         if (key == Key.PageUp && OnLb != null) { OnLb(); return; }
         if (key == Key.PageDown && OnRb != null) { OnRb(); return; }
