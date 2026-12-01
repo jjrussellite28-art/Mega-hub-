@@ -86,7 +86,7 @@ Rule: I do not build or change the app until the owner says build. Every item is
 38. IDEA (not decided, do not build): background music plays what is in the Music tab instead of a separate music folder under Appearance. The Music tab gets a "My music" folder entry so people can add their own files. Files already in the old music folder get moved there. Background music pauses when a video, game or the Music tab itself plays. Open question: when nothing is picked, play the last playlist or stay silent. Mind the 8 GB RAM goal.
 39. NOTE: add a notification bell (top bar). Placement and what it shows: ask the owner before building.
 40. NOTE: make a better setup screen (first-run). Do a picture first and agree it before building. Nothing built now.
-41. NOTE: make our own overlay (the Home/menu over a running game) so the Windows Game Bar can be turned off or disabled. Goes with item 14 (Game Bar off switch in setup and Settings). Open question to ask: should our overlay fully replace what the owner uses Game Bar for (screenshots, recording, volume), or only the Home menu? Nothing built now.
+41. NOTE: make our own overlay (the Home/menu over a running game) so the Windows Game Bar can be turned off or disabled. Goes with item 14 (Game Bar off switch in setup and Settings). Answered: the owner does not use Game Bar for anything and dislikes it, so our overlay only needs the Home menu. Nothing built now.
 
 ## Before the Reddit tester post (must be fixed first, in this order)
 1. Search works everywhere (item 24).
