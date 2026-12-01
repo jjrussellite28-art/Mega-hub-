@@ -9,7 +9,7 @@ public static class YouTubeScreen
     static List<YtItem> last = new();
     static string lastQ = "";
 
-    public static PickView Create(AppSettings s, Action back, Action<string, string> play0, HintBar hints, Action<string>? web = null, Action<Control>? show = null)
+    public static PickView Create(AppSettings s, Action back, Action<string, string> play0, HintBar hints, Action<string>? web = null, Action<Control>? show = null, Action? openSite = null, Action? openGuest = null)
     {
         // remember what you watched (newest first, 50 kept)
         void play(string u, string n)
@@ -31,6 +31,8 @@ public static class YouTubeScreen
             var l = new List<PickItem>();
             if (current != null) l.Add(new PickItem("Group: " + (string.IsNullOrEmpty(current.Group) ? "none" : current.Group), "A changes the group of this channel", null, "group"));
             if (current != null) l.Add(new PickItem("Unsubscribe from " + current.Name, "Removes it from your saved list", null, "unsub"));
+            if (showSaved && openSite != null) l.Add(new PickItem("YouTube Website", "The official youtube.com inside Mega Hub +", null, "mode:web"));
+            if (showSaved && openGuest != null) l.Add(new PickItem("Guest Browse", "Public videos without signing in, Watch later, paste a link", null, "mode:guest"));
             if (showSaved) { l.Add(new PickItem("Latest from my subscriptions", s.YtSaved.Count == 0 ? "Paste a channel link first (Y) and it is saved" : s.YtSaved.Count + " saved channels", null, "feed")); foreach (var gname in s.YtSaved.Select(c => c.Group).Where(g => !string.IsNullOrEmpty(g)).Distinct()) l.Add(new PickItem("Feed: " + gname, s.YtSaved.Count(c => c.Group == gname) + " channels", null, "feed:" + gname));
                 l.Add(new PickItem("Watch later", s.YtLater.Count + " saved. LB adds the video you are on.", null, "later")); l.Add(new PickItem("History", s.YtHistory.Count + " watched", null, "history")); }
             if (showSaved) l.AddRange(s.YtSaved.Select(c => new PickItem("★ " + c.Name, "Saved channel or playlist", null, c)));
@@ -41,7 +43,9 @@ public static class YouTubeScreen
             {
                 if (it.Tag is string cmd)
                 {
-                    if (cmd == "unsub" && current != null) { s.YtSaved.RemoveAll(c => c.Url == current.Url); s.Save(); current = null; showSaved = true; last = new(); Fill("Press Y to search YouTube."); v!.Say("Unsubscribed."); }
+                    if (cmd == "mode:web") openSite?.Invoke();
+                    else if (cmd == "mode:guest") openGuest?.Invoke();
+                    else if (cmd == "unsub" && current != null) { s.YtSaved.RemoveAll(c => c.Url == current.Url); s.Save(); current = null; showSaved = true; last = new(); Fill("Press Y to search YouTube."); v!.Say("Unsubscribed."); }
                     else if (cmd == "group" && current != null)
                     {
                         var gs = new[] { "", "Favorites", "News", "Music", "Gaming", "Learning" };

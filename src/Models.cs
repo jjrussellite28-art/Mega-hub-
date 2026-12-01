@@ -83,6 +83,7 @@ public class AppSettings
     public List<MediaLink> YtSaved { get; set; } = new();
     public List<MediaLink> YtLater { get; set; } = new();
     public bool YtSafe { get; set; }
+    public string? YtApiKey { get; set; }   // optional: your own YouTube Data API key for Guest Browse search
     public bool DeArrow { get; set; }
     public string? DiscordAppId { get; set; }
     public string? XblKey { get; set; }
