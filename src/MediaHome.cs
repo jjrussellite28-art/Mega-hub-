@@ -137,9 +137,10 @@ public class MediaHome : Grid, IKeyHandler
             int idx = i, kk = k; var m = metas[k][i];
             var art = new Grid();
             var img = new Image { Stretch = Stretch.UniformToFill };
-            art.Children.Add(new TextBlock { Text = m.Name, Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center });
-            art.Children.Add(img);
             var url = m.Background ?? m.Poster;
+            // the centred name is only for titles that have no picture at all
+            if (url == null) art.Children.Add(new TextBlock { Text = m.Name, Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center });
+            art.Children.Add(img);
             if (url != null) _ = PickView.LoadImage(url, img, 480);
             var shade = new Border { VerticalAlignment = VerticalAlignment.Bottom, Padding = new Thickness(10, 14, 10, 8), Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = new GradientStops { new GradientStop(Color.Parse("#00000000"), 0), new GradientStop(Color.Parse("#E0000000"), 1) } }, Child = Ui.Text(m.Name + (string.IsNullOrEmpty(m.Year) ? "" : "  ·  " + m.Year), 14, true) };
             ((TextBlock)shade.Child).TextTrimming = TextTrimming.CharacterEllipsis;
