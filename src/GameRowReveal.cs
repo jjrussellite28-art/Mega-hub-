@@ -2,10 +2,10 @@ using Avalonia.Threading;
 
 namespace MegaHubPlus;
 
-// Moves the title right away but waits 2 seconds before the background changes, so flicking through games stays calm.
+// Moves the title right away and changes the background almost at once (a 0.12 s pause only so very fast flicking stays smooth), like the PS5.
 internal sealed class GameRowReveal : IDisposable
 {
-    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2) };
+    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     readonly Action<Game> paintSelection;
     readonly Action<Game> paintBackdrop;
     Game? revealed;
