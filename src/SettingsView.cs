@@ -464,9 +464,11 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ri = Math.Clamp(ri, 0, Math.Max(rows.Count - 1, 0));
         Border? selRow = null;
         var right = new StackPanel();
-        right.Children.Add(Ui.Text(Cats[cat].name, 30, true));
+        // the section title stays put at the top; only the rows scroll (so a short window never cuts the title off)
+        var pageHead = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
+        pageHead.Children.Add(Ui.Text(Cats[cat].name, 30, true));
         var subt = Ui.Text(CatInfo[cat], 16, false, "#9DB8E8"); subt.Margin = new Thickness(0, 4, 0, 6); subt.TextWrapping = TextWrapping.Wrap;
-        right.Children.Add(subt);
+        pageHead.Children.Add(subt);
         StackPanel? grp = null;
         for (int i = 0; i < rows.Count; i++)
         {
@@ -539,9 +541,10 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         var scroll = new ScrollViewer { Content = right, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
         curScroll = scroll;
         // messages sit under the list, always on screen, not at the end of a long list
-        var rightGrid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
-        rightGrid.Children.Add(scroll);
-        Grid.SetRow(statusBox, 1); rightGrid.Children.Add(statusBox);
+        var rightGrid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
+        rightGrid.Children.Add(pageHead);
+        Grid.SetRow(scroll, 1); rightGrid.Children.Add(scroll);
+        Grid.SetRow(statusBox, 2); rightGrid.Children.Add(statusBox);
         var card = new Border { Background = Ui.B("#CC0C1830"), BorderBrush = Ui.B("#2A3B5C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(26, 18), Child = rightGrid };
         Grid.SetColumn(card, 1);
         Grid.SetRow(card, 1);

@@ -384,3 +384,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Settings: one popup for every "are you sure" + clearer Steam names (2026-12-02) - built, UNTESTED
 - Sleep, Restart, Shut down, Sign out, Delete this profile, Shell mode and Uninstall all open the same centered popup (Cancel preselected; Left/Right, A, B). No more "Press A twice".
 - Steam rows renamed so they are not confusing: "Steam library" (Games: show Steam games), "Steam web key (friends, playtime, achievements)" and "Steam account ID" (Accounts), "Link profile to the signed-in Steam account" (Startup & Modes > Profiles). Checked: no row label appears in two sections.
+
+## Settings on a small window (2026-12-02) - built, UNTESTED
+- The section title and its grey help line stay fixed at the top of the right card; only the rows scroll (screenshot showed the title cut off in a short window). Messages stay fixed at the bottom.
