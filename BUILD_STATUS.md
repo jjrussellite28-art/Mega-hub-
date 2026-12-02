@@ -391,3 +391,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Flicker + lost controller fixes (2026-12-02) - built, UNTESTED
 - Settings: moving Up/Down in a list only moves the highlight now (the whole screen is no longer rebuilt on every press), so no flicker and no jump. (Changing section or pressing a row still rebuilds.)
 - Controller on the banner: pressing Up shows the hidden banner at once (it fades in, and out) and only a banner that is really on screen can take the controller; a leftover banner from an old screen can no longer swallow Up. Test: on Games and on Home, press Up: you must always see where the controller is.
+
+## Hold to keep going (2026-12-02) - built, UNTESTED
+- Holding a D-pad direction now repeats (after 0.35 s, then about 11 per second), so you can hold Down to run down a list. The left stick already did this. Test it in Settings and the Games row. (Mouse-wheel idea dropped.)

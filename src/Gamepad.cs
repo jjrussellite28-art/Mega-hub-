@@ -32,7 +32,8 @@ public class Gamepad
     DateTime? comboSince;
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     ushort prev;
-    int stickDir; // -1 left, 1 right, 0 none
+    int stickDir; // 1 left, 2 right, 3 up, 4 down, 0 none
+    Key? dpadHeld; DateTime dpadNext;
     DateTime nextRepeat;
 
     // what the pad is doing right now (for the button test screen)
@@ -110,6 +111,12 @@ public class Gamepad
         if ((down & 0x4000) != 0) press(Key.X);      // X: Apps
         if ((down & 0x0100) != 0) press(Key.PageUp);   // LB: previous tab
         if ((down & 0x0200) != 0) press(Key.PageDown); // RB: next tab
+
+        // hold a D-pad direction: it keeps going (first repeat after 0.35 s, then fast), like a keyboard
+        Key? held = (b & 0x0001) != 0 ? Key.Up : (b & 0x0002) != 0 ? Key.Down : (b & 0x0004) != 0 ? Key.Left : (b & 0x0008) != 0 ? Key.Right : null;
+        if (held == null) dpadHeld = null;
+        else if (held != dpadHeld || (down & 0x000F) != 0) { dpadHeld = held; dpadNext = DateTime.UtcNow.AddMilliseconds(350); }
+        else if (DateTime.UtcNow >= dpadNext) { dpadNext = DateTime.UtcNow.AddMilliseconds(90); press(held.Value); }
 
         // while the stick is moving the mouse pointer it must not also press Left/Right (that made a sound and moved things on the page)
         if (PcTools.MouseOn) { stickDir = 0; return; }
