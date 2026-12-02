@@ -1,6 +1,6 @@
 # Next up (ordered). When one is done or talked about, it is moved out and the list moves up. Start from item 1 every time.
 
-1. Test round continues: test points 5 to 12 (points 2-4 tested; feedback is notes 91-93). Note 93 (tabs must work the same on every tab) is a bug: fix early..
+1. Test round continues: test points 6 to 12 (points 2-5 tested; feedback is notes 91-94). Note 93 (tabs must work the same on every tab) is a bug: fix early..
 2. Posters (note 87): bigger, sharper, five sizes, store badge, default = background + poster only.
 3. Button look (note 78): button pictures follow the plugged-in pad (Xbox, PlayStation, Nintendo, keyboard), recolourable, LED option. Picture first.
 4. Games screen: banner hidden = games jump to the top (note 88).
