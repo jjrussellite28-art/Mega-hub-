@@ -354,3 +354,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Right side is a card with a title, a short line of help, gold group headings (SCREENS, COLOURS, GAMES, BUTTONS...) and bigger, easier-to-read rows. Messages stay in the bar under the list.
 - Network is new: Wi-Fi (in-app), Bluetooth (Windows page), Windows network settings.
 - Every old row is still there, only moved. Please click through all ten sections with the controller and tell me anything missing or not working.
+
+## Settings, second pass (phone-style) - built, untested
+- Seven sections instead of ten: Look & Screens (incl. Graphics, Sound, Music), Games, Controller, Accounts & Add-ons, Startup & Modes (incl. Profiles), Update & Help, Network & Power. "Developer options" appears as an eighth only when developer mode is on.
+- Rows are grouped in rounded cards under headings with thin dividers, like phone settings.

@@ -12,31 +12,28 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
 {
     record Row(string Label, string Value, Action? Act);
 
-    static readonly (string name, string icon)[] Cats =
+    static readonly (string name, string icon)[] CatsAll =
     {
-        ("Profile", "\uE77B"),
         ("Look & Screens", "\uE790"),
         ("Games", "\uE7FC"),
-        ("Sound & Music", "\uE767"),
         ("Controller", "\uE7FC"),
         ("Accounts & Add-ons", "\uE710"),
-        ("Network", "\uE701"),
         ("Startup & Modes", "\uE7F4"),
         ("Update & Help", "\uE90F"),
-        ("Power", "\uE7E8"),
+        ("Network & Power", "\uE701"),
+        ("Developer options", "\uE90F"),   // only shown in developer mode
     };
+    (string name, string icon)[] Cats => s.DevMode ? CatsAll : CatsAll.Take(CatsAll.Length - 1).ToArray();
     static readonly string[] CatInfo =
     {
-        "Who is using Mega Hub +. Each profile keeps its own games and sign-ins.",
-        "How Mega Hub + looks. Changes show straight away.",
+        "How Mega Hub + looks and sounds. Changes show straight away.",
         "Which game stores to read and where your games are.",
-        "Menu sounds and your own music.",
         "Buttons, the controller mouse and the Guide button bar.",
         "Keys and sign-ins for friends, game info and extras. Keys stay on this PC.",
-        "Wi-Fi, Bluetooth and the Windows network pages.",
-        "How Mega Hub + starts, and Desktop or Shell mode.",
+        "How Mega Hub + starts, Desktop or Shell mode, and who is using it.",
         "Update the app, get help, credits and uninstall.",
-        "Windows tools, graphics card, lock, sleep, restart and shut down.",
+        "Wi-Fi, Bluetooth, Windows tools and power.",
+        "Build details and logs for fixing problems.",
     };
 
     // Rows are still built in the old groups (ids 0-6); each section picks its rows from them by name and puts them under headings.
@@ -59,26 +56,22 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         switch (display)
         {
             case 0:
-                Head("PROFILES");
-                From(5, new[] { "Profile", "New profile", "Link this profile to the Steam account that is signed in now", "Delete this profile" });
-                break;
-            case 1:
                 Head("SCREENS");
                 From(0, new[] { "Home layout", "Wallpaper", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
                 Head("COLOURS");
                 From(0, new[] { "Colour theme", "Top bar icons" });
-                break;
-            case 2:
-                Head("GAMES");
-                Whole(2);
-                break;
-            case 3:
+                Head("GRAPHICS");
+                From(5, new[] { "Graphics card for video", "NVIDIA app / graphics driver" });
                 Head("SOUND");
                 From(0, new[] { "Menu sounds" });
                 Head("MUSIC");
                 From(0, new[] { "Music", "Music folder" });
                 break;
-            case 4:
+            case 1:
+                Head("GAMES");
+                Whole(2);
+                break;
+            case 2:
                 Head("BUTTONS");
                 Whole(3);
                 Head("CONTROLLER MOUSE");
@@ -88,36 +81,39 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("SAFETY");
                 From(5, new[] { "Emergency keys (hold 1.5 s to close)" });
                 break;
-            case 5:
+            case 3:
                 Head("ACCOUNTS, KEYS AND EXTRAS");
                 Whole(4);
                 break;
-            case 6:
-                Head("CONNECTIONS");
-                res.Add(new Row("Wi-Fi", "Choose a network", () => GameRowStyle.OpenWifi?.Invoke()));
-                res.Add(new Row("Bluetooth", "Opens Windows Bluetooth settings", () => { try { Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true }); } catch { } }));
-                Head("MORE");
-                res.Add(new Row("Windows network settings", "VPN, airplane mode and more", () => { try { Process.Start(new ProcessStartInfo("ms-settings:network") { UseShellExecute = true }); } catch { } }));
-                break;
-            case 7:
+            case 4:
                 Head("START");
                 From(1, new[] { "Setup assistant", "Ask where to go at start" });
                 Head("MODES");
                 From(1, new[] { "Desktop mode (normal Windows)", "Shell mode (replaces desktop)", "Sign out now to start Shell mode", "Yes, make it my shell", "Cancel" }, true);
                 Head("LOCKDOWN AND DISPLAYS");
                 From(5, new[] { "Shell mode: lock Windows key and Alt+Tab", "Second screen helper", "Windows desktop" });
+                Head("PROFILES");
+                From(5, new[] { "Profile", "New profile", "Link this profile to the Steam account that is signed in now", "Delete this profile" });
                 break;
-            case 8:
+            case 5:
                 Head("UPDATE");
-                Whole(6);
+                From(6, new[] { "Build number", "Update Mega Hub +", "Report a problem" }, true);
                 Head("MORE");
                 From(5, new[] { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" }, confirmUninstall);
                 break;
-            default:
+            case 6:
+                Head("CONNECTIONS");
+                res.Add(new Row("Wi-Fi", "Choose a network", () => GameRowStyle.OpenWifi?.Invoke()));
+                res.Add(new Row("Bluetooth", "Opens Windows Bluetooth settings", () => { try { Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true }); } catch { } }));
+                res.Add(new Row("Windows network settings", "VPN, airplane mode and more", () => { try { Process.Start(new ProcessStartInfo("ms-settings:network") { UseShellExecute = true }); } catch { } }));
                 Head("WINDOWS TOOLS");
-                From(5, new[] { "Windows Settings", "Task Manager", "Windows Security quick scan", "Graphics card for video", "NVIDIA app / graphics driver" });
+                From(5, new[] { "Windows Settings", "Task Manager", "Windows Security quick scan" });
                 Head("POWER");
                 From(5, new[] { "Lock", "Sleep", "Restart", "Shut down", "Sign out" });
+                break;
+            default:
+                Head("DEVELOPER");
+                From(6, new[] { "Built from commit", "Installed on", "Web engine (browser)", "Memory in use", "Send report to GitHub", "Copy log", "Open logs folder", "Open settings folder" });
                 break;
         }
         return res;
@@ -481,39 +477,46 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         right.Children.Add(Ui.Text(Cats[cat].name, 30, true));
         var subt = Ui.Text(CatInfo[cat], 16, false, "#9DB8E8"); subt.Margin = new Thickness(0, 4, 0, 6); subt.TextWrapping = TextWrapping.Wrap;
         right.Children.Add(subt);
+        StackPanel? grp = null;
         for (int i = 0; i < rows.Count; i++)
         {
             int idx = i;
             var row = rows[i];
-            if (heads.TryGetValue(i, out var head))
+            if (grp == null || heads.ContainsKey(i))
             {
-                var ht = Ui.Text(head, 14, true, "#F5C542"); ht.Margin = new Thickness(4, 16, 0, 8);
-                right.Children.Add(ht);
+                if (heads.TryGetValue(i, out var head))
+                {
+                    var ht = Ui.Text(head, 14, true, "#F5C542"); ht.Margin = new Thickness(6, 18, 0, 8);
+                    right.Children.Add(ht);
+                }
+                grp = new StackPanel();
+                right.Children.Add(new Border { Background = Ui.B("#E614233F"), BorderBrush = Ui.B("#2A3B5C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), ClipToBounds = true, Child = grp });
             }
             bool f = inRight && i == ri;
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-            var lab = Ui.Text(row.Label, 19, true); lab.TextWrapping = TextWrapping.Wrap;
+            var lab = Ui.Text(row.Label, 19, true); lab.TextWrapping = TextWrapping.Wrap; lab.VerticalAlignment = VerticalAlignment.Center;
             g.Children.Add(lab);
-            var val = Ui.Text(row.Value, 16, false, "#B9CDEA"); val.TextWrapping = TextWrapping.Wrap; val.MaxWidth = 420;
+            var val = Ui.Text(row.Value, 16, false, "#B9CDEA"); val.TextWrapping = TextWrapping.Wrap; val.MaxWidth = 420; val.VerticalAlignment = VerticalAlignment.Center;
             val.Margin = new Thickness(12, 0, 8, 0);
             Grid.SetColumn(val, 1);
             g.Children.Add(val);
             if (row.Act != null)
             {
-                var chev = Ui.Text("\u203A", 26, false);
+                var chev = Ui.Text("\u203A", 26, false, "#8FA8D0"); chev.VerticalAlignment = VerticalAlignment.Center;
                 Grid.SetColumn(chev, 2);
                 g.Children.Add(chev);
             }
             var rb = new Border
             {
-                Padding = new Thickness(22, 15), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(12),
-                Background = Ui.B(f ? "#442A4A86" : "#E614233F"),
-                BorderBrush = Ui.B(f ? "#4C8DFF" : "#00000000"), BorderThickness = new Thickness(2),
+                Padding = new Thickness(22, 15), MinHeight = 58,
+                Background = Ui.B(f ? "#552A4A86" : "#00000000"),
+                BorderBrush = Ui.B(f ? "#69B8FF" : "#00000000"), BorderThickness = new Thickness(2),
                 Child = g,
             };
-            if (f) { rb.BoxShadow = BoxShadows.Parse("0 0 18 1 #664C8DFF"); selRow = rb; }
+            if (f) selRow = rb;
             rb.PointerPressed += (_, _) => { inRight = true; ri = idx; row.Act?.Invoke(); if (row.Act == null) Build(); };
-            right.Children.Add(rb);
+            if (grp.Children.Count > 0) grp.Children.Add(new Border { Height = 1, Background = Ui.B("#22FFFFFF"), Margin = new Thickness(22, 0, 0, 0) });
+            grp.Children.Add(rb);
         }
         foreach (var (text, color) in notes)
         {
