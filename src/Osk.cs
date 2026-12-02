@@ -10,7 +10,7 @@ namespace MegaHubPlus;
 public class OskPanel : Border, IKeyHandler
 {
     static readonly string[] Rows = { "1234567890", "qwertyuiop", "asdfghjkl-", "zxcvbnm._/", ":@#?&=+%~!" };
-    static readonly string[] Special = { "Shift", "Space", "Delete", "Clear", "Done", "Cancel" };
+    static readonly string[] Special = { "Shift", "Space", "Delete", "Clear", "Paste", "Done", "Cancel" };
     readonly TextBox box;
     readonly Action done, cancel;
     readonly List<List<(string label, Border b)>> grid = new();
@@ -26,7 +26,7 @@ public class OskPanel : Border, IKeyHandler
         var col = new StackPanel { Spacing = 6 };
         foreach (var row in Rows) col.Children.Add(Line(row.Select(ch => ch.ToString()).ToList()));
         var spec = Special.ToList();
-        if (box.PasswordChar != '\0') spec.Insert(4, "Show");   // hidden field: a button to reveal it for a moment
+        if (box.PasswordChar != '\0') spec.Insert(5, "Show");   // hidden field: a button to reveal it for a moment
         col.Children.Add(Line(spec, 92));
         Child = col;
         Paint();
@@ -73,6 +73,17 @@ public class OskPanel : Border, IKeyHandler
         box.CaretIndex = box.Text.Length;
     }
 
+    async Task PasteAsync()
+    {
+        try
+        {
+            var cb = TopLevel.GetTopLevel(this)?.Clipboard;
+            var t = cb == null ? null : await cb.GetTextAsync();
+            if (!string.IsNullOrEmpty(t)) Insert(t.Replace("\r", "").Replace("\n", ""));
+        }
+        catch { }
+    }
+
     void Press()
     {
         var l = grid[r][c].label;
@@ -82,6 +93,7 @@ public class OskPanel : Border, IKeyHandler
             case "Space": Insert(" "); break;
             case "Delete": { var t = box.Text ?? ""; if (t.Length > 0) box.Text = t.Substring(0, t.Length - 1); break; }
             case "Clear": box.Text = ""; break;
+            case "Paste": _ = PasteAsync(); break;
             case "Show": box.PasswordChar = box.PasswordChar == '\0' ? '•' : '\0'; break;
             case "Done": done(); return;
             case "Cancel": cancel(); return;

@@ -333,3 +333,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Hide pointer with controller (note 15) - built, untested
 - The mouse pointer hides when you press a controller button (not while controller-mouse is on) and returns when you move the real mouse. Over a web page the pointer may still show.
+
+## Music search bar + keyboard Paste (notes 23, 21 part) - built, untested
+- Music tab: a search bar is always visible at the top (press Y or click). 
+- On-screen keyboard: new Paste button (pastes from the Windows clipboard, one line). Copy and the controller shortcut map are not built.

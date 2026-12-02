@@ -70,6 +70,12 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         note.Margin = new Thickness(0, 2, 0, 0); Grid.SetRow(note, 1); right.Children.Add(note);
         search.Margin = new Thickness(0, 8, 0, 0); search.Box.Watermark = "Search YouTube Music, then choose Done";
         search.Closed = () => { SetHints(); var q = search.Box.Text?.Trim() ?? ""; search.Box.Text = ""; if (q.Length > 0) _ = Search(q); };
+        // a search bar that is always visible; Y or a click opens the keyboard
+        var pill = new Border { Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(18, 10), CornerRadius = new CornerRadius(22), Background = Ui.B("#22FFFFFF"), BorderBrush = Ui.B("#55FFFFFF"), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 420, Cursor = new Cursor(StandardCursorType.Hand),
+            Child = Ui.Text("\uD83D\uDD0D  Search YouTube Music      (press Y)", 17, false, "#CCFFFFFF") };
+        pill.PointerPressed += (_, e) => { OpenSearch(); e.Handled = true; };
+        search.PropertyChanged += (_, e) => { if (e.Property == Visual.IsVisibleProperty) pill.IsVisible = !search.IsVisible; };
+        Grid.SetRow(pill, 2); right.Children.Add(pill);
         Grid.SetRow(search, 2); right.Children.Add(search);
         scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, Margin = new Thickness(0, 10, 0, 0) };
         Grid.SetRow(scroll, 3); right.Children.Add(scroll);
@@ -230,10 +236,14 @@ public class MusicView : Grid, IKeyHandler, ITopAware
             case Key.PageUp: MusicPlayer.Prev(); return;
             case Key.PageDown: MusicPlayer.Next(); return;
             case Key.S: MusicPlayer.Stop(); playing = false; nowTitle.Text = "Nothing playing"; nowSub.Text = "Pick a song and press A"; return;
-            case Key.Y:
-                if (!YtDlp.Available) { note.Text = "The YouTube part is not installed in this build."; return; }
-                mode = 1; modeText.Text = "‹  " + Modes[1] + "  ›"; search.Box.Text = ""; search.Show();
-                hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel")); return;
+            case Key.Y: OpenSearch(); return;
         }
+    }
+
+    void OpenSearch()
+    {
+        if (!YtDlp.Available) { note.Text = "The YouTube part is not installed in this build."; return; }
+        mode = 1; modeText.Text = "‹  " + Modes[1] + "  ›"; search.Box.Text = ""; search.Show();
+        hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel"));
     }
 }
