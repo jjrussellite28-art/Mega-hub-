@@ -45,6 +45,8 @@ public class Gamepad
     public string Kind { get; private set; } = "Xbox";
     public string Preset { get; private set; } = "Xbox-Series";
     readonly SdlPad sdlPad = new();
+    int slot = -1;
+    DateTime nextBat;
 
     public Gamepad(Action<Key> press, Action? emergencyQuit = null)
     {
@@ -58,6 +60,19 @@ public class Gamepad
 
     void Poll()
     {
+        PollBattery();
+        PollInner();
+    }
+
+    void PollBattery()
+    {
+        if (DateTime.UtcNow < nextBat) return;
+        nextBat = DateTime.UtcNow.AddSeconds(2);
+        PadBattery.Tick(Connected, Kind, Kind == "Xbox" ? slot : -1, Kind == "Xbox" ? -1 : sdlPad.PowerLevel());
+    }
+
+    void PollInner()
+    {
         // not connected: look again only once a second (checking empty slots every tick is slow)
         if (!Connected && DateTime.UtcNow < nextScan) return;
         try
@@ -66,8 +81,8 @@ public class Gamepad
             // a PlayStation / Nintendo pad that is already in use is read first
             if (Connected && Kind != "Xbox" && sdlPad.TryRead(out var b0, out var lx0)) { Handle(new XState { Buttons = b0, LX = lx0 }); return; }
             for (int i = 0; i < 4; i++)
-                if (GetState(i, out s) == 0) { Connected = true; Kind = "Xbox"; Preset = "Xbox-Series"; Handle(s); return; }
-            if (sdlPad.TryRead(out var b, out var lx)) { Connected = true; Kind = sdlPad.Kind; Preset = sdlPad.Preset; Handle(new XState { Buttons = b, LX = lx }); return; }
+                if (GetState(i, out s) == 0) { slot = i; Connected = true; Kind = "Xbox"; Preset = "Xbox-Series"; Handle(s); return; }
+            if (sdlPad.TryRead(out var b, out var lx)) { slot = -1; Connected = true; Kind = sdlPad.Kind; Preset = sdlPad.Preset; Handle(new XState { Buttons = b, LX = lx }); return; }
         }
         catch (Exception ex) { AppLog.Write("controller read: " + ex.Message); }
         // nothing found (unplugged or never plugged): forget old button/stick state so nothing sticks

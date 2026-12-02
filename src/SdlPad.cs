@@ -34,6 +34,18 @@ public sealed unsafe class SdlPad
         return "Xbox";
     }
 
+    // 0 unknown, 1 empty, 2 low, 3 medium, 4 full, 5 wired
+    public int PowerLevel()
+    {
+        try
+        {
+            if (pad == null || sdl == null) return -1;
+            var joy = sdl.GameControllerGetJoystick(pad);
+            return (int)sdl.JoystickCurrentPowerLevel(joy) + 1;   // SDL: -1 unknown, 0 empty ... 4 wired
+        }
+        catch { return -1; }
+    }
+
     public bool TryRead(out ushort buttons, out short lx)
     {
         buttons = 0; lx = 0;

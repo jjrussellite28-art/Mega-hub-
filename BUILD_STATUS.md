@@ -422,3 +422,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Home page: X opens the full app list to choose what lives on Home (Y removes); Apps tab removed from the Tabs screen; on the picker X adds/removes.
 - Favorites move to the front (tested, works).
 - Not built yet: sort/filter (A to Z, series order, favorites only) on a controller button; controller battery (note 115).
+
+## Controller battery (built, untested on PC)
+- Reads the level the pad reports (empty/low/medium/full), shows an estimated "~%" in every in-app banner and in the in-game bar; learns minutes per level per controller (battery.json) to get closer.
+- Pop-up notices (also over games that are windowed/borderless): connected, plugged in, charging, low, almost empty, disconnected/asleep.
+- Not possible: exact percent (Xbox/SDL give 4 levels only); exclusive full-screen games hide pop-ups.

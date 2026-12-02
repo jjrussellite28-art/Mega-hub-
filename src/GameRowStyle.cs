@@ -266,6 +266,7 @@ internal static class GameRowStyle
         brand.Children.Add(plusBtn);
         g.Children.Add(brand);
         var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
+        r.Children.Add(PadBattery.Chip());
         r.Children.Add(Pill(coupled ? "Couch Mode" : "Desktop Mode"));
         if (right != null) r.Children.Add(right);
         Grid.SetColumn(r, 1);
