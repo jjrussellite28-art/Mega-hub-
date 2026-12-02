@@ -307,3 +307,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Apps: YouTube (locked, full window), Tubi, Pluto TV, Twitch (each locked to its own site, whole window, exit with Alt+1 / Alt+Home / Browser Home / Start), DuckDuckGo (open browser).
 - Placement chosen by me (Apps shelf); tell me if you want them on a Tabs card or in Media instead.
 - Ad frames or sign-in pages on other sites may be blocked by the lock; if a video will not play, tell me which site and I will widen the allowed list.
+
+## Setup: game info choice (notes 52/53) - built, untested
+- First-run setup step "Game info and pictures": Free built-in service (default) or My own free key (recommended; opens Add-ons & Plugins when setup ends). Placed as a setup step by me; tell me if you want it elsewhere.

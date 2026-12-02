@@ -68,11 +68,11 @@ public class SetupView : Grid, IKeyHandler
             },
             _ => { }));
 
-        steps.Add(new("Plugins and pictures", "Game pictures, Steam friends and achievements. Each uses your own free key.", "Settings › Add-ons & Plugins",
+        steps.Add(new("Game info and pictures", "Wide pictures, descriptions and trailers for your games. Pick where they come from.", "Settings › Add-ons & Plugins",
             new()
             {
-                new("Not now", "Steam pictures only", new[] { "Works right away", "Nothing to sign up for" }, null, true, ""),
-                new("Set up IGDB", "Wide wallpapers + info", new[] { "Free key from dev.twitch.tv", "You paste it once, pictures download by themselves", "Saved only on this PC" }, "Opens Add-ons & Plugins when setup ends (Steam and Discord are there too).", false, ""),
+                new("Free built-in service", "No sign-up", new[] { "Works right away", "Shared by everyone, so it is limited", "If it ever pauses, only game info is affected" }, null, true, ""),
+                new("My own free key", "Recommended", new[] { "Best choice: a free key from dev.twitch.tv", "You paste it once; nothing is shared", "Saved only on this PC, and only yours is used" }, "Opens Add-ons & Plugins when setup ends. The free service is never used while your own key is on.", false, ""),
             },
             i => { wantPictures = i == 1; }));
 
