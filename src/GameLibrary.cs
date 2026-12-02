@@ -344,9 +344,12 @@ public static class GameLibrary
     {
         var res = new List<Process>();
         if (string.IsNullOrEmpty(g.Folder)) return res;
+        // folders are saved with / in places, Windows reports \ : compare them the same way
+        static string Norm(string x) => x.Replace('/', '\\').TrimEnd('\\') + "\\";
+        var root = Norm(g.Folder);
         foreach (var p in Process.GetProcesses())
         {
-            try { var f = p.MainModule?.FileName; if (f != null && f.StartsWith(g.Folder, StringComparison.OrdinalIgnoreCase)) res.Add(p); } catch { }
+            try { var f = p.MainModule?.FileName; if (f != null && Norm(f).StartsWith(root, StringComparison.OrdinalIgnoreCase)) res.Add(p); } catch { }
         }
         return res;
     }
