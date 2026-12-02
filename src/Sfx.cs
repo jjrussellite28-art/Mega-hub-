@@ -12,7 +12,7 @@ public static class Sfx
     [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern int mciSendString(string cmd, StringBuilder? ret, int len, IntPtr cb);
 
     public static bool On = true;
-    static byte[]? move, pick, back;
+    static byte[]? move, pick, back, ding;
 
     public static string MusicDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "music");
 
@@ -43,6 +43,7 @@ public static class Sfx
 
     public static void Move() => Play(ref move, 900, 1000, 45, 0.22);
     public static void Pick() => Play(ref pick, 600, 1100, 110, 0.3);
+    public static void Ding() => Play(ref ding, 1200, 1800, 220, 0.35);
     public static void Back() => Play(ref back, 800, 450, 100, 0.25);
 
     public static void ForKey(Avalonia.Input.Key k)

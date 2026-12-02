@@ -441,3 +441,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Game picture is never cut: if it is not the screen's shape the whole picture shows over a blurred copy of itself.
 - Selected game shows its logo picture (title text only when no logo exists) and a STEAM / EPIC badge; covers bigger, selected one larger.
 - Guide-button bar now freezes every process of the app in front (multi-process apps too). Note: the bar opens on the screen of whichever window is in front.
+
+## Notification bell (built, untested)
+- Bell with a count in every banner; blue when unread, plays a ding when something arrives; hover or A shows the list. Battery notices (connected, plugged in, low, asleep) go into it.

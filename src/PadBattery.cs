@@ -124,6 +124,7 @@ public static class PadBattery
     public static void Notify(string title, string body)
     {
         AppLog.Write("controller: " + title + " - " + body);
+        Notices.Add(title, body);
         Dispatcher.UIThread.Post(() =>
         {
             try
