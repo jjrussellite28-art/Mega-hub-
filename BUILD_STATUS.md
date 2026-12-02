@@ -320,3 +320,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - The Wi-Fi header icon and the Guide bar's Wi-Fi button open an in-app list: A connects (saved networks directly; new ones ask for the password with the on-screen keyboard); X looks again; B back.
 - Uses Windows' netsh, so it needs Windows in English to read the list. The password is written to a temp file only for a moment and deleted.
 - Bluetooth still opens Windows Settings (in-app pairing not built).
+
+## Settings reorganised - built, untested
+- New sections: Look, Games, Controller, Startup & Modes, Accounts & Add-ons, Update & Help, Power & PC (I added Power & PC for Lock/Sleep/Restart/Windows Settings so nothing is lost).
+- Nothing removed; rows only moved. Duplicate "Update" / "Report a problem" rows are now shown once (in Update & Help).
+- Please click through every section and tell me anything that is missing or in the wrong place.

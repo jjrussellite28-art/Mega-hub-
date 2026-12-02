@@ -14,14 +14,45 @@ public class SettingsView : Grid, IKeyHandler
 
     static readonly (string name, string icon)[] Cats =
     {
-        ("Appearance", "\uE790"),
-        ("Startup & Modes", "\uE7F4"),
+        ("Look", "\uE790"),
         ("Games", "\uE7FC"),
         ("Controller", "\uE7FC"),
-        ("Add-ons & Plugins", "\uE710"),
-        ("Power", "\uE7E8"),
-        ("Developer test", "\uE90F"),
+        ("Startup & Modes", "\uE7F4"),
+        ("Accounts & Add-ons", "\uE710"),
+        ("Update & Help", "\uE90F"),
+        ("Power & PC", "\uE7E8"),
     };
+
+    // The rows are still built in the old groups (ids 0-6); each new section picks its rows from them.
+    // Old ids: 0 look, 1 startup, 2 games, 3 controller, 4 add-ons, 5 mixed (power etc.), 6 update/developer.
+    static readonly string[] CtrlFrom5 = { "Controller mouse", "Guide button bar: minimize full-screen games", "Guide button bar: pause the game", "Emergency keys (hold 1.5 s to close)" };
+    static readonly string[] StartFrom5 = { "Shell mode: lock Windows key and Alt+Tab", "Second screen helper", "Windows desktop", "Profile", "New profile", "Link this profile to the Steam account that is signed in now", "Delete this profile" };
+    static readonly string[] HelpFrom5 = { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" };
+    static readonly string[] PowerFrom5 = { "Windows Security quick scan", "Graphics card for video", "NVIDIA app / graphics driver", "Windows Settings", "Task Manager", "Lock", "Sleep", "Restart", "Shut down", "Sign out" };
+
+    List<Row> RowsFor(int display, List<(string text, string color)> notes)
+    {
+        var res = new List<Row>();
+        void Whole(int id) { res.AddRange(RowsForId(id, notes)); }
+        void Some(int id, string[] labels, bool withNotes = false)
+        {
+            var tmp = new List<(string text, string color)>();
+            var rr = RowsForId(id, tmp);
+            res.AddRange(rr.Where(x => labels.Contains(x.Label)));
+            if (withNotes) notes.AddRange(tmp);
+        }
+        switch (display)
+        {
+            case 0: Whole(0); break;
+            case 1: Whole(2); break;
+            case 2: Whole(3); Some(5, CtrlFrom5); break;
+            case 3: Whole(1); Some(5, StartFrom5); break;
+            case 4: Whole(4); break;
+            case 5: Whole(6); Some(5, HelpFrom5, confirmUninstall); break;
+            default: Some(5, PowerFrom5); break;
+        }
+        return res;
+    }
     static readonly (WallFit v, string name)[] Walls =
     {
         (WallFit.Fill, "Fill the screen"), (WallFit.Crop, "Crop to fit"),
@@ -141,7 +172,7 @@ public class SettingsView : Grid, IKeyHandler
         Build();
     }
 
-    List<Row> RowsFor(int c, List<(string text, string color)> notes)
+    List<Row> RowsForId(int c, List<(string text, string color)> notes)
     {
         var r = new List<Row>();
         switch (c)
