@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace MegaHubPlus;
 
-// Finds a sharp 16:9 picture for each Steam game (Steam's own page background, else its first screenshot),
+// Finds a sharp 16:9 picture for each Steam game (a Steam screenshot (the store's own page background turned out too dark)),
 // so the Games screen fills the whole screen without bars or cropping. Saved once, then used automatically.
 public static class WideArt
 {
@@ -10,7 +10,7 @@ public static class WideArt
     static System.Net.Http.HttpClient MakeHttp() { var h = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(20) }; h.DefaultRequestHeaders.UserAgent.ParseAdd("MegaHubPlus"); return h; }
     static bool running;
 
-    public static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "wide");
+    public static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "wide2");
     public static string PathFor(Game g) => Path.Combine(Dir, GameRowStyle.FileKey(g) + ".jpg");
     public static string? Existing(Game g) { try { var f = PathFor(g); return File.Exists(f) ? f : null; } catch { return null; } }
 
@@ -57,7 +57,6 @@ public static class WideArt
                         using var doc = JsonDocument.Parse(json);
                         var d = doc.RootElement.GetProperty(g.AppId!).GetProperty("data");
                         var urls = new List<string>();
-                        if (d.TryGetProperty("background_raw", out var br) && br.GetString() is { } b1) urls.Add(b1);
                         if (d.TryGetProperty("screenshots", out var sh) && sh.ValueKind == JsonValueKind.Array)
                             foreach (var s in sh.EnumerateArray().Take(2)) if (s.TryGetProperty("path_full", out var pf) && pf.GetString() is { } u) urls.Add(u);
                         foreach (var u in urls)
