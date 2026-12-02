@@ -43,6 +43,7 @@ public static class WideArt
         if (running) return;
         running = true;
         var list = games.Where(g => g.AppId != null && Existing(g) == null).ToList();
+        int got = 0; string lastErr = "";
         _ = Task.Run(async () =>
         {
             try
@@ -63,16 +64,16 @@ public static class WideArt
                         {
                             var bytes = await http.GetByteArrayAsync(u);
                             if (!WideEnough(bytes)) continue;
-                            await File.WriteAllBytesAsync(PathFor(g), bytes);
+                            await File.WriteAllBytesAsync(PathFor(g), bytes); got++;
                             Avalonia.Threading.Dispatcher.UIThread.Post(() => done());
                             break;
                         }
                     }
-                    catch (Exception e) { AppLog.Write("wide art " + g.Title + ": " + e.Message); }
+                    catch (Exception e) { lastErr = e.Message; AppLog.Write("wide art " + g.Title + ": " + e.Message); }
                     await Task.Delay(500);
                 }
             }
-            finally { running = false; }
+            finally { running = false; if (list.Count > 0) Notices.Add("Wallpapers", "16:9 pictures: " + got + " of " + list.Count + " found." + (lastErr != "" ? " Last problem: " + lastErr : "")); }
         });
     }
 }
