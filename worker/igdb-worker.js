@@ -20,13 +20,26 @@ async function token(env, ctx) {
 
 const img = (id, size) => id ? "https://images.igdb.com/igdb/image/upload/t_" + size + "/" + id + ".jpg" : null;
 
+// the artwork that is closest to a true 16:9 shape (biggest size), or null
+function wide(list) {
+  let best = null, score = 1e9;
+  for (const a of list || []) {
+    if (!a.width || !a.height) continue;
+    const r = a.width / a.height;
+    if (r < 1.65 || r > 1.9) continue;
+    const sc = Math.abs(r - 16 / 9) * 1000 - a.width / 100;
+    if (sc < score) { score = sc; best = a; }
+  }
+  return best ? img(best.image_id, "original") : null;
+}
+
 async function one(name, env, ctx) {
-  const key = new Request("https://cache.local/game2/" + encodeURIComponent(name.toLowerCase()));
+  const key = new Request("https://cache.local/game3/" + encodeURIComponent(name.toLowerCase()));
   const hit = await caches.default.match(key);
   if (hit) return await hit.json();
   const t = await token(env, ctx);
   const safe = name.replace(/["\\]/g, " ");
-  const fields = "fields name,summary,first_release_date,total_rating_count,genres.name,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,artworks.image_id,screenshots.image_id,cover.image_id,videos.video_id;";
+  const fields = "fields name,summary,first_release_date,total_rating_count,genres.name,involved_companies.developer,involved_companies.publisher,involved_companies.company.name,artworks.image_id,artworks.width,artworks.height,screenshots.image_id,cover.image_id,videos.video_id;";
   const q = async body => {
     const r = await fetch("https://api.igdb.com/v4/games", {
       method: "POST",
@@ -54,6 +67,7 @@ async function one(name, env, ctx) {
       developer: co("developer"), publisher: co("publisher"),
       cover: img(d.cover && d.cover.image_id, "cover_big"),
       artwork: img(d.artworks && d.artworks[0] && d.artworks[0].image_id, "1080p"),
+      wide: wide(d.artworks),
       screenshot: img(d.screenshots && d.screenshots[0] && d.screenshots[0].image_id, "1080p"),
       trailer: d.videos && d.videos[0] ? "https://www.youtube.com/watch?v=" + d.videos[0].video_id : null,
     };

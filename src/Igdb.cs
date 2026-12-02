@@ -112,7 +112,7 @@ public static class Igdb
     {
         try
         {
-            var file = Path.Combine(Dir, Key(g) + ".w.json");
+            var file = Path.Combine(Dir, Key(g) + ".w2.json");
             var artFile = Path.Combine(Dir, Key(g) + ".jpg");
             string? json = null;
             if (File.Exists(file))
@@ -147,6 +147,13 @@ public static class Igdb
                     var bytes = await http.GetByteArrayAsync(url, cts.Token);
                     if (bytes.Length > 10000) await File.WriteAllBytesAsync(artFile, bytes);
                 }
+            }
+            var wideFile = Path.Combine(WideDir, Key(g) + ".jpg");
+            if (!File.Exists(wideFile) && Str("wide") is { } wu && wu.StartsWith("https://images.igdb.com/"))
+            {
+                using var cts2 = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                var wb = await http.GetByteArrayAsync(wu, cts2.Token);
+                if (wb.Length > 20000) await File.WriteAllBytesAsync(wideFile, wb);
             }
             string? date = d.TryGetProperty("released", out var fr) && fr.ValueKind == JsonValueKind.Number ? DateTimeOffset.FromUnixTimeSeconds(fr.GetInt64()).ToString("MMM d, yyyy") : null;
             return new Meta(Str("summary"), Str("developer"), Str("publisher"), date, Str("genres"), File.Exists(artFile) ? artFile : null, Str("trailer"));
@@ -197,6 +204,7 @@ public static class Igdb
     public static async Task PrefetchAsync(IEnumerable<Game> games)
     {
         if (Configured) foreach (var g in games.ToList()) { await WideAsync(g); await Task.Delay(300); }
+        else foreach (var g in games.ToList()) { if (WidePath(g) == null) { await GetViaWorker(g); await Task.Delay(300); } }
         foreach (var g in games.ToList())
         {
             if (ArtPath(g) != null) continue;
