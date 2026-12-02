@@ -1,6 +1,6 @@
 # Next up (ordered). When one is done or talked about, it is moved out and the list moves up. Start from item 1 every time.
 
-1. Test round continues: test points 3 to 12 (point 2 stick up/down WORKS; its feedback is note 91).
+1. Test round continues: test points 4 to 12 (points 2 and 3 tested; feedback is notes 91 and 92).
 2. Posters (note 87): bigger, sharper, five sizes, store badge, default = background + poster only.
 3. Button look (note 78): button pictures follow the plugged-in pad (Xbox, PlayStation, Nintendo, keyboard), recolourable, LED option. Picture first.
 4. Games screen: banner hidden = games jump to the top (note 88).
