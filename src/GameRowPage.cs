@@ -66,7 +66,23 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         var title = Ui.Text(g.Title, 52, true); title.TextWrapping = TextWrapping.Wrap; title.LineHeight = 54; title.MaxWidth = 640;
         desc = Ui.Text("", 17, false, "#E4EFFF"); desc.TextWrapping = TextWrapping.Wrap; desc.MaxWidth = 520; desc.LineHeight = 26; desc.Margin = new Thickness(0, 16, 0, 0);
         notice = Ui.Text("", 15, false, "#EAF2FF"); notice.Margin = new Thickness(0, 14, 0, 0); notice.TextWrapping = TextWrapping.Wrap; notice.IsVisible = false;
-        copy.Children.Add(genre); copy.Children.Add(title); copy.Children.Add(desc);
+        var lg = GameLibrary.LoadBitmap(g.LogoPath);
+        var srcLabel = g.AppId != null ? "STEAM" : g.Folder != null && g.Folder.Contains("Epic", StringComparison.OrdinalIgnoreCase) ? "EPIC GAMES" : g.Exe != null ? "ADDED BY YOU" : "";
+        var pageBadge = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 4), HorizontalAlignment = HorizontalAlignment.Left, BorderThickness = new Thickness(1), BorderBrush = Ui.B("#668BC4FF"), Background = Ui.B("#CC1B2838"), Margin = new Thickness(0, 0, 0, 10), IsVisible = srcLabel != "" };
+        var pageIcon = new Image { Width = 20, Height = 20, IsVisible = false };
+        try
+        {
+            var nm = srcLabel == "STEAM" ? "steam" : srcLabel == "EPIC GAMES" ? "epic" : "";
+            var ip = nm == "" ? null : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "store-icons", nm + ".png");
+            if (ip != null && File.Exists(ip) && GameLibrary.LoadBitmap(ip) is { } ic) { pageIcon.Source = ic; pageIcon.IsVisible = true; }
+        }
+        catch { }
+        pageBadge.Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { pageIcon, Ui.Text(srcLabel, 15, true, "#E6F1FF") } };
+        copy.Children.Add(pageBadge);
+        copy.Children.Add(genre);
+        if (lg != null) copy.Children.Add(new Image { Source = lg, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, MaxHeight = 200, MaxWidth = 620 });
+        else copy.Children.Add(title);
+        copy.Children.Add(desc);
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 24, 0, 0) };
         var play = Button("Play", true, () =>
