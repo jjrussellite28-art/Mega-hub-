@@ -224,3 +224,5 @@ Only post after these are tested by the owner. A tester should not have to see s
 
 113. Screen audit part 2 (12-02, 08:35, second screen, no games launched): Friends: empty card text cut off ("Press A and paste your o...") and no clear explanation. Stores: Steam showed "0 installed" (fixed: Steam games have no source name). YouTube: opens as the plain YouTube site with no Mega Hub banner or hint bar (needs the one banner everywhere). News: now blank until the player adds their own RSS feed (built, tested). Music: fits. Media: not checked yet. News hint bar still says "Open story" when empty (fix).
 Game-running check: "Playing"/Quit button did not show for LEGO Batman 3 even after the admin-game fix; cause unknown, needs an AppLog line to see what it detects.
+
+114. News sources are now added only inside the News tab ("Add a news source" button / A, on-screen keyboard, Y changes it later); the Settings row is gone (built, tested on the PC up to the keyboard). TODO: Tabs screen, Down from Games jumps to YouTube instead of News (grid navigation); Friends card text cut off; YouTube needs the banner.
