@@ -424,6 +424,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Not built yet: sort/filter (A to Z, series order, favorites only) on a controller button; controller battery (note 115).
 
 ## Controller battery (built, untested on PC)
-- Reads the level the pad reports (empty/low/medium/full), shows an estimated "~%" in every in-app banner and in the in-game bar; learns minutes per level per controller (battery.json) to get closer.
+- Reads the level the pad reports (empty/low/medium/full), shows battery bars in every in-app banner and in the in-game bar; shows the real battery step as bars (no guessed percent); bolt only when plugged in or the level rises.
 - Pop-up notices (also over games that are windowed/borderless): connected, plugged in, charging, low, almost empty, disconnected/asleep.
 - Not possible: exact percent (Xbox/SDL give 4 levels only); exclusive full-screen games hide pop-ups.

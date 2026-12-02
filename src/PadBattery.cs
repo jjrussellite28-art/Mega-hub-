@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -24,10 +23,8 @@ public static class PadBattery
     static DateTime levelSince = DateTime.UtcNow, nextRead = DateTime.MinValue;
     static bool levelFromStart;          // we saw this level begin (so its length can be learned)
     static bool lowWarned, wasConnected, wasWired;
-    static Dictionary<string, double[]>? learned;   // per controller kind: average minutes spent in level 3, 2, 1
-    static readonly double[] Fallback = { 0, 30, 25, 25 };   // minutes if nothing is learned: only used to move inside a band
+    static bool connectedNow => wasConnected;
 
-    static string File => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "battery.json");
 
     // called from the controller loop every tick; reads at most every 4 seconds
     public static void Tick(bool connected, string padKind, int slot, int sdlLevel)
@@ -74,7 +71,6 @@ public static class PadBattery
             else
             {
                 Charging = false;
-                if (levelFromStart && Level > 0) Learn(Level, (DateTime.UtcNow - levelSince).TotalMinutes);
             }
             levelFromStart = true; levelSince = DateTime.UtcNow;
         }
@@ -91,57 +87,13 @@ public static class PadBattery
         if (changed) Changed?.Invoke();
     }
 
-    static void LoadLearned()
-    {
-        if (learned != null) return;
-        try { learned = JsonSerializer.Deserialize<Dictionary<string, double[]>>(System.IO.File.ReadAllText(File)) ?? new(); } catch { learned = new(); }
-    }
-
-    static void Learn(int level, double minutes)
-    {
-        if (minutes < 2 || minutes > 600 || level < 1 || level > 3) return;
-        LoadLearned();
-        if (!learned!.TryGetValue(kind, out var a) || a.Length < 4) a = new double[] { 0, 0, 0, 0 };
-        a[level] = a[level] <= 0 ? minutes : a[level] * 0.6 + minutes * 0.4;   // newer sessions count more
-        learned[kind] = a;
-        try { Directory.CreateDirectory(Path.GetDirectoryName(File)!); System.IO.File.WriteAllText(File, JsonSerializer.Serialize(learned)); } catch { }
-    }
-
-    // each reported level covers a band of charge; inside it we move down as time passes
-    static readonly (int hi, int lo)[] Band = { (8, 0), (33, 8), (66, 33), (100, 66) };
-
-    public static int Percent()
-    {
-        if (Level < 0) return -1;
-        var (hi, lo) = Band[Level];
-        double frac = 0.5;
-        if (!Charging && Level > 0)
-        {
-            LoadLearned();
-            double len = learned!.TryGetValue(kind, out var a) && a.Length > Level && a[Level] > 0 ? a[Level] : Fallback[Level];
-            double el = (DateTime.UtcNow - levelSince).TotalMinutes;
-            frac = levelFromStart ? Math.Clamp(el / len, 0, 0.95) : Math.Clamp(0.4 + el / len * 0.6, 0.4, 0.95);
-        }
-        return (int)Math.Round(hi - (hi - lo) * frac);
-    }
-
+    // bars only: the real step the controller reports, no guessed percentage
     public static string Text()
     {
-        if (Wired && Level < 0) return "Plugged in";
-        if (Level < 0) return "Battery not reported";
-        var t = "~" + Percent() + "%";
-        if (Charging) t += " charging";
-        else if (Level >= 1)
-        {
-            LoadLearned();
-            if (learned!.TryGetValue(kind, out var a) && a.Length > Level && a[Level] > 0)
-            {
-                double left = a[Level] * (1 - Math.Clamp((DateTime.UtcNow - levelSince).TotalMinutes / a[Level], 0, 0.95));
-                for (int l = Level - 1; l >= 1; l--) left += a[l] > 0 ? a[l] : Fallback[l];
-                t += "  ~" + (left >= 60 ? (int)(left / 60) + "h " + (int)(left % 60) + "m" : (int)left + "m") + " left";
-            }
-        }
-        return t;
+        if (Level < 0) return Wired ? "Plugged in" : "Battery status unavailable";
+        var bars = new string('▮', Level + 1) + new string('▯', 3 - Level);
+        var name = Level == 3 ? "Full" : Level == 2 ? "Medium" : Level == 1 ? "Low" : "Empty";
+        return bars + " " + name + (Charging ? "  charging" : "");
     }
 
     static string Describe() => Text();
@@ -153,7 +105,7 @@ public static class PadBattery
         var box = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 3), BorderThickness = new Thickness(1.5), BorderBrush = Ui.B("#668BC4FF"), Background = Ui.B("#22FFFFFF"), VerticalAlignment = VerticalAlignment.Center, Child = txt };
         void Upd()
         {
-            box.IsVisible = Level >= 0 || Wired;
+            box.IsVisible = Level >= 0 || Wired || connectedNow;
             txt.Text = (Charging ? "⚡ " : "🎮 ") + Text();
             txt.Foreground = Ui.B(!Charging && Level >= 0 && Level <= 1 ? "#FF8A7A" : "#FFFFFF");
         }
