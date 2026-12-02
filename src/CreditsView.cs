@@ -18,6 +18,7 @@ public class CreditsView : Grid, IKeyHandler, ITopAware
         ("Avalonia UI (MIT)", "The user interface. avaloniaui.net"),
         ("Silk.NET (MIT)", "Controller input through SDL."),
         ("Microsoft Edge WebView2", "The web engine of the built-in browser. Free to use and redistribute under Microsoft's WebView2 licence terms."),
+        ("Sunshine and Moonlight (GPL-3)", "Game Stream: Sunshine (github.com/LizardByte/Sunshine) streams this PC; Moonlight (moonlight-stream.org) is the app on your other device. Both run as their own programs, unchanged. Mega Hub + only downloads Sunshine from its official page when you ask."),
         ("mpv (GPL)", "The video player in the Media tab. mpv.io. Source: github.com/mpv-player/mpv. It runs as its own program, unchanged."),
         ("yt-dlp (Unlicense) and QuickJS-ng (MIT)", "Finds YouTube videos and music for the YouTube and Music tabs. yt-dlp: github.com/yt-dlp/yt-dlp. YouTube is a trademark of Google; this app is not affiliated with it."),
         ("Anime4K (MIT) and FSRCNNX (LGPL-3.0+)", "The upscaling shaders in the player. By bloc97 and contributors (github.com/bloc97/Anime4K) and by igv (github.com/igv/FSRCNN-TensorFlow)."),

@@ -352,6 +352,7 @@ public class MainWindow : Window
 
     void ShowBrowser(string url)
     {
+        if (url.StartsWith("stream:")) { Content = new StreamView(st, ShowApps, hints); return; }
         var sc = SiteScope.For(url);
         if (sc.HasValue) Content = new BrowserView(st, url, ShowApps, hints, sc.Value.label, sc.Value.allows, ShowLook);   // locked to its own site, whole window
         else Content = new BrowserView(st, url, ShowApps, hints);

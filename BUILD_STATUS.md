@@ -363,3 +363,9 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - The blue banner is hidden by default on the Games screen; LB shows it for 10 seconds (it stays while the controller is on it; the mouse at the top edge shows it too). RB opens Tabs now.
 - Settings > Look & Screens > Top banner: "Show with LB" or "Always show".
 - The space at the top stays reserved so nothing jumps. Other screens still show their banner.
+
+## Game Stream, step one (note 83) - built, UNTESTED, never run against real Sunshine
+- Apps > Game Stream: shows whether Sunshine is installed; "Install Sunshine" asks first, downloads the official MSI from github.com/LizardByte/Sunshine releases, opens the Windows installer (needs the Windows permission prompt: mouse/keyboard once).
+- "Set username and password" uses `sunshine.exe --creds` (NOT in Sunshine's docs; may not work) with a fallback button that opens Sunshine's web page once.
+- "Check again" asks whether Sunshine's local web page answers.
+- Sunshine & Moonlight credited. Step two (Sunshine settings screens, pairing PIN box) not built.

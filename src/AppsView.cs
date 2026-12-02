@@ -43,6 +43,7 @@ public static class AppLibrary
         list.Add(new AppEntry("Tubi", "megahub:browser:https://tubitv.com", null, "Free movies and TV, full window", true));
         list.Add(new AppEntry("Pluto TV", "megahub:browser:https://pluto.tv", null, "Free live TV, full window", true));
         list.Add(new AppEntry("Twitch", "megahub:browser:https://www.twitch.tv", null, "Live streams, full window", true));
+        list.Add(new AppEntry("Game Stream", "megahub:browser:stream:", null, "Share this PC with Moonlight (Sunshine)", true));
         list.Add(new AppEntry("DuckDuckGo", "megahub:browser:https://duckduckgo.com", null, "Private web search", true));
         if (DiscordTools.Installed) list.Add(new AppEntry("Discord", DiscordTools.Exe()!, "--processStart Discord.exe", "Chat and voice (the real app)", true));
         else list.Add(new AppEntry("Discord", "megahub:browser:https://discord.com/app", null, "Discord in the built-in browser", true));
