@@ -90,7 +90,7 @@ public static class PadBattery
     // bars only: the real step the controller reports, no guessed percentage
     public static string Text()
     {
-        if (Level < 0) return Wired ? "Plugged in" : "Battery status unavailable";
+        if (Level < 0) return Wired ? "Plugged in" : "Battery: unavailable";
         var bars = new string('▮', Level + 1) + new string('▯', 3 - Level);
         var name = Level == 3 ? "Full" : Level == 2 ? "Medium" : Level == 1 ? "Low" : "Empty";
         return bars + " " + name + (Charging ? "  charging" : "");
