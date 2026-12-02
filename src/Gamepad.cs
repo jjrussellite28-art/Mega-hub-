@@ -113,10 +113,13 @@ public class Gamepad
 
         // while the stick is moving the mouse pointer it must not also press Left/Right (that made a sound and moved things on the page)
         if (PcTools.MouseOn) { stickDir = 0; return; }
-        int dir = s.LX < -16000 ? -1 : s.LX > 16000 ? 1 : 0;
+        // left stick = arrows in all four directions (the stronger direction wins, so a diagonal wobble does not fire the wrong key)
+        int ax = Math.Abs((int)s.LX), ay = Math.Abs((int)s.LY);
+        int dir = Math.Max(ax, ay) < 16000 ? 0 : ax >= ay ? (s.LX < 0 ? 1 : 2) : (s.LY > 0 ? 3 : 4);
         if (dir == 0) { stickDir = 0; return; }
+        var key = dir == 1 ? Key.Left : dir == 2 ? Key.Right : dir == 3 ? Key.Up : Key.Down;
         var now = DateTime.UtcNow;
-        if (dir != stickDir) { stickDir = dir; nextRepeat = now.AddMilliseconds(350); press(dir < 0 ? Key.Left : Key.Right); }
-        else if (now >= nextRepeat) { nextRepeat = now.AddMilliseconds(130); press(dir < 0 ? Key.Left : Key.Right); }
+        if (dir != stickDir) { stickDir = dir; nextRepeat = now.AddMilliseconds(350); press(key); }
+        else if (now >= nextRepeat) { nextRepeat = now.AddMilliseconds(130); press(key); }
     }
 }

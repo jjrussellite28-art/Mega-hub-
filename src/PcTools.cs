@@ -77,6 +77,20 @@ public static class PcTools
         return Math.Sign(v) * x * x;
     }
 
+    // round dead zone on the whole stick (not per direction), and a stick pushed mostly sideways moves only sideways
+    static void Stick(out double x, out double y)
+    {
+        double lx = Gamepad.LiveLX / 32768.0, ly = -Gamepad.LiveLY / 32768.0;
+        double mag = Math.Sqrt(lx * lx + ly * ly);
+        x = y = 0;
+        if (mag < 0.28) return;
+        double speed = Math.Min(1, (mag - 0.28) / 0.72); speed *= speed;
+        double nx = lx / mag, ny = ly / mag;
+        if (Math.Abs(nx) > 2.4 * Math.Abs(ny)) ny = 0;
+        else if (Math.Abs(ny) > 2.4 * Math.Abs(nx)) nx = 0;
+        x = nx * speed; y = ny * speed;
+    }
+
     static void Tick()
     {
         try
@@ -88,15 +102,16 @@ public static class PcTools
             if (Overlay.IsOpen) { ReleasePointer(); return; }
             if (!MouseOn || !OurWindowInFront()) { ReleasePointer(); return; }
             LockPointer();
-            double x = Curve(Gamepad.LiveLX), y = Curve((short)-Gamepad.LiveLY);
-            if ((x != 0 || y != 0) && GetCursorPos(out var p))
+            Stick(out double x, out double y);
+            if (x != 0 || y != 0)
             {
-                // keep our own exact position; reading the pointer back every tick lost a pixel on scaled screens and pulled it one way
-                if (!havePos || Math.Abs(p.X - lastX) > 3 || Math.Abs(p.Y - lastY) > 3) { px = p.X; py = p.Y; }
-                px += x * 24; py += y * 24;
-                lastX = (int)Math.Round(px); lastY = (int)Math.Round(py);
-                SetCursorPos(lastX, lastY); havePos = true;
+                // relative moves (like a real mouse) with the leftover fraction kept, so nothing is read back from Windows and nothing drifts
+                px += x * 22; py += y * 22;
+                int dx = (int)Math.Truncate(px), dy = (int)Math.Truncate(py);
+                px -= dx; py -= dy;
+                if (dx != 0 || dy != 0) mouse_event(0x0001, dx, dy, 0, UIntPtr.Zero);
             }
+            else { px = 0; py = 0; }
             bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;
             if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
             if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);

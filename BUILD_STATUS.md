@@ -369,3 +369,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - "Set username and password" uses `sunshine.exe --creds` (NOT in Sunshine's docs; may not work) with a fallback button that opens Sunshine's web page once.
 - "Check again" asks whether Sunshine's local web page answers.
 - Sunshine & Moonlight credited. Step two (Sunshine settings screens, pairing PIN box) not built.
+
+## Controller fixes (2026-12-02) - built, UNTESTED
+- Left stick now moves Up/Down too (before: only Left/Right, so it could not reach the top tabs; PlayStation/Nintendo pads still only Left/Right on the stick, D-pad works).
+- Controller mouse rebuilt: relative moves like a real mouse (no reading the pointer position back), round dead zone, stick mostly sideways moves only sideways. Test: hold the stick sideways, pointer must not creep up; release, it must stop.
