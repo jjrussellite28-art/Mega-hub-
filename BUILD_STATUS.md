@@ -348,3 +348,9 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - The old spinning disc is replaced by the animated record player (navy/bronze body, multicolour label, tonearm, light, Playing/Paused/Stopped pill, cyan progress bar). Follows real playback: play = spin + needle down + light on; pause = needle lifts, disc eases to a stop; resume continues; stop or end = arm returns to rest.
 - Controls unchanged (A play, X pause, S stop, LB/RB prev/next, Y search).
 - The Music screen's left column is wider (560); check the song list on the right still fits at 1280 wide. Drawn in code so it may need tuning after you see it.
+
+## New Settings look (from the agreed picture) - built, untested
+- Blue Mega Hub + banner on top (logo = home, controller Up reaches it). Ten sections on the left: Profile, Look & Screens, Games, Sound & Music, Controller, Accounts & Add-ons, Network, Startup & Modes, Update & Help, Power. LB / RB switch section.
+- Right side is a card with a title, a short line of help, gold group headings (SCREENS, COLOURS, GAMES, BUTTONS...) and bigger, easier-to-read rows. Messages stay in the bar under the list.
+- Network is new: Wi-Fi (in-app), Bluetooth (Windows page), Windows network settings.
+- Every old row is still there, only moved. Please click through all ten sections with the controller and tell me anything missing or not working.

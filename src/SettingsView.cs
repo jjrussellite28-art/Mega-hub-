@@ -8,48 +8,117 @@ using Avalonia.Media;
 namespace MegaHubPlus;
 
 // Settings: categories on the left, the rows for the chosen category on the right.
-public class SettingsView : Grid, IKeyHandler
+public class SettingsView : Grid, IKeyHandler, ITopAware
 {
     record Row(string Label, string Value, Action? Act);
 
     static readonly (string name, string icon)[] Cats =
     {
-        ("Look", "\uE790"),
+        ("Profile", "\uE77B"),
+        ("Look & Screens", "\uE790"),
         ("Games", "\uE7FC"),
+        ("Sound & Music", "\uE767"),
         ("Controller", "\uE7FC"),
-        ("Startup & Modes", "\uE7F4"),
         ("Accounts & Add-ons", "\uE710"),
+        ("Network", "\uE701"),
+        ("Startup & Modes", "\uE7F4"),
         ("Update & Help", "\uE90F"),
-        ("Power & PC", "\uE7E8"),
+        ("Power", "\uE7E8"),
+    };
+    static readonly string[] CatInfo =
+    {
+        "Who is using Mega Hub +. Each profile keeps its own games and sign-ins.",
+        "How Mega Hub + looks. Changes show straight away.",
+        "Which game stores to read and where your games are.",
+        "Menu sounds and your own music.",
+        "Buttons, the controller mouse and the Guide button bar.",
+        "Keys and sign-ins for friends, game info and extras. Keys stay on this PC.",
+        "Wi-Fi, Bluetooth and the Windows network pages.",
+        "How Mega Hub + starts, and Desktop or Shell mode.",
+        "Update the app, get help, credits and uninstall.",
+        "Windows tools, graphics card, lock, sleep, restart and shut down.",
     };
 
-    // The rows are still built in the old groups (ids 0-6); each new section picks its rows from them.
+    // Rows are still built in the old groups (ids 0-6); each section picks its rows from them by name and puts them under headings.
     // Old ids: 0 look, 1 startup, 2 games, 3 controller, 4 add-ons, 5 mixed (power etc.), 6 update/developer.
-    static readonly string[] CtrlFrom5 = { "Controller mouse", "Guide button bar: minimize full-screen games", "Guide button bar: pause the game", "Emergency keys (hold 1.5 s to close)" };
-    static readonly string[] StartFrom5 = { "Shell mode: lock Windows key and Alt+Tab", "Second screen helper", "Windows desktop", "Profile", "New profile", "Link this profile to the Steam account that is signed in now", "Delete this profile" };
-    static readonly string[] HelpFrom5 = { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" };
-    static readonly string[] PowerFrom5 = { "Windows Security quick scan", "Graphics card for video", "NVIDIA app / graphics driver", "Windows Settings", "Task Manager", "Lock", "Sleep", "Restart", "Shut down", "Sign out" };
+    readonly Dictionary<int, string> heads = new();   // index of the first row of a group -> its heading
 
     List<Row> RowsFor(int display, List<(string text, string color)> notes)
     {
+        heads.Clear();
         var res = new List<Row>();
+        void Head(string h) => heads[res.Count] = h;
         void Whole(int id) { res.AddRange(RowsForId(id, notes)); }
-        void Some(int id, string[] labels, bool withNotes = false)
+        void From(int id, string[] labels, bool withNotes = false)
         {
             var tmp = new List<(string text, string color)>();
             var rr = RowsForId(id, tmp);
-            res.AddRange(rr.Where(x => labels.Contains(x.Label)));
+            foreach (var l in labels) { var r = rr.FirstOrDefault(x => x.Label == l); if (r != null) res.Add(r); }
             if (withNotes) notes.AddRange(tmp);
         }
         switch (display)
         {
-            case 0: Whole(0); break;
-            case 1: Whole(2); break;
-            case 2: Whole(3); Some(5, CtrlFrom5); break;
-            case 3: Whole(1); Some(5, StartFrom5); break;
-            case 4: Whole(4); break;
-            case 5: Whole(6); Some(5, HelpFrom5, confirmUninstall); break;
-            default: Some(5, PowerFrom5); break;
+            case 0:
+                Head("PROFILES");
+                From(5, new[] { "Profile", "New profile", "Link this profile to the Steam account that is signed in now", "Delete this profile" });
+                break;
+            case 1:
+                Head("SCREENS");
+                From(0, new[] { "Home layout", "Wallpaper", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
+                Head("COLOURS");
+                From(0, new[] { "Colour theme", "Top bar icons" });
+                break;
+            case 2:
+                Head("GAMES");
+                Whole(2);
+                break;
+            case 3:
+                Head("SOUND");
+                From(0, new[] { "Menu sounds" });
+                Head("MUSIC");
+                From(0, new[] { "Music", "Music folder" });
+                break;
+            case 4:
+                Head("BUTTONS");
+                Whole(3);
+                Head("CONTROLLER MOUSE");
+                From(5, new[] { "Controller mouse" });
+                Head("GUIDE BUTTON BAR");
+                From(5, new[] { "Guide button bar: minimize full-screen games", "Guide button bar: pause the game" });
+                Head("SAFETY");
+                From(5, new[] { "Emergency keys (hold 1.5 s to close)" });
+                break;
+            case 5:
+                Head("ACCOUNTS, KEYS AND EXTRAS");
+                Whole(4);
+                break;
+            case 6:
+                Head("CONNECTIONS");
+                res.Add(new Row("Wi-Fi", "Choose a network", () => GameRowStyle.OpenWifi?.Invoke()));
+                res.Add(new Row("Bluetooth", "Opens Windows Bluetooth settings", () => { try { Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true }); } catch { } }));
+                Head("MORE");
+                res.Add(new Row("Windows network settings", "VPN, airplane mode and more", () => { try { Process.Start(new ProcessStartInfo("ms-settings:network") { UseShellExecute = true }); } catch { } }));
+                break;
+            case 7:
+                Head("START");
+                From(1, new[] { "Setup assistant", "Ask where to go at start" });
+                Head("MODES");
+                From(1, new[] { "Desktop mode (normal Windows)", "Shell mode (replaces desktop)", "Sign out now to start Shell mode", "Yes, make it my shell", "Cancel" }, true);
+                Head("LOCKDOWN AND DISPLAYS");
+                From(5, new[] { "Shell mode: lock Windows key and Alt+Tab", "Second screen helper", "Windows desktop" });
+                break;
+            case 8:
+                Head("UPDATE");
+                Whole(6);
+                Head("MORE");
+                From(5, new[] { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" }, confirmUninstall);
+                break;
+            default:
+                Head("WINDOWS TOOLS");
+                From(5, new[] { "Windows Settings", "Task Manager", "Windows Security quick scan", "Graphics card for video", "NVIDIA app / graphics driver" });
+                Head("POWER");
+                From(5, new[] { "Lock", "Sleep", "Restart", "Shut down", "Sign out" });
+                break;
         }
         return res;
     }
@@ -366,24 +435,16 @@ public class SettingsView : Grid, IKeyHandler
         RowDefinitions.Add(new RowDefinition(GridLength.Star));
 
         // top bar
-        var bar = new Border
-        {
-            Margin = new Thickness(24, 20, 24, 0), Padding = new Thickness(22, 12),
-            Background = Ui.B("#331A2A4A"), BorderBrush = Ui.B("#33FFFFFF"), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(26),
-        };
-        var barRow = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        barRow.Children.Add(Ui.Text("Mega Hub +", 20, true));
-        var clock = Ui.Clock(); clock.FontSize = 24; Grid.SetColumn(clock, 1);
-        barRow.Children.Add(clock);
-        bar.Child = barRow;
+        var clock = Ui.Clock(); clock.FontSize = 22;
+        var bar = GameRowStyle.Header(this.s.ShellMode, clock);
+        bar.Margin = new Thickness(40, 20, 40, 0);
         Children.Add(bar);
 
         var body = new Grid { Margin = new Thickness(40, 20, 40, 60), ColumnDefinitions = new ColumnDefinitions("340,*"), RowDefinitions = new RowDefinitions("Auto,*") };
         Grid.SetRow(body, 1);
         Children.Add(body);
 
-        var title = Ui.Text("Settings", 34, true);
+        var title = Ui.Text("Settings", 34, true); title.IsVisible = false;
         title.Margin = new Thickness(0, 0, 0, 14);
         Grid.SetColumnSpan(title, 2);
         body.Children.Add(title);
@@ -396,10 +457,10 @@ public class SettingsView : Grid, IKeyHandler
             bool sel = i == cat;
             var line = new StackPanel { Orientation = Orientation.Horizontal };
             line.Children.Add(new TextBlock { Text = Cats[i].icon, FontFamily = new FontFamily(Icons), FontSize = 22, Foreground = Brushes.White, Width = 44, VerticalAlignment = VerticalAlignment.Center });
-            line.Children.Add(Ui.Text(Cats[i].name, 17, sel));
+            line.Children.Add(Ui.Text(Cats[i].name, 19, sel));
             var item = new Border
             {
-                Padding = new Thickness(18, 16), Margin = new Thickness(0, 0, 0, 4), CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(18, 13), Margin = new Thickness(0, 0, 0, 3), CornerRadius = new CornerRadius(10),
                 Background = Ui.B(sel ? (inRight ? "#22FFFFFF" : "#44408CFF") : "#00000000"),
                 BorderBrush = Ui.B(sel && !inRight ? "#4C8DFF" : "#00000000"), BorderThickness = new Thickness(sel ? 2 : 0),
                 Child = line,
@@ -407,7 +468,7 @@ public class SettingsView : Grid, IKeyHandler
             item.PointerPressed += (_, _) => { cat = idx; ri = 0; inRight = false; Build(); };
             left.Children.Add(item);
         }
-        var leftBox = new Border { Background = Ui.B("#22101A33"), CornerRadius = new CornerRadius(14), Padding = new Thickness(8), VerticalAlignment = VerticalAlignment.Top, Child = left };
+        var leftBox = new Border { Background = Ui.B("#CC0C1830"), BorderBrush = Ui.B("#2A3B5C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(10), VerticalAlignment = VerticalAlignment.Top, Child = left };
         Grid.SetRow(leftBox, 1);
         body.Children.Add(leftBox);
 
@@ -417,16 +478,23 @@ public class SettingsView : Grid, IKeyHandler
         ri = Math.Clamp(ri, 0, Math.Max(rows.Count - 1, 0));
         Border? selRow = null;
         var right = new StackPanel();
-        right.Children.Add(Ui.Text(Cats[cat].name, 24, true));
-        ((TextBlock)right.Children[0]).Margin = new Thickness(0, 0, 0, 12);
+        right.Children.Add(Ui.Text(Cats[cat].name, 30, true));
+        var subt = Ui.Text(CatInfo[cat], 16, false, "#9DB8E8"); subt.Margin = new Thickness(0, 4, 0, 6); subt.TextWrapping = TextWrapping.Wrap;
+        right.Children.Add(subt);
         for (int i = 0; i < rows.Count; i++)
         {
             int idx = i;
             var row = rows[i];
+            if (heads.TryGetValue(i, out var head))
+            {
+                var ht = Ui.Text(head, 14, true, "#F5C542"); ht.Margin = new Thickness(4, 16, 0, 8);
+                right.Children.Add(ht);
+            }
             bool f = inRight && i == ri;
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-            g.Children.Add(Ui.Text(row.Label, 17));
-            var val = Ui.Text(row.Value, 16, false, "#CCFFFFFF");
+            var lab = Ui.Text(row.Label, 19, true); lab.TextWrapping = TextWrapping.Wrap;
+            g.Children.Add(lab);
+            var val = Ui.Text(row.Value, 16, false, "#B9CDEA"); val.TextWrapping = TextWrapping.Wrap; val.MaxWidth = 420;
             val.Margin = new Thickness(12, 0, 8, 0);
             Grid.SetColumn(val, 1);
             g.Children.Add(val);
@@ -438,8 +506,8 @@ public class SettingsView : Grid, IKeyHandler
             }
             var rb = new Border
             {
-                Padding = new Thickness(22, 14), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(10),
-                Background = Ui.B(f ? "#33408CFF" : "#22FFFFFF"),
+                Padding = new Thickness(22, 15), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(12),
+                Background = Ui.B(f ? "#442A4A86" : "#E614233F"),
                 BorderBrush = Ui.B(f ? "#4C8DFF" : "#00000000"), BorderThickness = new Thickness(2),
                 Child = g,
             };
@@ -481,9 +549,10 @@ public class SettingsView : Grid, IKeyHandler
         var rightGrid = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         rightGrid.Children.Add(scroll);
         Grid.SetRow(statusBox, 1); rightGrid.Children.Add(statusBox);
-        Grid.SetColumn(rightGrid, 1);
-        Grid.SetRow(rightGrid, 1);
-        body.Children.Add(rightGrid);
+        var card = new Border { Background = Ui.B("#CC0C1830"), BorderBrush = Ui.B("#2A3B5C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(26, 18), Child = rightGrid };
+        Grid.SetColumn(card, 1);
+        Grid.SetRow(card, 1);
+        body.Children.Add(card);
         var keepY = scrollY; var focusRow = selRow;
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
@@ -776,6 +845,8 @@ public class SettingsView : Grid, IKeyHandler
         Avalonia.Threading.Dispatcher.UIThread.Post(() => { status.Text = msg; Build(); });
     }
 
+    public bool AtTop => editing == null && !browsing && picker == null && (inRight ? ri == 0 : cat == 0);
+
     public void OnKey(Key key)
     {
         if (editing != null) { osk?.OnKey(key); return; }
@@ -809,6 +880,8 @@ public class SettingsView : Grid, IKeyHandler
             else back();
             return;
         }
+        if (key == Key.PageUp && cat > 0) { cat--; ri = 0; inRight = false; Build(); return; }   // LB: previous section
+        if (key == Key.PageDown && cat < Cats.Length - 1) { cat++; ri = 0; inRight = false; Build(); return; }   // RB: next section
         if (!inRight)
         {
             if (key == Key.Up && cat > 0) { cat--; ri = 0; }
