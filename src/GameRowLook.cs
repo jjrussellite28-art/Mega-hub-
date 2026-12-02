@@ -12,10 +12,11 @@ public class GameRowLook : LookBase, ITopAware
     public static int LastSel;
     public Action<Game>? OpenGame;
 
-    readonly StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 14 };
+    readonly StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 22 };
     readonly ScrollViewer scroller;
     readonly TextBlock source = Ui.Text("", 15, true, "#E6F1FF");
     readonly Border badge = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 4), HorizontalAlignment = HorizontalAlignment.Left, BorderThickness = new Thickness(1), BorderBrush = Ui.B("#668BC4FF"), Background = Ui.B("#CC1B2838") };
+    readonly Image storeIcon = new() { Width = 20, Height = 20, IsVisible = false };
     readonly Image logoImg = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, MaxHeight = 170, MaxWidth = 620 };
     readonly TextBlock title = Ui.Text("", 56, true);
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
@@ -100,8 +101,7 @@ public class GameRowLook : LookBase, ITopAware
         bt.Tick += (_, _) =>
         {
             if (S.BannerAlways) { Banner(true); return; }
-            if (GameRowStyle.HeaderActive) { shownUntil = DateTime.UtcNow.AddSeconds(10); Banner(true); }
-            else if (header.Opacity > 0 && DateTime.UtcNow > shownUntil) Banner(false);
+            if (header.Opacity > 0 && DateTime.UtcNow > shownUntil) { GameRowStyle.LeaveHeader(); Banner(false); }
         };
         // after about three seconds on one game the other covers fade back and only the picture and this game's cover stay (PS5 style)
         bt.Tick += (_, _) => { if (!focusMode && Games.Length > 0 && !GameRowStyle.HeaderActive && (DateTime.UtcNow - lastMove).TotalSeconds >= 3) SetFocus(true); };
@@ -125,7 +125,7 @@ public class GameRowLook : LookBase, ITopAware
         var summary = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
         source.Margin = new Thickness(0, 0, 0, 8);
         title.TextWrapping = TextWrapping.Wrap; title.LineHeight = 58;
-        badge.Child = source; badge.Margin = new Thickness(0, 0, 0, 10);
+        badge.Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { storeIcon, source } }; badge.Margin = new Thickness(0, 0, 0, 10);
         RenderOptions.SetBitmapInterpolationMode(logoImg, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         summary.Children.Add(badge); summary.Children.Add(logoImg); summary.Children.Add(title);
         empty.IsVisible = false; empty.TextWrapping = TextWrapping.Wrap;
@@ -192,7 +192,7 @@ public class GameRowLook : LookBase, ITopAware
     {
         cardW = Math.Clamp(Bounds.Width > 0 ? Bounds.Width * 0.115 : 150, 110, 230);
         foreach (var c in cards) { c.Width = cardW; c.Height = cardW * 1.5; }
-        row.Margin = new Thickness(4, 8, 4, 14);
+        row.Margin = new Thickness(26, 26, 26, 30);
     }
 
     // title, source and card highlights move at once
@@ -211,12 +211,21 @@ public class GameRowLook : LookBase, ITopAware
         title.FontSize = Math.Clamp(Bounds.Width * 0.045, 34, 72); title.LineHeight = title.FontSize * 1.03;
         source.Text = g.AppId != null ? "STEAM" : g.Folder != null && g.Folder.Contains("Epic", StringComparison.OrdinalIgnoreCase) ? "EPIC GAMES" : g.Exe != null ? "ADDED BY YOU" : "";
         badge.IsVisible = source.Text != "";
+        try
+        {
+            var nm = source.Text == "STEAM" ? "steam" : source.Text == "EPIC GAMES" ? "epic" : "";
+            var ip = nm == "" ? null : System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "store-icons", nm + ".png");
+            var ib2 = ip != null && System.IO.File.Exists(ip) ? GameLibrary.LoadBitmap(ip) : null;
+            storeIcon.Source = ib2; storeIcon.IsVisible = ib2 != null;
+        }
+        catch { storeIcon.IsVisible = false; }
         var (accent, _, _) = GameRowStyle.Tone(g);
         for (int i = 0; i < cards.Count; i++)
         {
             bool on = i == Sel;
             cards[i].Opacity = on ? 1 : 0.82;
-            cards[i].RenderTransform = on ? new ScaleTransform(1.12, 1.12) : null;
+            cards[i].RenderTransform = on ? new ScaleTransform(1.1, 1.1) : null;
+            cards[i].ZIndex = on ? 10 : 0;
             cards[i].BorderBrush = Ui.B(on ? accent : "#55A1BBDF");
             cards[i].BoxShadow = on ? BoxShadows.Parse("0 0 20 2 " + accent + "AA") : default;
         }
@@ -271,7 +280,7 @@ public class GameRowLook : LookBase, ITopAware
         if (key == Key.Right && Sel < Games.Length - 1) { Sel++; LastSel = Sel; reveal?.Select(Games[Sel]); }
         else if (key == Key.Left && Sel > 0) { Sel--; LastSel = Sel; reveal?.Select(Games[Sel]); }
         else if (key == Key.Enter || key == Key.Space) Open();
-        else if (key == Key.Y) ToggleFavorite();
+        else if (key == Key.Y || key == Key.F) ToggleFavorite();
     }
 
     protected override void Refresh() { }

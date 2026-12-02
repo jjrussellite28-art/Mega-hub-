@@ -112,7 +112,7 @@ internal static class GameRowStyle
         readonly Border outer = new();
         readonly Border inner = new();
         readonly Image img = new();
-        readonly Image bg = new() { Stretch = Stretch.UniformToFill, Effect = new BlurEffect { Radius = 45 }, Opacity = 0.75 };
+        readonly Image bg = new() { Stretch = Stretch.UniformToFill, Effect = new BlurEffect { Radius = 60 }, Opacity = 1 };
 
         public Wall(double fadeMs = 320)
         {
@@ -139,6 +139,7 @@ internal static class GameRowStyle
                 img.Stretch = close ? Stretch.UniformToFill : Stretch.Uniform;
                 if (!close) bg.Source = bmp;
                 outer.HorizontalAlignment = HorizontalAlignment.Stretch;
+                outer.OpacityMask = close ? null : FadeY(0.06); inner.OpacityMask = null;
                 outer.OpacityMask = null; inner.OpacityMask = null;
                 outer.VerticalAlignment = VerticalAlignment.Stretch; outer.MaxHeight = double.PositiveInfinity;
             }
@@ -188,7 +189,8 @@ internal static class GameRowStyle
     }
 
     // set once by the main window: the logo goes back to the front page, the green plus opens Tabs
-    public static bool HeaderActive => headerFocus >= 0;   // the controller is on the banner
+    public static bool HeaderActive => headerFocus >= 0;
+    public static void LeaveHeader() { if (headerFocus >= 0) { headerFocus = -1; PaintHeader(); } }   // the controller is on the banner
     public static Action? OpenWifi;
     public static Action? OpenTabs;
     public static Action? GoHome;
@@ -231,6 +233,7 @@ internal static class GameRowStyle
         if (logoBtn == null || Avalonia.VisualTree.VisualExtensions.GetVisualRoot(logoBtn) == null) { headerFocus = -1; return false; }
         if (headerFocus >= 0)
         {
+            ShowHeaderNow?.Invoke();   // keeps the banner up while it is being used
             var items = HeaderItems();
             if (k == Avalonia.Input.Key.Left) headerFocus = Math.Max(0, headerFocus - 1);
             else if (k == Avalonia.Input.Key.Right) headerFocus = Math.Min(items.Count - 1, headerFocus + 1);
