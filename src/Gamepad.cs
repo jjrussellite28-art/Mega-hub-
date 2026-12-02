@@ -41,8 +41,12 @@ public class Gamepad
     public static byte LiveLT, LiveRT;
     public static short LiveLX, LiveLY, LiveRX, LiveRY;
 
-    public bool Connected { get; private set; }
-    public string Kind { get; private set; } = "Xbox";
+    public static bool IsConnected;
+    public bool Connected { get => c; private set { c = value; IsConnected = value; } }
+    bool c;
+    public string Kind { get => k; private set { k = value; PadKind = value; } }
+    string k = "Xbox";
+    public static string PadKind = "Xbox";
     public string Preset { get; private set; } = "Xbox-Series";
     readonly SdlPad sdlPad = new();
     int slot = -1;

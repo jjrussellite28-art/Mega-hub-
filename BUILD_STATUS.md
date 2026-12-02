@@ -430,3 +430,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Laptop battery (built, untested)
 - Banner + in-game bar show the laptop battery % and a bolt when charging; hides itself automatically on a desktop PC (no setup choice needed).
+
+## Devices chip in banner (built, untested)
+- Banner shows only symbols (laptop, controller, keyboard, mouse). Hover (or A when focused with the controller) opens a list: laptop %, controller bars, keyboard/mouse wired or Bluetooth. Bluetooth battery shows "unavailable" (Windows rarely reports it). Device names are generic for now.
