@@ -410,3 +410,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Game page: Quit game + Playing + small-window fix (built, untested)
 - "Quit game" button appears next to Play only while the game runs (closes it, saves to cloud); "Playing <game>" message shows once it is running; Last played refreshes the next time the page opens.
 - The text area on the game page scrolls, so the info panel no longer covers the cover and store badge in a small window.
+
+## Tabs, Friends, News button (tested on the PC)
+- Tabs screen: 5 cards per row at TV width, arrow keys now match the cards (Down from Games goes to the card below it).
+- Friends: the Connect Steam card text fits ("Press A to add your key").
+- News tab: "Y Change news source" button shows once a source is set (built, not seen on screen yet because no feed was added).
