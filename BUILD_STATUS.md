@@ -376,3 +376,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Logo (2026-12-02) - built, UNTESTED
 - Logo + "Mega Hub" now sit in one softly outlined button (looks clickable; the green plus opens Tabs). Clicking or pressing A on it goes to the FIRST page (first tab, first item), not the last tab you were on. Same for Home in the Guide overlay.
+
+## Settings confirmation popup (note 100) - built, UNTESTED
+- Settings > Startup & Modes > Shell mode, and Settings > Update & Help > Uninstall: now open a centered popup (Cancel preselected) instead of replacing the list. Left/Right choose, A confirms, B cancels, mouse works.
+- Still old style: Sleep / Restart / Shut down / Sign out / Delete profile ("Press A again").

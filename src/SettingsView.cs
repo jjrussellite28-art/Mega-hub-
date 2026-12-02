@@ -146,6 +146,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     int lastCat = -1;
     bool confirmUninstall;
     bool confirmShell;
+    int dlgSel = 1;   // popup: 0 = Yes, 1 = Cancel (Cancel is the safe default)
     // a pop-up list of choices (like Mode in CouchHUD): up/down, A to pick, B to close
     (string title, string[] names, int cur, Action<int> set)? picker;
     int pickIdx;
@@ -272,18 +273,11 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 notes.Add(("Glossy pictures show on the home screen's bell and settings buttons the next time you open it.", "#CCFFFFFF"));
                 break;
             case 1:
-                if (confirmShell)
-                {
-                    notes.Add(("Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself.", "#F5C542"));
-                    r.Add(new("Yes, make it my shell", "", EnableShell));
-                    r.Add(new("Cancel", "", () => { confirmShell = false; Build(); }));
-                }
-                else
                 {
                     if (runSetup != null) r.Add(new("Setup assistant", "Run the first-time setup again", runSetup));
                     r.Add(new("Ask where to go at start", s.AskModeAtStart ? "On: Games, Media, YouTube... shows each time" : "Off: opens Games", () => { s.AskModeAtStart = !s.AskModeAtStart; s.Save(); Build(); }));
                     r.Add(new("Desktop mode (normal Windows)", s.ShellMode ? "" : "On", DesktopMode));
-                    r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => { confirmShell = true; confirmUninstall = false; status.Text = ""; Build(); }));
+                    r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => { confirmShell = true; confirmUninstall = false; dlgSel = 1; status.Text = ""; Build(); }));
                     if (s.ShellMode && ShellControl.IsRegistered && ShellControl.ExplorerRunning())
                         r.Add(new("Sign out now to start Shell mode", "", ShellControl.SignOut));
                     notes.Add(("In Shell mode the Windows key, Alt+Tab and Task Manager are blocked. Stuck? Hold Esc + F12 for 2 seconds (or press Ctrl+Alt+Q), or hold Back + Start on the controller for 3 seconds. You get the normal desktop back. Uninstall is always here, no code needed.", "#CCFFFFFF"));
@@ -409,13 +403,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 if (s.DevMode) r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
                 if (s.DevMode) r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
                 r.Add(new("Quit Mega Hub +", "", () => Environment.Exit(0)));
-                if (confirmUninstall)
-                {
-                    notes.Add(("WARNING: this removes Mega Hub + and everything it saved. Everything. Nothing is left behind.", "#FF8A8A"));
-                    r.Add(new("Yes, remove everything", "", DoUninstall));
-                    r.Add(new("Cancel", "", () => { confirmUninstall = false; Build(); }));
-                }
-                else r.Add(new("Uninstall...", "", () => { confirmUninstall = true; status.Text = ""; Build(); }));
+                r.Add(new("Uninstall...", "", () => { confirmUninstall = true; confirmShell = false; dlgSel = 1; status.Text = ""; Build(); }));
                 break;
         }
         return r;
@@ -563,6 +551,33 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             scroll.Offset = new Vector(0, keepY);
             focusRow?.BringIntoView();   // the chosen row is always in view
         }, Avalonia.Threading.DispatcherPriority.Loaded);
+
+        if (confirmShell || confirmUninstall)
+        {
+            bool sh = confirmShell;
+            Action yes = sh ? EnableShell : DoUninstall;
+            Action no = () => { confirmShell = false; confirmUninstall = false; Build(); };
+            Border Btn(string t, bool on, bool danger, Action a)
+            {
+                var b = new Border { MinWidth = 190, Padding = new Thickness(22, 12), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Cursor = new Cursor(StandardCursorType.Hand),
+                    Background = Ui.B(on ? (danger ? "#8A2A2A" : "#2A5FB8") : "#1B2A47"), BorderBrush = Ui.B(on ? "#FFFFFF" : "#3A4D70"),
+                    Child = new TextBlock { Text = t, FontSize = 18, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center } };
+                b.PointerPressed += (_, e) => { a(); e.Handled = true; };
+                return b;
+            }
+            var dlg = new StackPanel { Spacing = 14, MaxWidth = 620 };
+            dlg.Children.Add(Ui.Text(sh ? "Make Mega Hub + your shell?" : "Remove Mega Hub + completely?", 26, true));
+            var msg = Ui.Text(sh ? "Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself." : "This removes Mega Hub + and everything it saved. Nothing is left behind, and it cannot be undone.", 16, false, sh ? "#E4EFFF" : "#FFB0B0");
+            msg.TextWrapping = TextWrapping.Wrap; dlg.Children.Add(msg);
+            var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 8, 0, 0) };
+            btns.Children.Add(Btn(sh ? "Yes, make it my shell" : "Yes, remove everything", dlgSel == 0, !sh, yes));
+            btns.Children.Add(Btn("Cancel", dlgSel == 1, false, no));
+            dlg.Children.Add(btns);
+            dlg.Children.Add(Ui.Text("Left / Right to choose, A to confirm, B to cancel", 13, false, "#99FFFFFF"));
+            var dim = new Border { Background = Ui.B("#B0050B16"), Child = new Border { Background = Ui.B("#F00C1830"), BorderBrush = Ui.B("#4A6FB5"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(32, 26), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = dlg } };
+            Grid.SetRowSpan(dim, 2);
+            Children.Add(dim);
+        }
 
         if (browsing)
         {
@@ -854,6 +869,13 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     public void OnKey(Key key)
     {
         if (editing != null) { osk?.OnKey(key); return; }
+        if (confirmShell || confirmUninstall)
+        {
+            if (key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down) { dlgSel = 1 - dlgSel; Build(); }
+            else if (key == Key.Escape) { confirmShell = false; confirmUninstall = false; Build(); }
+            else if (key == Key.Enter || key == Key.Space) { if (dlgSel == 0) { if (confirmShell) EnableShell(); else DoUninstall(); } else { confirmShell = false; confirmUninstall = false; Build(); } }
+            return;
+        }
         if (browsing)
         {
             var es = BrowseEntries();
