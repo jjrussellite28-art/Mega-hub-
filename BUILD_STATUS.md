@@ -458,3 +458,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Sharp 16:9 wallpapers (built, untested)
 - For each Steam game the app fetches Steam's own 16:9 page background (else its first screenshot) once and uses it as the Games wallpaper, so the screen is filled with no bars or cropping. It appears after the first visit while it downloads (repaints when ready). A wallpaper you pick yourself still wins.
+
+## Pictures panel on the game page (built, untested)
+- Game page "Pictures" button: Search wallpapers / Search posters (SteamGridDB, needs your key), Other name (type any name with the on-screen keyboard, for games the database does not recognise), My wallpaper file / My poster file (Windows file picker, mouse or keyboard), Back to automatic. Picks are saved per game and win over the automatic pictures; automatic = best 16:9 wallpaper + the store poster.
+- Not done: listing IGDB pictures to choose from (IGDB art is only used automatically).

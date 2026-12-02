@@ -11,6 +11,8 @@ namespace MegaHubPlus;
 internal static class GameRowStyle
 {
     public static string Key(Game g) => g.AppId ?? g.Title;
+    public static string FileKey(Game g) => new string(Key(g).Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '-' || c == '_').ToArray()).Trim();
+    public static string CustomCover(Game g) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "custom", FileKey(g) + "_cover.jpg");
 
     public static (string accent, string light, string ambient) Tone(Game g)
     {
@@ -24,7 +26,7 @@ internal static class GameRowStyle
     }
 
     // landscape picture for the background: SteamGridDB, then Steam's own hero, then IGDB; null = none
-    public static string CustomWall(Game g) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "custom", Key(g) + ".jpg");
+    public static string CustomWall(Game g) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "custom", FileKey(g) + ".jpg");
     public static string? WallPath(Game g) => (File.Exists(CustomWall(g)) ? CustomWall(g) : null) ?? WideArt.Existing(g) ?? Igdb.ArtPath(g) ?? Sgdb.ArtPath(g) ?? g.HeroPath;   // the wide 16:9 IGDB picture first: it fills the screen
 
     static RadialGradientBrush Radial(double x, double y, double r, string color) => new()

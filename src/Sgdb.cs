@@ -67,21 +67,24 @@ public static class Sgdb
         catch (Exception e) { AppLog.Write("sgdb: " + e.Message); return false; }
     }
 
-    // wallpaper choices for the "change wallpaper" panel: small preview + full picture
-    public static async Task<List<(string thumb, string url)>> Heroes(Game g)
+    // picture choices (wallpapers or posters) for a game, or for any name you type; small preview + full picture
+    public static async Task<List<(string thumb, string url)>> Pics(Game g, string? name, bool poster)
     {
         var res = new List<(string, string)>();
         if (!Configured) return res;
         try
         {
+            string kind = poster ? "grids" : "heroes";
+            string dims = poster ? "600x900,342x482,660x930" : "1920x620,3840x1240,1600x650,1920x1080";
             string url;
-            if (g.AppId != null) url = "/heroes/steam/" + g.AppId + "?dimensions=1920x620,3840x1240,1600x650&nsfw=false&humor=false";
+            if (string.IsNullOrWhiteSpace(name) && g.AppId != null) url = "/" + kind + "/steam/" + g.AppId + "?dimensions=" + dims + "&nsfw=false&humor=false";
             else
             {
-                using var s0 = await Get("/search/autocomplete/" + Uri.EscapeDataString(g.Title.Replace("\u2122", "").Replace("\u00AE", "")));
+                var q = string.IsNullOrWhiteSpace(name) ? g.Title : name!;
+                using var s0 = await Get("/search/autocomplete/" + Uri.EscapeDataString(q.Replace("\u2122", "").Replace("\u00AE", "")));
                 var data = s0.RootElement.GetProperty("data");
                 if (data.GetArrayLength() == 0) return res;
-                url = "/heroes/game/" + data[0].GetProperty("id").GetInt32() + "?dimensions=1920x620,3840x1240,1600x650&nsfw=false&humor=false";
+                url = "/" + kind + "/game/" + data[0].GetProperty("id").GetInt32() + "?dimensions=" + dims + "&nsfw=false&humor=false";
             }
             using var doc = await Get(url);
             foreach (var h in doc.RootElement.GetProperty("data").EnumerateArray().Take(8))
@@ -90,7 +93,7 @@ public static class Sgdb
                 if (u != null && t != null) res.Add((t, u));
             }
         }
-        catch (Exception e) { AppLog.Write("sgdb heroes: " + e.Message); }
+        catch (Exception e) { AppLog.Write("sgdb pics: " + e.Message); }
         return res;
     }
 

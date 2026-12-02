@@ -16,7 +16,9 @@ public static class GameLibrary
     public static void Configure(AppSettings s) => settings = s;
     public static void Reload() => cached = null;
 
-    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(settings == null || settings.UseRockstar ? LoadRockstar() : Array.Empty<Game>()).Concat(LoadManual()).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
+    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(settings == null || settings.UseRockstar ? LoadRockstar() : Array.Empty<Game>()).Concat(LoadManual()).Select(WithCustomCover).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
+    // a poster you picked yourself wins over the automatic one
+    static Game WithCustomCover(Game g) { try { var f = GameRowStyle.CustomCover(g); return File.Exists(f) ? g with { CoverPath = f } : g; } catch { return g; } }
 
     // Epic Games Launcher keeps one small file per installed game
     static IEnumerable<Game> LoadEpic()

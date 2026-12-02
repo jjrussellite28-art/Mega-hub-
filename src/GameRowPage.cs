@@ -103,7 +103,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         favText = Ui.Text("", 17, true);
         var favBtn = Button("", false, () => ToggleFav());
         favBtn.Child = favText; favText.HorizontalAlignment = HorizontalAlignment.Center; RefreshFav();
-        var settingsBtn = Button("Wallpaper", false, () => { TogglePanel(settingsPanel, infoPanel); if (settingsPanel.IsVisible) LoadWalls(); });
+        var settingsBtn = Button("Pictures", false, () => TogglePanel(settingsPanel, infoPanel));
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
         var trailerBtn = Button("Trailer", false, () =>
         {
@@ -119,8 +119,17 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         fitBtn.PointerPressed += (_, e) => { CycleFit(); e.Handled = true; };
         var lab = Ui.Text("Background fit", 15, true); lab.Margin = new Thickness(0, 0, 0, 6);
         settingsPanel.Children.Add(lab); settingsPanel.Children.Add(fitBtn);
-        var lab2 = Ui.Text("Change wallpaper (from SteamGridDB)", 15, true); lab2.Margin = new Thickness(0, 14, 0, 6);
+        var lab2 = Ui.Text("Pictures: wallpaper and poster", 15, true); lab2.Margin = new Thickness(0, 14, 0, 6);
         settingsPanel.Children.Add(lab2);
+        var btnRow = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 540 };
+        void AddBtn(string t, Action a) { var b = Button(t, false, a); b.Margin = new Thickness(0, 0, 8, 8); btnRow.Children.Add(b); }
+        AddBtn("Search wallpapers", () => LoadPics(false, null));
+        AddBtn("Search posters", () => LoadPics(true, null));
+        AddBtn("Other name", () => AskName());
+        AddBtn("My wallpaper file", () => _ = PickFile(false));
+        AddBtn("My poster file", () => _ = PickFile(true));
+        AddBtn("Back to automatic", ResetPics);
+        settingsPanel.Children.Add(btnRow);
         wallNote.TextWrapping = TextWrapping.Wrap; wallNote.MaxWidth = 520; settingsPanel.Children.Add(wallNote);
         settingsPanel.Children.Add(wallGrid);
         copy.Children.Add(Panel(settingsPanel));
@@ -194,7 +203,6 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     TextBlock favText = null!;
     readonly TextBlock wallNote = Ui.Text("", 14, false, "#B9CDEA");
     readonly WrapPanel wallGrid = new() { Orientation = Orientation.Horizontal, MaxWidth = 540 };
-    bool wallsLoaded;
 
     void RefreshFav() => favText.Text = s.Favorites.Contains(GameRowStyle.Key(g)) ? "★ Favorite" : "☆ Favorite";
     void ToggleFav()
@@ -212,21 +220,27 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         wall.Show(b, fit, Bounds.Height, true);
     }
 
-    // the "search": wallpapers for this game from SteamGridDB (needs your own key); A picks one
-    void LoadWalls()
+    bool picPoster;
+    string? picName;
+    OskPanel? osk; TextBox? oskBox;
+    readonly List<(Border box, Action act)> thumbItems = new();
+
+    // searches SteamGridDB for this game (or any name you type); A picks one, it is saved for this game
+    void LoadPics(bool poster, string? name)
     {
-        if (wallsLoaded) return;
-        wallsLoaded = true;
-        if (!Sgdb.Configured) { wallNote.Text = "Add your SteamGridDB key in Settings › Accounts & Add-ons to search wallpapers."; return; }
+        picPoster = poster; picName = name;
+        foreach (var t in thumbItems) items.Remove(t);
+        thumbItems.Clear(); wallGrid.Children.Clear();
+        if (!Sgdb.Configured) { wallNote.Text = "Add your SteamGridDB key in Settings › Accounts & Add-ons to search. You can still use your own file."; return; }
         wallNote.Text = "Searching...";
         _ = System.Threading.Tasks.Task.Run(async () =>
         {
-            var list = await Sgdb.Heroes(g);
+            var list = await Sgdb.Pics(g, name, poster);
             var thumbs = new List<(Avalonia.Media.Imaging.Bitmap? bmp, string url)>();
             foreach (var (t, u) in list) { try { using var ms = new MemoryStream(await Sgdb.Bytes(t)); thumbs.Add((new Avalonia.Media.Imaging.Bitmap(ms), u)); } catch { } }
             Avalonia.Threading.Dispatcher.UIThread.Post(() =>
             {
-                wallNote.Text = thumbs.Count == 0 ? "No wallpapers found for this game." : "A picks one for this game.";
+                wallNote.Text = thumbs.Count == 0 ? "Nothing found. Try Other name, or use your own file." : "A picks one for this game.";
                 foreach (var (bm, url) in thumbs)
                 {
                     var u2 = url;
@@ -235,21 +249,68 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
                         wallNote.Text = "Saving...";
                         _ = System.Threading.Tasks.Task.Run(async () =>
                         {
-                            try
-                            {
-                                var f = GameRowStyle.CustomWall(g); Directory.CreateDirectory(Path.GetDirectoryName(f)!);
-                                await File.WriteAllBytesAsync(f, await Sgdb.Bytes(u2));
-                                Avalonia.Threading.Dispatcher.UIThread.Post(() => { ApplyWall(f); wallNote.Text = "Wallpaper changed."; });
-                            }
+                            try { await SavePic(await Sgdb.Bytes(u2), poster); }
                             catch (Exception e) { Avalonia.Threading.Dispatcher.UIThread.Post(() => wallNote.Text = "Could not save it: " + e.Message); }
                         });
                     };
-                    var b = new Border { Width = 160, Height = 56, Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(6), ClipToBounds = true, BorderThickness = new Thickness(1), BorderBrush = Ui.B("#807AA7CE"), Child = new Image { Source = bm, Stretch = Stretch.UniformToFill }, Cursor = new Cursor(StandardCursorType.Hand) };
+                    var b = new Border { Width = poster ? 80 : 160, Height = poster ? 120 : 56, Margin = new Thickness(0, 0, 8, 8), CornerRadius = new CornerRadius(6), ClipToBounds = true, BorderThickness = new Thickness(1), BorderBrush = Ui.B("#807AA7CE"), Child = new Image { Source = bm, Stretch = Stretch.UniformToFill }, Cursor = new Cursor(StandardCursorType.Hand) };
                     b.PointerPressed += (_, e) => { pick(); e.Handled = true; };
-                    wallGrid.Children.Add(b); items.Add((b, pick));
+                    wallGrid.Children.Add(b); items.Add((b, pick)); thumbItems.Add((b, pick));
                 }
             });
         });
+    }
+
+    async System.Threading.Tasks.Task SavePic(byte[] bytes, bool poster)
+    {
+        var f = poster ? GameRowStyle.CustomCover(g) : GameRowStyle.CustomWall(g);
+        Directory.CreateDirectory(Path.GetDirectoryName(f)!);
+        await File.WriteAllBytesAsync(f, bytes);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (poster) { GameLibrary.Reload(); wallNote.Text = "Poster changed. It shows on the Games screen."; }
+            else { ApplyWall(f); wallNote.Text = "Wallpaper changed."; }
+        });
+    }
+
+    async System.Threading.Tasks.Task PickFile(bool poster)
+    {
+        try
+        {
+            var top = TopLevel.GetTopLevel(this);
+            if (top == null) return;
+            var files = await top.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions { Title = poster ? "Choose a poster picture" : "Choose a wallpaper picture", AllowMultiple = false, FileTypeFilter = new[] { Avalonia.Platform.Storage.FilePickerFileTypes.ImageAll } });
+            if (files.Count == 0) return;
+            await using var st = await files[0].OpenReadAsync();
+            using var ms = new MemoryStream(); await st.CopyToAsync(ms);
+            await SavePic(ms.ToArray(), poster);
+        }
+        catch (Exception e) { wallNote.Text = "Could not use that file: " + e.Message; }
+    }
+
+    void ResetPics()
+    {
+        try { if (File.Exists(GameRowStyle.CustomWall(g))) File.Delete(GameRowStyle.CustomWall(g)); if (File.Exists(GameRowStyle.CustomCover(g))) File.Delete(GameRowStyle.CustomCover(g)); } catch { }
+        GameLibrary.Reload();
+        var p = GameRowStyle.WallPath(g);
+        if (p != null) ApplyWall(p);
+        wallNote.Text = "Back to the automatic pictures.";
+    }
+
+    // type another name to search for (for games the database does not recognise)
+    void AskName()
+    {
+        if (osk != null) return;
+        oskBox = new TextBox { Text = g.Title, FontSize = 17, MaxWidth = 520, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        osk = new OskPanel(oskBox, () => { var n = oskBox!.Text?.Trim(); CloseOsk(); LoadPics(picPoster, n); }, CloseOsk);
+        settingsPanel.Children.Add(oskBox); settingsPanel.Children.Add(osk);
+    }
+
+    void CloseOsk()
+    {
+        if (osk != null) settingsPanel.Children.Remove(osk);
+        if (oskBox != null) settingsPanel.Children.Remove(oskBox);
+        osk = null; oskBox = null;
     }
     Avalonia.Threading.DispatcherTimer? runTimer;
     bool wasRunning;
@@ -425,6 +486,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
 
     public void OnKey(Key key)
     {
+        if (osk != null) { osk.OnKey(key); return; }
         if (key == Key.Escape) { trailer?.Stop(); back(); return; }
         if (key == Key.Y || key == Key.F) { ToggleFav(); return; }
         int count = items.Count + (settingsPanel.IsVisible ? 1 : 0);   // the fit button comes last

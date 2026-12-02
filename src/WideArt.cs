@@ -11,7 +11,7 @@ public static class WideArt
     static bool running;
 
     public static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "wide");
-    public static string PathFor(Game g) => Path.Combine(Dir, GameRowStyle.Key(g) + ".jpg");
+    public static string PathFor(Game g) => Path.Combine(Dir, GameRowStyle.FileKey(g) + ".jpg");
     public static string? Existing(Game g) { try { var f = PathFor(g); return File.Exists(f) ? f : null; } catch { return null; } }
 
     static async Task<string?> Details(Game g)
