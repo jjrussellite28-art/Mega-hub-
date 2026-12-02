@@ -127,16 +127,12 @@ public class BrowserView : Grid, IKeyHandler
         this.close = close; this.home = home; scoped = scope != null;
         Background = Ui.B("#07111E");
         RowDefinitions = new RowDefinitions("Auto,Auto,*");
-        // the same blue banner as every other screen, then (for the plain browser) the address line
-        var clock = Ui.Clock(); clock.FontSize = 18;
-        var banner = GameRowStyle.Header(s.ShellMode, clock);
-        banner.Margin = new Thickness(24, 12, 24, 8);
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(24, 0, 24, 6) };
+        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(18, 10) };
         top.Children.Add(Ui.Text(label, 20, true));
         title.Margin = new Thickness(16, 0); title.TextTrimming = TextTrimming.CharacterEllipsis; Grid.SetColumn(title, 1); top.Children.Add(title);
-        var head = new StackPanel(); head.Children.Add(banner);
-        if (scope == null) head.Children.Add(top);   // official YouTube: banner only, the page gets the rest of the window
-        Children.Add(head);
+        var clock = Ui.Clock(); clock.FontSize = 18; Grid.SetColumn(clock, 2); top.Children.Add(clock);
+        Children.Add(top);
+        if (scope != null) top.IsVisible = false;   // official YouTube: the page gets the whole window
 
         addr.Margin = new Thickness(18, 0);
         addr.Children.Add(box);
