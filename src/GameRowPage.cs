@@ -243,6 +243,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     {
         bool run = await System.Threading.Tasks.Task.Run(() => GameLibrary.IsRunning(g));
         quitBtn.IsVisible = run;
+        if (run != wasRunning) AppLog.Write("game running check: " + g.Title + " folder=" + (g.Folder ?? "none") + " running=" + run);
         if (run && !wasRunning && (!notice.IsVisible || notice.Text!.StartsWith("Starting"))) ShowNotice("Playing " + g.Title);
         if (!run && wasRunning && notice.Text!.StartsWith("Playing")) notice.IsVisible = false;
         wasRunning = run;

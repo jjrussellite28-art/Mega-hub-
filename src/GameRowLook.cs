@@ -12,6 +12,10 @@ public class GameRowLook : LookBase, ITopAware
     public static int LastSel;
     public Action<Game>? OpenGame;
 
+    TextBlock heading = null!;
+    public static int SortMode;   // 0 favorites first, 1 A-Z, 2 series order, 3 favorites only
+    static readonly string[] SortNames = { "Games  ·  favorites first", "Games  ·  A to Z", "Games  ·  series order", "Games  ·  favorites only" };
+    static string SortName() => SortNames[SortMode % 4];
     readonly StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 22 };
     readonly ScrollViewer scroller;
     readonly TextBlock source = Ui.Text("", 15, true, "#E6F1FF");
@@ -35,11 +39,60 @@ public class GameRowLook : LookBase, ITopAware
     Action? showBanner;
     public bool AtTop => true;
 
+    // the name without LEGO, marks, and the number/subtitle: used to keep a series together
+    static string Franchise(string t)
+    {
+        var x = new string(t.Replace("\u2122", "").Replace("\u00AE", "").ToLowerInvariant().Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == ':').ToArray()).Trim();
+        if (x.Contains("arkham")) return "batman arkham";
+        int cut = x.IndexOfAny(new[] { ':', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' });
+        return (cut > 0 ? x.Substring(0, cut) : x).Trim();
+    }
+
+    static int Number(string t) { var m = System.Text.RegularExpressions.Regex.Match(t, @"\b(\d{1,2})\b"); return m.Success ? int.Parse(m.Value) : 0; }
+
+    // release date from the saved Steam details, if we have them (older first)
+    static DateTime Released(Game g)
+    {
+        try
+        {
+            if (g.AppId == null) return DateTime.MaxValue;
+            var f = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "cache", "app_" + g.AppId + ".json");
+            if (!System.IO.File.Exists(f)) return DateTime.MaxValue;
+            using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(f));
+            var d = doc.RootElement.GetProperty(g.AppId).GetProperty("data").GetProperty("release_date").GetProperty("date").GetString();
+            return DateTime.TryParse(d, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dt) ? dt : DateTime.MaxValue;
+        }
+        catch { return DateTime.MaxValue; }
+    }
+
+    static Game[] Ordered(AppSettings s)
+    {
+        var all = GameLibrary.Games.AsEnumerable();
+        switch (SortMode % 4)
+        {
+            case 1: return all.OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
+            case 2: return all.OrderBy(g => Franchise(g.Title)).ThenBy(g => Number(g.Title) == 0 ? 1 : 0).ThenBy(g => Number(g.Title)).ThenBy(g => Released(g)).ThenBy(g => g.Title).ToArray();
+            case 3: var f = all.Where(g => IsFav(s, g)).ToArray(); return f.Length > 0 ? f : all.ToArray();
+            default: return all.OrderBy(g => IsFav(s, g) ? 0 : 1).ToArray();
+        }
+    }
+
+    void CycleSort()
+    {
+        var keep = Games.Length > 0 ? Games[Sel] : null;
+        SortMode = (SortMode + 1) % 4;
+        Games = Ordered(S);
+        Sel = keep == null ? 0 : Math.Max(0, Array.IndexOf(Games, keep)); LastSel = Sel;
+        heading.Text = SortName() + (SortMode == 3 && !GameLibrary.Games.Any(g => IsFav(S, g)) ? "  (no favorites yet, showing all)" : "");
+        BuildCards();
+        if (Games.Length > 0) { reveal?.Select(Games[Sel], true); PaintSelection(Games[Sel]); }
+    }
+
     static bool IsFav(AppSettings s, Game g) => s.Favorites.Contains(GameRowStyle.Key(g));
 
     public GameRowLook(AppSettings s) : base(s)
     {
-        Games = GameLibrary.Games.OrderBy(g => IsFav(s, g) ? 0 : 1).ToArray();
+        Games = Ordered(s);
         Sel = Math.Clamp(LastSel, 0, Math.Max(Games.Length - 1, 0));
         Background = Ui.B("#07111E");
 
@@ -111,7 +164,7 @@ public class GameRowLook : LookBase, ITopAware
 
         // the row of covers
         var lib = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
-        var heading = Ui.Text("Games", 16, true);
+        heading = Ui.Text(SortName(), 16, true);
         heading.Margin = new Thickness(0, 0, 0, 10);
         lib.Children.Add(heading);
         scroller = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = row };
@@ -263,7 +316,7 @@ public class GameRowLook : LookBase, ITopAware
         var g = Games[Sel]; var k = GameRowStyle.Key(g);
         if (!S.Favorites.Remove(k)) S.Favorites.Add(k);
         S.Save();
-        Games = GameLibrary.Games.OrderBy(x => IsFav(S, x) ? 0 : 1).ToArray();
+        Games = Ordered(S);
         Sel = Math.Max(0, Array.IndexOf(Games, g)); LastSel = Sel;
         BuildCards();
         PaintSelection(Games[Sel]);
@@ -281,6 +334,7 @@ public class GameRowLook : LookBase, ITopAware
         else if (key == Key.Left && Sel > 0) { Sel--; LastSel = Sel; reveal?.Select(Games[Sel]); }
         else if (key == Key.Enter || key == Key.Space) Open();
         else if (key == Key.Y || key == Key.F) ToggleFavorite();
+        else if (key == Key.X || key == Key.O) CycleSort();
     }
 
     protected override void Refresh() { }

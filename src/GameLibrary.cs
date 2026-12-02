@@ -340,6 +340,25 @@ public static class GameLibrary
     public static Game? Running;
 
     // programs that run from the game's folder
+    static readonly Dictionary<string, HashSet<string>> exeCache = new();
+    static HashSet<string> ExeNames(string folder)
+    {
+        if (exeCache.TryGetValue(folder, out var c)) return c;
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var f in Directory.EnumerateFiles(folder, "*.exe", SearchOption.AllDirectories).Take(200))
+            {
+                var n = Path.GetFileNameWithoutExtension(f);
+                if (n.Contains("unins", StringComparison.OrdinalIgnoreCase) || n.Contains("redist", StringComparison.OrdinalIgnoreCase) || n.Contains("setup", StringComparison.OrdinalIgnoreCase) || n.Contains("crash", StringComparison.OrdinalIgnoreCase) || n.StartsWith("vc_", StringComparison.OrdinalIgnoreCase) || n.StartsWith("dx", StringComparison.OrdinalIgnoreCase)) continue;
+                set.Add(n);
+            }
+        }
+        catch { }
+        exeCache[folder] = set;
+        return set;
+    }
+
     static List<Process> RunningProcesses(Game g)
     {
         var res = new List<Process>();
@@ -347,9 +366,16 @@ public static class GameLibrary
         // folders are saved with / in places, Windows reports \ : compare them the same way
         static string Norm(string x) => x.Replace('/', '\\').TrimEnd('\\') + "\\";
         var root = Norm(g.Folder);
+        var exeNames = ExeNames(g.Folder);
         foreach (var p in Process.GetProcesses())
         {
-            try { var f = ImagePath(p); if (f != null && Norm(f).StartsWith(root, StringComparison.OrdinalIgnoreCase)) res.Add(p); } catch { }
+            try
+            {
+                var f = ImagePath(p);
+                if (f != null) { if (Norm(f).StartsWith(root, StringComparison.OrdinalIgnoreCase)) res.Add(p); }
+                else if (exeNames.Contains(p.ProcessName)) res.Add(p);   // Windows would not tell us the path (protected process): match by the game's program names
+            }
+            catch { }
         }
         return res;
     }
