@@ -74,6 +74,16 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
             if (GameLibrary.Launch(g)) { if (g.Exe != null || g.AppId == null || g.Source == "Xbox" || g.Source == "Ubisoft") ShowNotice("Starting " + g.Title + "..."); }
             else ShowNotice("Could not start " + g.Title + ". Check that it is installed.");
         });
+        quitBtn = Button("Quit game", false, () =>
+        {
+            ShowNotice("Closing " + g.Title + "...");
+            _ = System.Threading.Tasks.Task.Run(async () =>
+            {
+                await GameLibrary.Quit(g, m => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowNotice(m)));
+                GameLibrary.Running = null;
+            });
+        });
+        quitBtn.IsVisible = false;
         var settingsBtn = Button("Settings", false, () => TogglePanel(settingsPanel, infoPanel));
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
         var trailerBtn = Button("Trailer", false, () =>
@@ -81,7 +91,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
             if (trailer != null) { StopTrailer(); return; }   // pressing it again closes the trailer
             if (trailerUrl != null) StartTrailer(); else ShowNotice("No trailer found for this game yet.");
         });
-        actions.Children.Add(play); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(trailerBtn);
+        actions.Children.Add(play); actions.Children.Add(quitBtn); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(trailerBtn);
         copy.Children.Add(actions);
 
         // settings panel: background fit
@@ -154,6 +164,21 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         other.IsVisible = false;
         show.IsVisible = !show.IsVisible;
         FocusRing();
+    }
+
+    Border quitBtn = null!;
+    Avalonia.Threading.DispatcherTimer? runTimer;
+    bool wasRunning;
+
+    // shows "Quit game" only while this game is running, and says "Playing" once it is
+    async System.Threading.Tasks.Task PollRunning()
+    {
+        bool run = await System.Threading.Tasks.Task.Run(() => GameLibrary.IsRunning(g));
+        quitBtn.IsVisible = run;
+        if (run && !wasRunning && (!notice.IsVisible || notice.Text!.StartsWith("Starting"))) ShowNotice("Playing " + g.Title);
+        if (!run && wasRunning && notice.Text!.StartsWith("Playing")) notice.IsVisible = false;
+        wasRunning = run;
+        if (!run && sel < items.Count && !items[sel].box.IsVisible) { sel = 0; FocusRing(); }
     }
 
     void OnLaunchStatus(string m) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowNotice(m));
@@ -264,8 +289,8 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         trailerTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
         trailerTimer.Tick += (_, _) => { trailerTimer?.Stop(); StartTrailer(); };
         trailerTimer.Start();
-        AttachedToVisualTree += (_, _) => GameLibrary.LaunchStatus += OnLaunchStatus;
-        DetachedFromVisualTree += (_, _) => { GameLibrary.LaunchStatus -= OnLaunchStatus; trailerTimer?.Stop(); trailer?.Stop(); };
+        AttachedToVisualTree += (_, _) => { GameLibrary.LaunchStatus += OnLaunchStatus; runTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; runTimer.Tick += async (_, _) => await PollRunning(); runTimer.Start(); _ = PollRunning(); };
+        DetachedFromVisualTree += (_, _) => { GameLibrary.LaunchStatus -= OnLaunchStatus; runTimer?.Stop(); trailerTimer?.Stop(); trailer?.Stop(); };
     }
 
     void StopTrailer()
@@ -316,8 +341,9 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     {
         if (key == Key.Escape) { trailer?.Stop(); back(); return; }
         int count = items.Count + (settingsPanel.IsVisible ? 1 : 0);
-        if (key == Key.Down || key == Key.Right) sel = (sel + 1) % count;
-        else if (key == Key.Up || key == Key.Left) sel = (sel - 1 + count) % count;
+        bool Hidden(int i) => i < items.Count && !items[i].box.IsVisible;
+        if (key == Key.Down || key == Key.Right) { do sel = (sel + 1) % count; while (Hidden(sel)); }
+        else if (key == Key.Up || key == Key.Left) { do sel = (sel - 1 + count) % count; while (Hidden(sel)); }
         else if (key == Key.Enter || key == Key.Space)
         {
             if (sel < items.Count) items[sel].act(); else CycleFit();
