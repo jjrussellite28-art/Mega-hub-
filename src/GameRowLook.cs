@@ -63,7 +63,8 @@ public class GameRowLook : LookBase, ITopAware
                 Cursor = new Cursor(StandardCursorType.Hand),
             };
             var u = uri;
-            Action openIt = () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u) { UseShellExecute = true }); } catch { } };
+            bool isWifi = wifi;
+            Action openIt = () => { if (isWifi && GameRowStyle.OpenWifi != null) { GameRowStyle.OpenWifi(); return; } try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(u) { UseShellExecute = true }); } catch { } };
             ic.PointerPressed += (_, e) => { openIt(); e.Handled = true; };
             headerItems.Add((ic, openIt));
             right.Children.Add(ic);

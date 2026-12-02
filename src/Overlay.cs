@@ -32,7 +32,7 @@ public static class Overlay
     static IntPtr targetWnd;
     static bool minimized;
     public static bool Freeze = true;          // pause the game while the bar is open
-    public static Action? GoHome, OpenSettings; // set by the main window
+    public static Action? GoHome, OpenSettings, OpenWifi; // set by the main window
     static OverlayWindow? win;
     static int targetPid;
     static bool suspended;
@@ -126,7 +126,7 @@ public static class Overlay
     internal static void Resume() => Close();
     internal static void Home() { Close(false); GoHome?.Invoke(); }
     internal static void Settings() { Close(false); OpenSettings?.Invoke(); }
-    internal static void WiFi() { Close(false); try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch { } }
+    internal static void WiFi() { Close(false); if (OpenWifi != null) OpenWifi(); else try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch { } }
     internal static void Switch()
     {
         Close(false);

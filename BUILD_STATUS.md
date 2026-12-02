@@ -315,3 +315,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Tabs > Home now opens "Home": only apps you added (empty at first, with a short message). The logo still goes to the front page.
 - In Apps, press Y on an app to add it to Home; press Y on Home to remove it. No games on it.
 - I chose "Tabs > Home shelf" as the place. Side tabs / favourite-games filter not built yet.
+
+## Wi-Fi inside the app (note 64) - built, untested
+- The Wi-Fi header icon and the Guide bar's Wi-Fi button open an in-app list: A connects (saved networks directly; new ones ask for the password with the on-screen keyboard); X looks again; B back.
+- Uses Windows' netsh, so it needs Windows in English to read the list. The password is written to a temp file only for a moment and deleted.
+- Bluetooth still opens Windows Settings (in-app pairing not built).

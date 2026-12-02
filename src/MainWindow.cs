@@ -53,6 +53,8 @@ public class MainWindow : Window
         void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }
         Overlay.GoHome = () => { BringFront(); ShowLook(); };
         Overlay.OpenSettings = () => { BringFront(); ShowSettings(); };
+        Overlay.OpenWifi = () => { BringFront(); ShowWifi(); };
+        GameRowStyle.OpenWifi = ShowWifi;
         // when a game that Mega Hub + started closes, come back to the front on the home screen
         {
             Game? watched = null; bool seen = false, busy = false; int missing = 0;
@@ -342,6 +344,7 @@ public class MainWindow : Window
         Content = new MediaView(st, ShowMedia, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMediaMore, hints); }, hints, k => RunMediaKey(f, k));
     }
 
+    void ShowWifi() { Content = new WifiView(st, ShowLook, hints); }
     void ShowMyHome() { Content = new AppsView(st, ShowTabsScreen, hints, ShowBrowser, true); }
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 

@@ -180,6 +180,7 @@ internal static class GameRowStyle
     }
 
     // set once by the main window: the logo goes back to the front page, the green plus opens Tabs
+    public static Action? OpenWifi;
     public static Action? OpenTabs;
     public static Action? GoHome;
 
