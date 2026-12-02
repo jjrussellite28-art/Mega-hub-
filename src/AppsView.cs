@@ -121,7 +121,7 @@ public class AppsView : Grid, IKeyHandler, ITopAware
         var clock = Ui.Clock(); clock.FontSize = 20;
         page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
         var title = Ui.Text(pinnedOnly ? "Home" : "Apps", 30, true); title.Margin = new Thickness(0, 22, 0, 4);
-        var sub = Ui.Text(pinnedOnly ? (apps.Count == 0 ? "Nothing here yet. Open Apps, choose an app and press Y to add it here." : "Your apps. Press Y on one to take it off.") : "Your own list comes first, then everything in your Start menu. Press Y to add an app to Home.", 15, false, "#AAFFFFFF");
+        var sub = Ui.Text(pinnedOnly ? (apps.Count == 0 ? "Nothing here yet. Open Apps, choose an app and press X to add it here." : "Your apps. Press X on one to take it off.") : "Your own list comes first, then everything in your Start menu. Press X to add an app to Home.", 15, false, "#AAFFFFFF");
         var head = new StackPanel(); head.Children.Add(title); head.Children.Add(sub);
         Grid.SetRow(head, 1); page.Children.Add(head);
 
@@ -131,7 +131,7 @@ public class AppsView : Grid, IKeyHandler, ITopAware
         Grid.SetRow(notice, 3); page.Children.Add(notice);
         Children.Add(page);
         Paint();
-        hints.Set(("A", "Enter", "Open"), ("Y", "Y", pinnedOnly ? "Remove" : "Add to Home"), ("B", "Esc", "Back"));
+        hints.Set(("A", "Enter", "Open"), ("X", "X", pinnedOnly ? "Remove" : "Add to Home"), ("B", "Esc", "Back"));
     }
 
     Border Card(AppEntry a)
@@ -172,7 +172,7 @@ public class AppsView : Grid, IKeyHandler, ITopAware
     {
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         if (apps.Count == 0) return;
-        if (key == Key.Y)
+        if (key == Key.X || key == Key.Y)   // X picks the apps that go on Home
         {
             var t = apps[sel].Target;
             if (st.PinnedApps.Contains(t)) { st.PinnedApps.Remove(t); notice.Text = pinnedOnly ? "Removed from Home. It comes back when you leave this page." : "Removed from Home."; }

@@ -70,7 +70,7 @@ public class GameRowLook : LookBase, ITopAware
             headerItems.Add((ic, openIt));
             right.Children.Add(ic);
         }
-        var appsBtn = GameRowStyle.Pill("Apps  (X)");
+        var appsBtn = GameRowStyle.Pill("Apps");
         appsBtn.Cursor = new Cursor(StandardCursorType.Hand);
         appsBtn.PointerPressed += (_, e) => { OpenApps?.Invoke(); e.Handled = true; };
         var tabsBtn = GameRowStyle.Pill("Tabs  \u25BE  (LB)");
@@ -236,7 +236,6 @@ public class GameRowLook : LookBase, ITopAware
     public override void OnKey(Key key)
     {
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
-        if (key == Key.X) { OpenApps?.Invoke(); return; }
         if (key == Key.PageUp) { showBanner?.Invoke(); return; }   // LB: show the blue banner for 10 seconds
         if (key == Key.PageDown || key == Key.T) { ShowTabs?.Invoke(); return; }
         if (Games.Length == 0) return;
