@@ -36,6 +36,7 @@ public static class Overlay
     static OverlayWindow? win;
     static int targetPid;
     static bool suspended;
+    static readonly List<int> frozen = new();
     static DispatcherTimer? watchdog;
     public static bool IsOpen => win != null;
 
@@ -101,10 +102,14 @@ public static class Overlay
         {
             var p = Process.GetProcessById(pid);
             if (Protected.Contains(p.ProcessName)) return;
-            var h = OpenProcess(0x0800, false, pid);
-            if (h == IntPtr.Zero) return;
-            if (NtSuspendProcess(h) == 0) suspended = true;
-            CloseHandle(h);
+            // every process of the app, so launchers and multi-process apps freeze completely
+            foreach (var q in Process.GetProcessesByName(p.ProcessName))
+            {
+                var h = OpenProcess(0x0800, false, q.Id);
+                if (h == IntPtr.Zero) continue;
+                if (NtSuspendProcess(h) == 0) { suspended = true; frozen.Add(q.Id); }
+                CloseHandle(h);
+            }
         }
         catch (Exception e) { AppLog.Write("overlay pause: " + e.Message); }
     }
@@ -113,12 +118,11 @@ public static class Overlay
     public static void ResumeAll()
     {
         if (!suspended || targetPid == 0) return;
-        try
+        foreach (var id in frozen.ToList())
         {
-            var h = OpenProcess(0x0800, false, targetPid);
-            if (h != IntPtr.Zero) { NtResumeProcess(h); CloseHandle(h); }
+            try { var h = OpenProcess(0x0800, false, id); if (h != IntPtr.Zero) { NtResumeProcess(h); CloseHandle(h); } } catch { }
         }
-        catch { }
+        frozen.Clear();
         suspended = false;
     }
 

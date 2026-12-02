@@ -436,3 +436,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Games wallpaper + focus (tested on PC: works)
 - Game picture now fills the whole screen by default. After ~3 s on one game the other covers fade away and only that game's picture and cover stay (PS5 style); any key or mouse move brings the row back.
+
+## Wallpaper fit, logo, badge, overlay freeze (built, untested)
+- Game picture is never cut: if it is not the screen's shape the whole picture shows over a blurred copy of itself.
+- Selected game shows its logo picture (title text only when no logo exists) and a STEAM / EPIC badge; covers bigger, selected one larger.
+- Guide-button bar now freezes every process of the app in front (multi-process apps too). Note: the bar opens on the screen of whichever window is in front.

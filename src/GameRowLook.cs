@@ -14,7 +14,9 @@ public class GameRowLook : LookBase, ITopAware
 
     readonly StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 14 };
     readonly ScrollViewer scroller;
-    readonly TextBlock source = Ui.Text("", 15, false, "#D2E3F5");
+    readonly TextBlock source = Ui.Text("", 15, true, "#E6F1FF");
+    readonly Border badge = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 4), HorizontalAlignment = HorizontalAlignment.Left, BorderThickness = new Thickness(1), BorderBrush = Ui.B("#668BC4FF"), Background = Ui.B("#CC1B2838") };
+    readonly Image logoImg = new() { Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left, MaxHeight = 170, MaxWidth = 620 };
     readonly TextBlock title = Ui.Text("", 56, true);
     readonly TextBlock empty = Ui.Text("No games found yet. Add folders in Settings › Games.", 20, false, "#CCFFFFFF");
     readonly GameRowStyle.Wall[] walls = { new(), new() };
@@ -123,7 +125,9 @@ public class GameRowLook : LookBase, ITopAware
         var summary = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
         source.Margin = new Thickness(0, 0, 0, 8);
         title.TextWrapping = TextWrapping.Wrap; title.LineHeight = 58;
-        summary.Children.Add(source); summary.Children.Add(title);
+        badge.Child = source; badge.Margin = new Thickness(0, 0, 0, 10);
+        RenderOptions.SetBitmapInterpolationMode(logoImg, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
+        summary.Children.Add(badge); summary.Children.Add(logoImg); summary.Children.Add(title);
         empty.IsVisible = false; empty.TextWrapping = TextWrapping.Wrap;
         summary.Children.Add(empty);
         Grid.SetRow(summary, 2);
@@ -186,7 +190,7 @@ public class GameRowLook : LookBase, ITopAware
 
     void ResizeCards()
     {
-        cardW = Math.Clamp(Bounds.Width > 0 ? Bounds.Width * 0.095 : 130, 96, 190);
+        cardW = Math.Clamp(Bounds.Width > 0 ? Bounds.Width * 0.115 : 150, 110, 230);
         foreach (var c in cards) { c.Width = cardW; c.Height = cardW * 1.5; }
         row.Margin = new Thickness(4, 8, 4, 14);
     }
@@ -201,13 +205,18 @@ public class GameRowLook : LookBase, ITopAware
         }
         empty.IsVisible = false;
         title.Text = g.Title;
+        Avalonia.Media.Imaging.Bitmap? lb = null;
+        try { if (!string.IsNullOrEmpty(g.LogoPath)) lb = GameLibrary.LoadBitmap(g.LogoPath); } catch { }
+        logoImg.Source = lb; logoImg.IsVisible = lb != null; title.IsVisible = lb == null;
         title.FontSize = Math.Clamp(Bounds.Width * 0.045, 34, 72); title.LineHeight = title.FontSize * 1.03;
-        source.Text = g.AppId != null ? "Steam" : g.Folder != null && g.Folder.Contains("Epic", StringComparison.OrdinalIgnoreCase) ? "Epic Games" : g.Exe != null ? "Added by you" : "";
+        source.Text = g.AppId != null ? "STEAM" : g.Folder != null && g.Folder.Contains("Epic", StringComparison.OrdinalIgnoreCase) ? "EPIC GAMES" : g.Exe != null ? "ADDED BY YOU" : "";
+        badge.IsVisible = source.Text != "";
         var (accent, _, _) = GameRowStyle.Tone(g);
         for (int i = 0; i < cards.Count; i++)
         {
             bool on = i == Sel;
             cards[i].Opacity = on ? 1 : 0.82;
+            cards[i].RenderTransform = on ? new ScaleTransform(1.12, 1.12) : null;
             cards[i].BorderBrush = Ui.B(on ? accent : "#55A1BBDF");
             cards[i].BoxShadow = on ? BoxShadows.Parse("0 0 20 2 " + accent + "AA") : default;
         }

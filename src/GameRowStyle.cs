@@ -112,6 +112,7 @@ internal static class GameRowStyle
         readonly Border outer = new();
         readonly Border inner = new();
         readonly Image img = new();
+        readonly Image bg = new() { Stretch = Stretch.UniformToFill, Effect = new BlurEffect { Radius = 45 }, Opacity = 0.75 };
 
         public Wall(double fadeMs = 320)
         {
@@ -121,16 +122,23 @@ internal static class GameRowStyle
             RenderOptions.SetBitmapInterpolationMode(img, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
             inner.Child = img;
             outer.Child = inner;
+            Children.Add(bg);
             Children.Add(outer);
         }
 
         public void Show(Avalonia.Media.Imaging.Bitmap? bmp, int fit, double areaHeight, bool visible)
         {
             img.Source = bmp;
+            bg.Source = null;
             if (fit == 1)
             {
                 Margin = new Thickness(0);
-                img.Stretch = Stretch.UniformToFill;
+                // automatic: never cut the picture. If it is not the screen's shape, show all of it and fill the rest with a blurred copy
+                bool close = false;
+                try { if (bmp != null && Bounds.Width > 0 && Bounds.Height > 0) { double ia = (double)bmp.PixelSize.Width / bmp.PixelSize.Height, sa = Bounds.Width / Bounds.Height; close = Math.Abs(ia - sa) / sa < 0.06; } } catch { }
+                img.Stretch = close ? Stretch.UniformToFill : Stretch.Uniform;
+                if (!close) bg.Source = bmp;
+                outer.HorizontalAlignment = HorizontalAlignment.Stretch;
                 outer.OpacityMask = null; inner.OpacityMask = null;
                 outer.VerticalAlignment = VerticalAlignment.Stretch; outer.MaxHeight = double.PositiveInfinity;
             }
