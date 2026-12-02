@@ -200,6 +200,7 @@ class OverlayWindow : Window
             bar.Children.Add(it.Box);
         }
         var clock = Ui.Clock(); clock.FontSize = 28; clock.Margin = new Thickness(16, 0, 8, 0); clock.VerticalAlignment = VerticalAlignment.Center;
+        bar.Children.Add(LaptopBattery.Chip());
         bar.Children.Add(PadBattery.Chip());
         bar.Children.Add(clock);
 

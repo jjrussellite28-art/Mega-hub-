@@ -427,3 +427,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Reads the level the pad reports (empty/low/medium/full), shows battery bars in every in-app banner and in the in-game bar; shows the real battery step as bars (no guessed percent); bolt only when plugged in or the level rises.
 - Pop-up notices (also over games that are windowed/borderless): connected, plugged in, charging, low, almost empty, disconnected/asleep.
 - Not possible: exact percent (Xbox/SDL give 4 levels only); exclusive full-screen games hide pop-ups.
+
+## Laptop battery (built, untested)
+- Banner + in-game bar show the laptop battery % and a bolt when charging; hides itself automatically on a desktop PC (no setup choice needed).
