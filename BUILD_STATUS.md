@@ -450,3 +450,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Banner on the Games row hides again after 10 s idle (it stayed up when the controller had entered it).
 - Picture fill: blurred fill brighter, soft seam; covers have room so the big one is not clipped.
 - Store logo next to STEAM: I will not draw the Steam logo myself. Put the official steam.png / epic.png into %APPDATA%\MegaHubPlus\store-icons and the badge shows it.
+
+## Sort button, running check, game page logo (built, untested)
+- Games row: X cycles favorites first / A to Z / series order (by series name, then release date from saved Steam details, then number) / favorites only. The heading shows which one is on; the hint bar shows "X Sort".
+- Game running check: if Windows hides a game's path (protected / administrator), it now also matches by the game's program names; a log line "game running check" says what it saw.
+- Game page: logo picture + STEAM/EPIC badge replace the plain title when a logo exists.
