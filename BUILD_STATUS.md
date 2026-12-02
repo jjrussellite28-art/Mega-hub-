@@ -404,5 +404,5 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Bigger text on all setup pages, wider cards, correct "Accounts & Add-ons" name (also in Steam/Stores hints).
 - Guide button page is now three cards (Windows Game Bar, Steam, Hold LB+RB+Start); Game info page has fuller explanations.
 
-## One copy only (built, untested)
+## One copy only (tested on the PC: second start opened no extra window)
 - Starting Mega Hub + a second time now brings the first window forward instead of opening another (waits 4 s so an update restart still works). Test: open it from the desktop icon while it runs; update via Settings still restarts fine.
