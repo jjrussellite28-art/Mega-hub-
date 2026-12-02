@@ -197,3 +197,12 @@ Only post after these are tested by the owner. A tester should not have to see s
 
 103. (2026-12-02) Extra screens (monitors) must work with Mega Hub + (see note 98). Mode rule proposed by user: Mega Hub + is the replacement for both PC mode and couch mode. Started from the desktop icon in Windows = PC (app) mode. In Shell/couch mode you cannot switch to app mode from inside; you must restart/sign out and start it from the desktop icon in PC mode. CONFLICTS with note 99(a) (switch back to desktop without signing out, as a repair path): ask the user which wins. Also noted: new Steam games started automatically in testing ("worked automatically for a whole bunch of new games" 2026-12-02): launch fix 97 confirmed working.
 103b. DECIDED (user, 2026-12-02): option B. Couch/Shell mode is locked (no switching to app mode from inside; restart and start from the desktop icon for PC mode), with ONE emergency way out kept (hold Back + Start for 3 s, already built, plus Ctrl+Alt+Q / hold Esc+F12). Reason: with 3 monitors the app and games keep popping onto different screens, especially while playing. So the Guide bar, games and Mega Hub + must stay on the screen the user picks (see note 98).
+
+104. (Live look at the user's PC, 2026-12-02 06:20, keyboard only; no controller test) Findings:
+ a. WORKS: Games row, game page (full-screen art looks great), Up shows the banner and highlights the logo, Tabs screen opens with RB, Home opens (blank, as wanted), Music screen with the record player draws correctly.
+ b. Games screen: with the banner focused, the poster STILL shows the blue selected outline, so two things look selected; the poster outline is very thin and faint (hard to see which game you are on; same as note 91b). The game background also stays while on the banner (note 91c).
+ c. Banner differs between screens: Games has Wi-Fi, Bluetooth and Settings icons; Home, Music, Tabs have none. Make one banner everywhere (note 93).
+ d. Tabs screen: News, YouTube and Music all use the same megaphone icon; fix with distinct icons. Last row (Music) is left-aligned alone; fine but check the layout.
+ e. Home (empty) still shows hints "Open / Remove" although there is nothing to open: hints must match what is on screen.
+ f. Window title bar shows in app mode (expected). 
+ g. NOT checked: controller, Guide bar, mouse, popups, Settings flicker (cannot see flicker in screenshots), Store/Friends/News/YouTube/Media/Apps tabs.
