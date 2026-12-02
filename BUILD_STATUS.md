@@ -444,3 +444,9 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Notification bell (shows in banner on PC, count 0; ding + list untested)
 - Bell with a count in every banner; blue when unread, plays a ding when something arrives; hover or A shows the list. Battery notices (connected, plugged in, low, asleep) go into it.
+
+## Game page: Favorite button, Wallpaper search (built, untested)
+- Game page buttons: Play, ★ Favorite (Y or F also), Quit game (when running), Wallpaper, Info, Trailer. Wallpaper panel: fit choice + search of SteamGridDB wallpapers for that game (needs your SteamGridDB key); A picks one and it is saved for that game.
+- Banner on the Games row hides again after 10 s idle (it stayed up when the controller had entered it).
+- Picture fill: blurred fill brighter, soft seam; covers have room so the big one is not clipped.
+- Store logo next to STEAM: I will not draw the Steam logo myself. Put the official steam.png / epic.png into %APPDATA%\MegaHubPlus\store-icons and the badge shows it.

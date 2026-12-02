@@ -67,6 +67,35 @@ public static class Sgdb
         catch (Exception e) { AppLog.Write("sgdb: " + e.Message); return false; }
     }
 
+    // wallpaper choices for the "change wallpaper" panel: small preview + full picture
+    public static async Task<List<(string thumb, string url)>> Heroes(Game g)
+    {
+        var res = new List<(string, string)>();
+        if (!Configured) return res;
+        try
+        {
+            string url;
+            if (g.AppId != null) url = "/heroes/steam/" + g.AppId + "?dimensions=1920x620,3840x1240,1600x650&nsfw=false&humor=false";
+            else
+            {
+                using var s0 = await Get("/search/autocomplete/" + Uri.EscapeDataString(g.Title.Replace("\u2122", "").Replace("\u00AE", "")));
+                var data = s0.RootElement.GetProperty("data");
+                if (data.GetArrayLength() == 0) return res;
+                url = "/heroes/game/" + data[0].GetProperty("id").GetInt32() + "?dimensions=1920x620,3840x1240,1600x650&nsfw=false&humor=false";
+            }
+            using var doc = await Get(url);
+            foreach (var h in doc.RootElement.GetProperty("data").EnumerateArray().Take(8))
+            {
+                var u = h.GetProperty("url").GetString(); var t = h.TryGetProperty("thumb", out var th) ? th.GetString() : u;
+                if (u != null && t != null) res.Add((t, u));
+            }
+        }
+        catch (Exception e) { AppLog.Write("sgdb heroes: " + e.Message); }
+        return res;
+    }
+
+    public static Task<byte[]> Bytes(string url) => http.GetByteArrayAsync(url);
+
     public static async Task PrefetchAsync(IEnumerable<Game> games)
     {
         if (!Configured) return;
