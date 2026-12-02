@@ -80,7 +80,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
     {
         double avail = Math.Max(300, Bounds.Width - 128);
         int cols = avail >= 1000 ? 5 : avail >= 640 ? 4 : 2;   // two even shelves at TV width
-        double w = Math.Floor((avail - Gap * (cols - 1)) / cols);   // cards wrap onto a second row when there are more of them
+        double w = Math.Floor((avail - Gap * cols - 2) / cols);   // every card carries a right margin, so all of them count   // cards wrap onto a second row when there are more of them
         foreach (var c in cards) c.Width = w;
         shownCols = cols;
     }

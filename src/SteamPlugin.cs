@@ -99,7 +99,7 @@ public static class FriendsScreen
         {
             if (!SteamApi.Ready(s) && string.IsNullOrEmpty(s.XblKey))
             {
-                v!.SetItems(new List<PickItem> { new("Connect Steam", "Press A and paste your own free Steam Web API key (steamcommunity.com/dev/apikey). It stays on this PC.", null, "key") }, "");
+                v!.SetItems(new List<PickItem> { new("Connect Steam", "Press A to add your key", null, "key") }, "Get your own free Steam Web API key at steamcommunity.com/dev/apikey and paste it here. It stays on this PC.");
                 return;
             }
             v!.Say("Loading...");

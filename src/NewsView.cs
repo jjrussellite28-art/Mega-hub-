@@ -17,6 +17,7 @@ public class NewsView : Grid, IKeyHandler, ITopAware
     readonly HintBar hints;
     readonly StackPanel top = new();
     TextBox? box; OskPanel? osk;
+    readonly Border changeBtn;
     int sel;
 
     public NewsView(AppSettings s, Action back, HintBar hints, bool startEditing = false)
@@ -29,6 +30,9 @@ public class NewsView : Grid, IKeyHandler, ITopAware
         page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
         var title = Ui.Text("News", 30, true); title.Margin = new Thickness(0, 22, 0, 8);
         top.Children.Add(title);
+        changeBtn = new Border { Padding = new Thickness(18, 10), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(2), Background = Ui.B("#33408CFF"), BorderBrush = Ui.B("#4C8DFF"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10), Cursor = new Cursor(StandardCursorType.Hand), Child = Ui.Text("Y   Change news source", 17, true) };
+        changeBtn.PointerPressed += (_, e) => { StartEdit(); e.Handled = true; };
+        top.Children.Add(changeBtn);
         page.Children.Add(top);
         top.Margin = new Thickness(0, 0, 0, 8);
         Grid.SetRow(top, 1); top.VerticalAlignment = VerticalAlignment.Bottom;
@@ -49,6 +53,7 @@ public class NewsView : Grid, IKeyHandler, ITopAware
     {
         if (osk != null) return;
         box = new TextBox { Text = s.NewsFeed ?? "", Watermark = "Paste the RSS link of your news source, then press Done", FontSize = 17, MaxWidth = 700, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        changeBtn.IsVisible = false;
         osk = new OskPanel(box, () => { s.NewsFeed = box.Text?.Trim(); if (string.IsNullOrEmpty(s.NewsFeed)) s.NewsFeed = null; s.Save(); StopEdit(); _ = News.RefreshAsync(s, true); }, StopEdit);
         top.Children.Add(box); top.Children.Add(osk);
         hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel"));
@@ -65,6 +70,7 @@ public class NewsView : Grid, IKeyHandler, ITopAware
     void Build()
     {
         list.Children.Clear(); rows.Clear();
+        changeBtn.IsVisible = !string.IsNullOrWhiteSpace(s.NewsFeed) && osk == null;
         if (News.Items.Count == 0)
         {
             var msg = Ui.Text(News.Status == "" ? "Loading..." : News.Status, 18, false, "#CCFFFFFF"); msg.TextWrapping = TextWrapping.Wrap;
