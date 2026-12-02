@@ -21,6 +21,10 @@ public class GameRowLook : LookBase, ITopAware
     readonly Grid atmosphereHost = new();
     readonly List<Border> cards = new();
     GameRowReveal? reveal;
+    Control scrims = new Grid();
+    bool focusMode;
+    DateTime lastMove = DateTime.UtcNow;
+    Control? libPanel;
     int front = 1;
     int request;
     double cardW = 130;
@@ -38,7 +42,9 @@ public class GameRowLook : LookBase, ITopAware
 
         Children.Add(atmosphereHost);
         Children.Add(walls[0]); Children.Add(walls[1]);
-        Children.Add(GameRowStyle.Scrims(false));
+        scrims = GameRowStyle.Scrims(false);
+        scrims.Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(600) } };
+        Children.Add(scrims);
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
 
@@ -95,9 +101,11 @@ public class GameRowLook : LookBase, ITopAware
             if (GameRowStyle.HeaderActive) { shownUntil = DateTime.UtcNow.AddSeconds(10); Banner(true); }
             else if (header.Opacity > 0 && DateTime.UtcNow > shownUntil) Banner(false);
         };
-        AttachedToVisualTree += (_, _) => bt.Start();
+        // after about three seconds on one game the other covers fade back and only the picture and this game's cover stay (PS5 style)
+        bt.Tick += (_, _) => { if (!focusMode && Games.Length > 0 && !GameRowStyle.HeaderActive && (DateTime.UtcNow - lastMove).TotalSeconds >= 3) SetFocus(true); };
+        AttachedToVisualTree += (_, _) => { lastMove = DateTime.UtcNow; bt.Start(); };
         DetachedFromVisualTree += (_, _) => bt.Stop();
-        PointerMoved += (_, e) => { if (e.GetPosition(this).Y < 90) showBanner?.Invoke(); };   // the mouse at the top edge shows it too
+        PointerMoved += (_, e) => { if (focusMode) SetFocus(false); lastMove = DateTime.UtcNow; if (e.GetPosition(this).Y < 90) showBanner?.Invoke(); };   // the mouse at the top edge shows it too
 
         // the row of covers
         var lib = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
@@ -107,6 +115,8 @@ public class GameRowLook : LookBase, ITopAware
         scroller = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = row };
         lib.Children.Add(scroller);
         Grid.SetRow(lib, 1);
+        libPanel = lib;
+        lib.Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(600) } };
         page.Children.Add(lib);
 
         // title block, bottom left
@@ -128,6 +138,14 @@ public class GameRowLook : LookBase, ITopAware
         };
         DetachedFromVisualTree += (_, _) => { reveal?.Dispose(); reveal = null; };
         SizeChanged += (_, _) => { ResizeCards(); reveal?.Repaint(); };
+    }
+
+    void SetFocus(bool on)
+    {
+        focusMode = on;
+        if (!on) lastMove = DateTime.UtcNow;
+        scrims.Opacity = on ? 0.3 : 1;
+        for (int i = 0; i < cards.Count; i++) cards[i].Opacity = on ? (i == Sel ? 1 : 0.0) : (i == Sel ? 1 : 0.82);
     }
 
     void BuildCards()
@@ -154,7 +172,7 @@ public class GameRowLook : LookBase, ITopAware
             var card = new Border
             {
                 Background = art ?? Ui.B("#152A43"), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2),
-                BorderBrush = Ui.B("#55A1BBDF"), Opacity = 0.82, ClipToBounds = true, Child = inner, Cursor = new Cursor(StandardCursorType.Hand),
+                BorderBrush = Ui.B("#55A1BBDF"), Opacity = 0.82, ClipToBounds = true, Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(500) } }, Child = inner, Cursor = new Cursor(StandardCursorType.Hand),
             };
             if (art is ImageBrush ib) { ib.AlignmentY = AlignmentY.Center; }
             card.Background = art != null ? new SolidColorBrush(Color.Parse("#152A43")) : Ui.B("#152A43");
@@ -204,7 +222,7 @@ public class GameRowLook : LookBase, ITopAware
         var bmp = GameLibrary.LoadBitmap(path);
         if (my != request || reveal?.Selected == null) return;
         int next = 1 - front;
-        int fit = S.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : 0;
+        int fit = S.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : 1;   // default: the picture fills the whole screen
         walls[next].Show(bmp, fit, Bounds.Height, true);
         walls[front].Opacity = 0;
         front = next;
@@ -235,6 +253,8 @@ public class GameRowLook : LookBase, ITopAware
 
     public override void OnKey(Key key)
     {
+        bool wasFocus = focusMode; if (focusMode) SetFocus(false); lastMove = DateTime.UtcNow;
+        if (wasFocus && key != Key.Enter && key != Key.Space && key != Key.S && key != Key.F2 && key != Key.Left && key != Key.Right) return;
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
         if (key == Key.PageUp) { showBanner?.Invoke(); return; }   // LB: show the blue banner for 10 seconds
         if (key == Key.PageDown || key == Key.T) { ShowTabs?.Invoke(); return; }
