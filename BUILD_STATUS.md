@@ -399,3 +399,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Play on a Steam game: if Steam is not running it is started first and given a few seconds, then the game is started; the game page shows what is happening ("Starting Steam first...", "Starting X...", after 16 s "still starting, Steam may be setting it up", after 40 s "Steam may be waiting for you", after 60 s "did not open, press Play to try again") and "Playing X" when it opens. Everything is written to the log (Settings > Update & Help > Report a problem).
 - Only the game page (Game Row look) shows these messages; other looks still use the old "Starting..." only.
 - Not fixed: a Steam window (first-run setup, login) on another screen still needs a click; the message tells you.
+
+## Setup assistant text pass (built, untested)
+- Bigger text on all setup pages, wider cards, correct "Accounts & Add-ons" name (also in Steam/Stores hints).
+- Guide button page is now three cards (Windows Game Bar, Steam, Hold LB+RB+Start); Game info page has fuller explanations.
