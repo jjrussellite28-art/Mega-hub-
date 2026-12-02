@@ -373,3 +373,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Controller fixes (2026-12-02) - built, UNTESTED
 - Left stick now moves Up/Down too (before: only Left/Right, so it could not reach the top tabs; PlayStation/Nintendo pads still only Left/Right on the stick, D-pad works).
 - Controller mouse rebuilt: relative moves like a real mouse (no reading the pointer position back), round dead zone, stick mostly sideways moves only sideways. Test: hold the stick sideways, pointer must not creep up; release, it must stop.
+
+## Logo (2026-12-02) - built, UNTESTED
+- Logo + "Mega Hub" now sit in one softly outlined button (looks clickable; the green plus opens Tabs). Clicking or pressing A on it goes to the FIRST page (first tab, first item), not the last tab you were on. Same for Home in the Guide overlay.

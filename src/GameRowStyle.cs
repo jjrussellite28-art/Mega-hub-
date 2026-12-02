@@ -208,7 +208,7 @@ internal static class GameRowStyle
         for (int i = 0; i < items.Count; i++)
         {
             bool on = i == headerFocus; var bx = items[i].box;
-            if (bx == logoBtn) { bx.BorderBrush = on ? Brushes.White : Brushes.Transparent; bx.Background = on ? Ui.B("#44FFFFFF") : Brushes.Transparent; }
+            if (bx == logoBtn) { bx.BorderBrush = on ? Brushes.White : Ui.B("#55FFFFFF"); bx.Background = on ? Ui.B("#44FFFFFF") : Ui.B("#18FFFFFF"); }
             else if (bx == plusBtn) { bx.BorderBrush = on ? Brushes.White : Ui.B("#7BE08F"); bx.BoxShadow = on ? BoxShadows.Parse("0 0 22 4 #FFFFFFAA") : BoxShadows.Parse("0 0 16 1 #553DDC84"); }
             else { bx.BorderBrush = on ? Brushes.White : Ui.B("#558BC4FF"); bx.BorderThickness = new Thickness(on ? 3 : 1); bx.BoxShadow = on ? BoxShadows.Parse("0 0 18 3 #FFFFFFAA") : default; }
         }
@@ -245,12 +245,13 @@ internal static class GameRowStyle
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, VerticalAlignment = VerticalAlignment.Center };
         var mark = Mark();
-        logoBtn = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Padding = new Thickness(3), Child = mark, Cursor = new Cursor(StandardCursorType.Hand) };
+        var logoRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
+        logoRow.Children.Add(mark); logoRow.Children.Add(Ui.Text("Mega Hub", 30, true));
+        logoBtn = new Border { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = Ui.B("#55FFFFFF"), Background = Ui.B("#18FFFFFF"), Padding = new Thickness(8, 3, 14, 3), Child = logoRow, Cursor = new Cursor(StandardCursorType.Hand) };
         var home = logo ?? GoHome ?? OpenTabs;
         homeAct = home;
         if (home != null) logoBtn.PointerPressed += (_, e) => { home(); e.Handled = true; };
         brand.Children.Add(logoBtn);
-        brand.Children.Add(Ui.Text("Mega Hub", 30, true));
         var plus = Ui.Text("+", 30, true, "#FFFFFF"); plus.HorizontalAlignment = HorizontalAlignment.Center; plus.VerticalAlignment = VerticalAlignment.Center; plus.Margin = new Thickness(0, -4, 0, 0);
         plusBtn = new Border
         {

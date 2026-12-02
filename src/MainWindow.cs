@@ -50,10 +50,10 @@ public class MainWindow : Window
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
         Hatch.PadHome = ShowControlCenter;
-        GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowLook;
+        GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowFrontPage;
         Overlay.Freeze = st.OverlayFreeze;
         void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }
-        Overlay.GoHome = () => { BringFront(); ShowLook(); };
+        Overlay.GoHome = () => { BringFront(); ShowFrontPage(); };
         Overlay.OpenSettings = () => { BringFront(); ShowSettings(); };
         Overlay.OpenWifi = () => { BringFront(); ShowWifi(); };
         GameRowStyle.OpenWifi = ShowWifi;
@@ -345,6 +345,9 @@ public class MainWindow : Window
         var f = NewFlow();
         Content = new MediaView(st, ShowMedia, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMediaMore, hints); }, hints, k => RunMediaKey(f, k));
     }
+
+    // the logo: always the very first page (first tab, first item), never the last tab you were on
+    void ShowFrontPage() { ConsoleRowLook.LastTab = 0; ConsoleRowLook.LastSel = 0; ShowLook(); }
 
     void ShowWifi() { Content = new WifiView(st, ShowLook, hints); }
     void ShowMyHome() { Content = new AppsView(st, ShowTabsScreen, hints, ShowBrowser, true); }
