@@ -21,10 +21,12 @@ public class MainWindow : Window
         Height = 720;
         Background = Brushes.Black;
         KeyDown += OnKeyDown;
+        // the pointer hides while you use the controller and comes back as soon as the mouse moves
+        AddHandler(PointerMovedEvent, (_, _) => { if (Cursor != null) Cursor = null; }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         DiscordRpc.Start(st);
         TextInput += OnText;
         base.Content = root;
-        pad = new Gamepad(k => { if (IsActive) { Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
+        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) Cursor = new Cursor(StandardCursorType.None); Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
         {

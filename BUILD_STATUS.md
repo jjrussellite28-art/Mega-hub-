@@ -330,3 +330,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Settings key fields (Steam key, Xbox key, itch.io key, SteamGridDB key, IGDB Secret) now show dots; the on-screen keyboard has a Show button to reveal for a moment.
 - Other places with keys (Jellyfin, WebDAV, Easynews, Connections) not done yet.
 - Notes 24 (search) and 42 (Games row background delay) were already fixed in the code.
+
+## Hide pointer with controller (note 15) - built, untested
+- The mouse pointer hides when you press a controller button (not while controller-mouse is on) and returns when you move the real mouse. Over a web page the pointer may still show.
