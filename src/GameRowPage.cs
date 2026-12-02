@@ -286,6 +286,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     // after about 10 seconds on the page the trailer starts by itself
     void ScheduleTrailer()
     {
+        return;   // trailers wait for the player: they start only when the Trailer button is pressed
         if (trailerUrl == null || trailerStarted || trailerOff || trailerTimer != null) return;
         trailerTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
         trailerTimer.Tick += (_, _) => { trailerTimer?.Stop(); StartTrailer(); };
