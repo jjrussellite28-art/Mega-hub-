@@ -310,3 +310,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Setup: game info choice (notes 52/53) - built, untested
 - First-run setup step "Game info and pictures": Free built-in service (default) or My own free key (recommended; opens Add-ons & Plugins when setup ends). Placed as a setup step by me; tell me if you want it elsewhere.
+
+## Home page of apps (note 60) - built, untested
+- Tabs > Home now opens "Home": only apps you added (empty at first, with a short message). The logo still goes to the front page.
+- In Apps, press Y on an app to add it to Home; press Y on Home to remove it. No games on it.
+- I chose "Tabs > Home shelf" as the place. Side tabs / favourite-games filter not built yet.

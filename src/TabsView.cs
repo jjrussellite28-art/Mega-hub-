@@ -36,11 +36,12 @@ public class TabsView : Grid, IKeyHandler, ITopAware
         ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6),
     };
     readonly Action? openApps;
+    readonly Action? openHome;
     public bool AtTop => sel < Cols;
 
-    public TabsView(AppSettings s, int current, Action back, Action<int> pick, HintBar hints, Action? openApps = null)
+    public TabsView(AppSettings s, int current, Action back, Action<int> pick, HintBar hints, Action? openApps = null, Action? openHome = null)
     {
-        this.back = back; this.pick = pick; this.openApps = openApps;
+        this.back = back; this.pick = pick; this.openApps = openApps; this.openHome = openHome;
         sel = Math.Max(0, Array.FindIndex(Shown, x => x.real == current));
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(null));
@@ -87,7 +88,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
     void Choose()
     {
         var r = Shown[sel].real;
-        if (r == -1) back();
+        if (r == -1) { if (openHome != null) openHome(); else back(); }
         else if (r == -2) { if (openApps != null) openApps(); else back(); }
         else pick(r);
     }

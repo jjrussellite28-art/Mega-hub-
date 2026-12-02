@@ -60,6 +60,7 @@ public class AppSettings
     // your own shortcut words: type # then the word. Action: open:Apps, open:Settings, open:Home, say:text, or a program/link
     public List<CodeEntry> CustomCodes { get; set; } = new();
     // your own links in the Media tab (web addresses you add yourself)
+    public List<string> PinnedApps { get; set; } = new();   // apps shown on My Home (Tabs > Home)
     public List<MediaLink> MediaLinks { get; set; } = new();
     // Stremio-style add-ons you added yourself
     public List<AddonLink> Addons { get; set; } = new();

@@ -273,7 +273,7 @@ public class MainWindow : Window
         LookBase look = new ConsoleRowLook(st);
         look.OpenSettings = ShowSettings;
         look.OpenApps = ShowApps;
-        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (OpenExtraTab(i)) return; ConsoleRowLook.LastTab = i; ShowLook(); }, hints, ShowApps); }; }
+        if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (OpenExtraTab(i)) return; ConsoleRowLook.LastTab = i; ShowLook(); }, hints, ShowApps, ShowMyHome); }; }
         Content = look;
         void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
         BrowseHints();
@@ -284,7 +284,7 @@ public class MainWindow : Window
     // the Tabs screen for the layouts without a tab row: Games goes home, News opens the headlines
     void ShowTabsScreen()
     {
-        Content = new TabsView(st, 0, ShowLook, i => { if (!OpenExtraTab(i)) ShowLook(); }, hints, ShowApps);
+        Content = new TabsView(st, 0, ShowLook, i => { if (!OpenExtraTab(i)) ShowLook(); }, hints, ShowApps, ShowMyHome);
     }
 
     // play a link or file: the built-in video player if it is installed, else the web engine
@@ -342,6 +342,7 @@ public class MainWindow : Window
         Content = new MediaView(st, ShowMedia, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMediaMore, hints); }, hints, k => RunMediaKey(f, k));
     }
 
+    void ShowMyHome() { Content = new AppsView(st, ShowTabsScreen, hints, ShowBrowser, true); }
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 
     void ShowBrowser(string url)
