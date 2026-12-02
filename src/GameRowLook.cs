@@ -172,7 +172,7 @@ public class GameRowLook : LookBase, ITopAware
         // the row of covers
         var lib = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
         heading = Ui.Text(SortName(), 16, true);
-        heading.Margin = new Thickness(0, 0, 0, 10);
+        heading.Margin = new Thickness(0, 0, 0, 10); heading.IsVisible = false;   // no "Games · favorites first" line
         lib.Children.Add(heading);
         scroller = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = row };
         lib.Children.Add(scroller);

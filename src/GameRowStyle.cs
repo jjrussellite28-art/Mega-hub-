@@ -165,7 +165,7 @@ internal static class GameRowStyle
                 Margin = new Thickness(0);
                 // automatic: never cut the picture. If it is not the screen's shape, show all of it and fill the rest with a blurred copy
                 bool close = false;
-                try { if (bmp != null && Bounds.Width > 0 && Bounds.Height > 0) { double ia = (double)bmp.PixelSize.Width / bmp.PixelSize.Height, sa = Bounds.Width / Bounds.Height; close = Math.Abs(ia - sa) / sa < 0.06; } } catch { }
+                try { if (bmp != null && Bounds.Width > 0 && Bounds.Height > 0) { double ia = (double)bmp.PixelSize.Width / bmp.PixelSize.Height, sa = Bounds.Width / Bounds.Height; close = ia / sa > 0.78 && ia / sa < 1.06;   // nearly the screen shape: fill it (a thin slice is trimmed) so no side strips show } } catch { }
                 img.Stretch = close ? Stretch.UniformToFill : Stretch.Uniform;
                 if (!close && SoftEdges) bg.Source = bmp;
                 outer.HorizontalAlignment = HorizontalAlignment.Stretch;
