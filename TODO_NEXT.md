@@ -1,4 +1,5 @@
 # Next up (ordered). When one is done or talked about, it is moved out and the list moves up. Start from item 1 every time.
+0b. (user 2026-12-02) Game detail page like Couch Hub (note 117): logo, Play / Favorite / Edit buttons, description, info panel; Edit = pick another wallpaper by search.
 0. (user 2026-12-02) Home like Couch Hub (note 116): Favorites first, top tabs with LB/RB, game logos, blue notification bell with sound. Then the list below.
 
 1. NEXT PROJECT (user 2026-12-02): screen picker + a proper shell mode so the user can run Mega Hub + on the main TV for daily testing (notes 98, 103b): pick which screen it uses, name/identify screens, everything stays on that screen, safe way out, correct sign-in/start-up. Picture first.
