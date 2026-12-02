@@ -75,7 +75,7 @@ public static class WideArt
                     await Task.Delay(500);
                 }
             }
-            finally { running = false; if (list.Count > 0) Notices.Add("Wallpapers", "16:9 pictures: " + got + " of " + list.Count + " found." + (lastErr != "" ? " Last problem: " + lastErr : "") + (why != "" ? " (" + why + ")" : "")); }
+            finally { running = false; if (lastErr != "") AppLog.Write("wide art: " + got + " of " + list.Count + " found. " + lastErr + " " + why); }
         });
     }
 }

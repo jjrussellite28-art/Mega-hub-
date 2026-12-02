@@ -57,7 +57,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         {
             case 0:
                 Head("SCREENS");
-                From(0, new[] { "Home layout", "Wallpaper", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
+                From(0, new[] { "Home layout", "Wallpaper", "Game picture edges", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
                 Head("COLOURS");
                 From(0, new[] { "Colour theme", "Top bar icons", "Top banner" });
                 Head("GRAPHICS");
@@ -250,6 +250,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 var wi = Array.FindIndex(Walls, w => w.v == s.Wall);
                 r.Add(Pick("Home layout", new[] { "Dashboard (tabs and poster grid)", "Game Row (one row, big title)", "Library (list and details)", "Poster (big cover)" }, (int)s.Layout, i => { s.Layout = (HomeLayout)i; s.Save(); }));
                 r.Add(Pick("Wallpaper", Walls.Select(w => w.name).ToArray(), Math.Max(wi, 0), i => { s.Wall = Walls[i].v; s.Save(); }));
+                r.Add(Pick("Game picture edges", new[] { "Black borders (whole picture)", "Soft blurred sides" }, s.SoftEdges ? 1 : 0, i => { s.SoftEdges = i == 1; GameRowStyle.SoftEdges = s.SoftEdges; s.Save(); }));
                 var si = Array.FindIndex(Shapes, w => w.v == s.Shape);
                 r.Add(Pick("Tile shape", Shapes.Select(w => w.name).ToArray(), Math.Max(si, 0), i => { s.Shape = Shapes[i].v; s.Save(); }));
                 var bgNames = new List<string> { "None (use the colour theme)" };

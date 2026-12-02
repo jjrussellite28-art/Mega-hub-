@@ -109,6 +109,8 @@ internal static class GameRowStyle
     public static LinearGradientBrush FadeX() => Lin(0, 0, 1, 0, ("#00000000", 0), ("#FF000000", 0.29));
     public static LinearGradientBrush FadeY(double edge = 0.19) => Lin(0, 1, 0, 0, ("#00000000", 0), ("#FF000000", edge), ("#FF000000", 1 - edge), ("#00000000", 1));
 
+    public static bool SoftEdges;
+
     // one picture layer that can show the whole picture (soft edges) or fill the screen
     public sealed class Wall : Grid
     {
@@ -140,7 +142,7 @@ internal static class GameRowStyle
                 bool close = false;
                 try { if (bmp != null && Bounds.Width > 0 && Bounds.Height > 0) { double ia = (double)bmp.PixelSize.Width / bmp.PixelSize.Height, sa = Bounds.Width / Bounds.Height; close = Math.Abs(ia - sa) / sa < 0.06; } } catch { }
                 img.Stretch = close ? Stretch.UniformToFill : Stretch.Uniform;
-                if (!close) bg.Source = bmp;
+                if (!close && SoftEdges) bg.Source = bmp;
                 outer.HorizontalAlignment = HorizontalAlignment.Stretch;
                 outer.OpacityMask = close ? null : FadeY(0.06); inner.OpacityMask = null;
                 outer.OpacityMask = null; inner.OpacityMask = null;

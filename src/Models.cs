@@ -114,6 +114,7 @@ public class AppSettings
     // your own background: a file or a folder of frames inside %AppData%\MegaHubPlus\backgrounds (null = colour theme)
     public string? Background { get; set; }
     public int BgFps { get; set; } = 24;
+    public bool SoftEdges { get; set; } = false;   // game pictures: false = black borders (default), true = blurred sides
     public int KillKeys { get; set; }
     public bool SoundsOff { get; set; }
     public bool MusicOn { get; set; }
