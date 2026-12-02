@@ -25,6 +25,9 @@ public static class StoresScreen
         new("itch.io", "itch.io", "https://itch.io/my-purchases"),
     };
 
+    // Steam games carry an app id and no source name
+    static string? SrcOf(Game g) => g.Source ?? (g.AppId != null ? "Steam" : null);
+
     static void Run(string u) { try { if (u != "") Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch { } }
 
     public static PickView Create(AppSettings s, Action back, Action<Control> show, HintBar hints)
@@ -33,7 +36,7 @@ public static class StoresScreen
         List<PickItem> Home()
         {
             var games = GameLibrary.Games;
-            return All.Select(st => new PickItem(st.Name, games.Count(g => g.Source == st.Source) + " installed", null, st)).ToList();
+            return All.Select(st => new PickItem(st.Name, games.Count(g => SrcOf(g) == st.Source) + " installed", null, st)).ToList();
         }
 
         v = new PickView(s, "Stores", "Your game stores and what is installed. A opens one.", false, back, it =>
@@ -57,7 +60,7 @@ public static class StoresScreen
                 _ = Task.Run(async () => { var og = await Itch.Owned(s); Avalonia.Threading.Dispatcher.UIThread.Post(() => { sub!.SetItems(og.Select(x => new PickItem(x.Title, "Owned  ·  A opens its page", x.Cover, x)).ToList(), "No itch.io games found."); }); });
                 return;
             }
-            var inst = GameLibrary.Games.Where(g => g.Source == st.Source).ToList();
+            var inst = GameLibrary.Games.Where(g => SrcOf(g) == st.Source).ToList();
             var items = inst.Select(g => new PickItem(g.Title, "Installed", g.CoverPath, g)).ToList();
             sub.SetItems(items, "Nothing installed from " + st.Name + " was found.");
             if (st.Source == "Steam" && SteamApi.Ready(s))
