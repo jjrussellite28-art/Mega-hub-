@@ -51,7 +51,7 @@ public static class StoresScreen
             show(sub);
             if (st.Source == "itch.io")
             {
-                if (string.IsNullOrEmpty(s.ItchKey)) { sub.SetItems(new(), "Add your itch.io API key in Settings › Add-ons & Plugins to see the games you own."); return; }
+                if (string.IsNullOrEmpty(s.ItchKey)) { sub.SetItems(new(), "Add your itch.io API key in Settings › Accounts & Add-ons to see the games you own."); return; }
                 sub.SetCustomHints(("A", "Enter", "Open page"), ("X", "X", "My purchases"), ("B", "Esc", "Back"));
                 sub.Say("Loading your itch.io games...");
                 _ = Task.Run(async () => { var og = await Itch.Owned(s); Avalonia.Threading.Dispatcher.UIThread.Post(() => { sub!.SetItems(og.Select(x => new PickItem(x.Title, "Owned  ·  A opens its page", x.Cover, x)).ToList(), "No itch.io games found."); }); });
@@ -72,7 +72,7 @@ public static class StoresScreen
                     Avalonia.Threading.Dispatcher.UIThread.Post(() => { sub!.SetItems(items.Concat(missing).ToList(), ""); sub.Say(owned.Count + " owned, " + missing.Count + " not installed."); });
                 });
             }
-            else if (st.Source == "Steam") sub.Say("Add your Steam key in Settings › Add-ons & Plugins to also see games you own but have not installed.");
+            else if (st.Source == "Steam") sub.Say("Add your Steam key in Settings › Accounts & Add-ons to also see games you own but have not installed.");
         }, hints);
         v.SetItems(Home(), "");
         v.SetCustomHints(("A", "Enter", "Open"), ("B", "Esc", "Back"));

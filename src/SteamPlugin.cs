@@ -103,7 +103,7 @@ public static class FriendsScreen
                 return;
             }
             v!.Say("Loading...");
-            if (games && !SteamApi.Ready(s)) v.SetItems(new List<PickItem>(), "Playtime and achievements need your Steam key (Settings › Add-ons & Plugins).");
+            if (games && !SteamApi.Ready(s)) v.SetItems(new List<PickItem>(), "Playtime and achievements need your Steam key (Settings › Accounts & Add-ons).");
             else if (games)
                 v.SetItems((await SteamApi.Owned(s)).Select(g => new PickItem(g.Name, (g.Minutes / 60.0).ToString("0.#") + " hours played", Art(g.AppId), g)).ToList(), "No games found. Is your Steam game list public?");
             else

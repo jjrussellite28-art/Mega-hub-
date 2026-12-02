@@ -64,15 +64,17 @@ public class SetupView : Grid, IKeyHandler
         steps.Add(new("Guide button menu", "The Guide / PS button opens the Mega Hub + bar from any game. Two other programs may take that button first.", "Windows and Steam settings",
             new()
             {
-                new("Got it", "Turn these off", new[] { "Windows: Settings › Gaming › Game Bar › turn OFF Allow your controller to open Game Bar", "Steam: Settings › Controller › turn OFF Guide Button Focuses Steam", "Or hold LB + RB + Start for 1 second (always works)" }, null, true, ""),
+                new("Windows Game Bar", "Turn it off", new[] { "Open Windows Settings › Gaming › Game Bar", "Turn OFF: Allow your controller to open Game Bar", "Otherwise Windows grabs the button first" }, null, false, ""),
+                new("Steam", "Turn it off", new[] { "Open Steam › Settings › Controller", "Turn OFF: Guide Button Focuses Steam", "Otherwise Steam grabs the button first" }, null, false, ""),
+                new("Always works", "No settings needed", new[] { "Hold LB + RB + Start for 1 second", "Opens the same Mega Hub + bar", "Use it if the Guide button does nothing" }, "Press A to continue.", false, ""),
             },
             _ => { }));
 
-        steps.Add(new("Game info and pictures", "Wide pictures, descriptions and trailers for your games. Pick where they come from.", "Settings › Add-ons & Plugins",
+        steps.Add(new("Game info and pictures", "Wide pictures, descriptions and trailers for your games. Pick where they come from.", "Settings › Accounts & Add-ons",
             new()
             {
-                new("Free built-in service", "No sign-up", new[] { "Works right away", "Shared by everyone, so it is limited", "If it ever pauses, only game info is affected" }, null, true, ""),
-                new("My own free key", "Recommended", new[] { "Best choice: a free key from dev.twitch.tv", "You paste it once; nothing is shared", "Saved only on this PC, and only yours is used" }, "Opens Add-ons & Plugins when setup ends. The free service is never used while your own key is on.", false, ""),
+                new("Free built-in service", "No sign-up", new[] { "Works right away, nothing to set up", "Shared by everyone, so it can be slow or limited", "If it ever pauses, only the pictures and descriptions are affected, never your games" }, null, true, ""),
+                new("My own free key", "Recommended", new[] { "Best choice: a free key from dev.twitch.tv (takes about 2 minutes)", "You paste it once; nothing is shared with anyone", "Saved only on this PC, and only your own key is used", "Faster and more reliable than the shared service" }, "Opens Accounts & Add-ons when setup ends. The free service is never used while your own key is on.", false, ""),
             },
             i => { wantPictures = i == 1; }));
 
@@ -110,16 +112,16 @@ public class SetupView : Grid, IKeyHandler
         title.HorizontalAlignment = HorizontalAlignment.Center;
         title.Margin = new Thickness(0, 6, 0, 4);
         col.Children.Add(title);
-        var line = Ui.Text(st.Line, 17, false, "#DDFFFFFF");
+        var line = Ui.Text(st.Line, 21, false, "#DDFFFFFF");
         line.HorizontalAlignment = HorizontalAlignment.Center;
         line.Margin = new Thickness(0, 0, 0, 34);
         col.Children.Add(line);
 
-        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 1100 };
+        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 1240 };
         for (int i = 0; i < st.Cards.Count; i++) row.Children.Add(MakeCard(st, i));
         col.Children.Add(row);
 
-        var later = Ui.Text("Change it later: " + st.Later, 14, false, "#CCFFFFFF");
+        var later = Ui.Text("Change it later: " + st.Later, 17, false, "#CCFFFFFF");
         later.HorizontalAlignment = HorizontalAlignment.Center;
         later.Margin = new Thickness(0, 34, 0, 0);
         col.Children.Add(later);
@@ -138,13 +140,13 @@ public class SetupView : Grid, IKeyHandler
     {
         var c = st.Cards[i];
         bool on = i == sel;
-        double w = st.Small ? 230 : 340;
+        double w = st.Small ? 250 : 360;
         var inner = new StackPanel();
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         top.Children.Add(new TextBlock { Text = c.Icon, FontFamily = new FontFamily(Icons), FontSize = 26, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Left });
         if (c.Current)
         {
-            var badge = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 2), Child = Ui.Text("Current", 12, true, "#0B2F70") };
+            var badge = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 2), Child = Ui.Text("Current", 14, true, "#0B2F70") };
             Grid.SetColumn(badge, 1);
             top.Children.Add(badge);
         }
@@ -163,20 +165,20 @@ public class SetupView : Grid, IKeyHandler
             });
             ((Border)inner.Children[^1]).Child!.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
         }
-        var name = Ui.Text(c.Title, st.Small ? 22 : 30, true);
+        var name = Ui.Text(c.Title, st.Small ? 26 : 32, true);
         name.Margin = new Thickness(0, 14, 0, 2);
         inner.Children.Add(name);
-        inner.Children.Add(Ui.Text(st.Small ? c.Sub : c.Sub.ToUpperInvariant(), 13, true, on ? "#FFFFFF" : "#46D2FF"));
+        inner.Children.Add(Ui.Text(st.Small ? c.Sub : c.Sub.ToUpperInvariant(), 16, true, on ? "#FFFFFF" : "#46D2FF"));
         foreach (var b in c.Bullets)
         {
-            var bl = Ui.Text("•  " + b, 15, false, "#EEFFFFFF");
+            var bl = Ui.Text("•  " + b, 18, false, "#EEFFFFFF");
             bl.TextWrapping = TextWrapping.Wrap;
             bl.Margin = new Thickness(0, 8, 0, 0);
             inner.Children.Add(bl);
         }
         if (c.Note != null)
         {
-            var n = Ui.Text(c.Note, 13, false, "#CCFFFFFF");
+            var n = Ui.Text(c.Note, 16, false, "#CCFFFFFF");
             n.TextWrapping = TextWrapping.Wrap;
             n.Margin = new Thickness(0, 14, 0, 0);
             inner.Children.Add(n);
