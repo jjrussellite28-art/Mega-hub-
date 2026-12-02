@@ -13,7 +13,7 @@ namespace MegaHubPlus;
 // Music tab: a spinning disc, your own music files and YouTube Music (audio only). The music keeps playing when you leave this screen.
 public class MusicView : Grid, IKeyHandler, ITopAware
 {
-    record Row(string Title, string Sub, string? Src, string? Url);
+    record Row(string Title, string Sub, string? Src, string? Url, string? Thumb = null);
     static readonly string[] Exts = { ".mp3", ".flac", ".wav", ".ogg", ".m4a", ".aac", ".opus", ".wma" };
     static readonly string[] Modes = { "My music", "YouTube Music", "More" };
 
@@ -155,6 +155,17 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         return res.OrderBy(r => r.Title, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    // "by <artist>", marked official when it is an artist / Topic / VEVO channel, and tagged when it looks like a remix, cover or live version
+    static string Who(YtItem i)
+    {
+        var ch = i.Channel ?? "";
+        bool official = ch.EndsWith(" - Topic", StringComparison.OrdinalIgnoreCase) || ch.EndsWith("VEVO", StringComparison.OrdinalIgnoreCase);
+        var artist = ch.EndsWith(" - Topic", StringComparison.OrdinalIgnoreCase) ? ch.Substring(0, ch.Length - 8) : ch;
+        var t = (i.Title ?? "").ToLowerInvariant();
+        string? tag = t.Contains("cover") ? "cover" : t.Contains("remix") ? "remix" : t.Contains("karaoke") ? "karaoke" : t.Contains("slowed") || t.Contains("sped up") || t.Contains("nightcore") ? "edit" : t.Contains("live") ? "live" : null;
+        return "by " + artist + (official ? "  ·  official" : "") + (tag != null ? "  ·  " + tag : "");
+    }
+
     async Task Search(string q)
     {
         if (busy) return;
@@ -162,7 +173,7 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         Dispatcher.UIThread.Post(() => { mode = 1; modeText.Text = "‹  " + Modes[1] + "  ›"; note.Text = "Searching..."; });
         var items = await YtDlp.Search(q, 25, true);
         busy = false;
-        yt = items.Select(i => new Row(i.Title, i.Channel + (i.Length.Length > 0 ? "  ·  " + i.Length : ""), i.Url, null)).ToList();
+        yt = items.Select(i => new Row(i.Title, Who(i) + (i.Length.Length > 0 ? "  ·  " + i.Length : ""), i.Url, null, i.Thumb)).ToList();
         ytCache = yt;
         Dispatcher.UIThread.Post(() => { rows = yt; note.Text = yt.Count == 0 ? "Nothing found, or the search could not run." : ""; Build(); });
     }
@@ -176,7 +187,15 @@ public class MusicView : Grid, IKeyHandler, ITopAware
             var t = Ui.Text(r.Title, 17, true); t.TextTrimming = TextTrimming.CharacterEllipsis;
             var st = Ui.Text(r.Sub, 12, false, "#99FFFFFF"); st.TextTrimming = TextTrimming.CharacterEllipsis;
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; sp.Children.Add(t); sp.Children.Add(st);
-            var card = new Border { Height = 64, Padding = new Thickness(16, 0), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = sp, Cursor = new Cursor(StandardCursorType.Hand) };
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+            if (r.Thumb != null)
+            {
+                var pic = new Image { Width = 76, Height = 46, Stretch = Stretch.UniformToFill };
+                line.Children.Add(new Border { CornerRadius = new CornerRadius(6), ClipToBounds = true, VerticalAlignment = VerticalAlignment.Center, Child = pic });
+                _ = PickView.LoadImage(r.Thumb, pic, 160);
+            }
+            line.Children.Add(sp);
+            var card = new Border { Height = 64, Padding = new Thickness(16, 0), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = line, Cursor = new Cursor(StandardCursorType.Hand) };
             card.PointerPressed += (_, e) => { sel = idx; Paint(); Choose(); e.Handled = true; };
             cards.Add(card); list.Children.Add(card);
         }

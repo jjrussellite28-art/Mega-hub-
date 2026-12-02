@@ -337,3 +337,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Music search bar + keyboard Paste (notes 23, 21 part) - built, untested
 - Music tab: a search bar is always visible at the top (press Y or click). 
 - On-screen keyboard: new Paste button (pastes from the Windows clipboard, one line). Copy and the controller shortcut map are not built.
+
+## Music rows: artist, official, picture (note 22) - built, untested
+- YouTube Music results show a picture, "by <artist>", "official" for artist/Topic/VEVO channels, and a tag for remix / cover / live / karaoke / edit (guessed from the title; can be wrong).
