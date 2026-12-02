@@ -1,6 +1,6 @@
 # Next up (ordered). When one is done or talked about, it is moved out and the list moves up. Start from item 1 every time.
 
-1. BUGS FIRST after the test round: game does not start (note 97), three-monitor shell mode (note 98), tabs must work the same everywhere (note 93), Guide bar dim window not full screen (note 95), settings message/prompt layout (note 96). Test round: points 8 to 12 still to test (points 2-7 done; feedback notes 91-98)..
+1. BUGS FIRST after the test round: game does not start (note 97), three-monitor shell mode (note 98, 103b: pick one screen, everything stays on it, shell mode locked with emergency exit only), tabs must work the same everywhere (note 93), Guide bar dim window not full screen (note 95), settings message/prompt layout (note 96). Test round: points 8 to 12 still to test (points 2-7 done; feedback notes 91-98)..
 2. Posters (note 87): bigger, sharper, five sizes, store badge, default = background + poster only.
 3. Button look (note 78): button pictures follow the plugged-in pad (Xbox, PlayStation, Nintendo, keyboard), recolourable, LED option. Picture first.
 4. Games screen: banner hidden = games jump to the top (note 88).
