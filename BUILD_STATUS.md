@@ -455,3 +455,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Games row: X cycles favorites first / A to Z / series order (by series name, then release date from saved Steam details, then number) / favorites only. The heading shows which one is on; the hint bar shows "X Sort".
 - Game running check: if Windows hides a game's path (protected / administrator), it now also matches by the game's program names; a log line "game running check" says what it saw.
 - Game page: logo picture + STEAM/EPIC badge replace the plain title when a logo exists.
+
+## Sharp 16:9 wallpapers (built, untested)
+- For each Steam game the app fetches Steam's own 16:9 page background (else its first screenshot) once and uses it as the Games wallpaper, so the screen is filled with no bars or cropping. It appears after the first visit while it downloads (repaints when ready). A wallpaper you pick yourself still wins.
