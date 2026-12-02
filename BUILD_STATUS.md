@@ -415,3 +415,10 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Tabs screen: 5 cards per row at TV width, arrow keys now match the cards (Down from Games goes to the card below it).
 - Friends: the Connect Steam card text fits ("Press A to add your key").
 - News tab: "Y Change news source" button shows once a source is set (built, not seen on screen yet because no feed was added).
+
+## Buttons, Home, X (built, untested - all builds green)
+- Hint bar: every button now has one consistent look (Xbox colours with glow, PlayStation symbols, Nintendo letters, or key caps when no pad); no more mix of coloured/keyboard/blank. Pressed = goes dark.
+- Games screen: removed the LB Banner / RB Tabs / X Apps hints; X no longer opens Apps.
+- Home page: X opens the full app list to choose what lives on Home (Y removes); Apps tab removed from the Tabs screen; on the picker X adds/removes.
+- Favorites move to the front (tested, works).
+- Not built yet: sort/filter (A to Z, series order, favorites only) on a controller button; controller battery (note 115).
