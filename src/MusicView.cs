@@ -26,9 +26,13 @@ public class MusicView : Grid, IKeyHandler, ITopAware
     readonly TextBlock note = Ui.Text("", 15, false, "#FFD0A0");
     readonly TextBlock nowTitle = Ui.Text("Nothing playing", 22, true);
     readonly TextBlock nowSub = Ui.Text("Pick a song and press A", 14, false, "#AAFFFFFF");
-    readonly Border bar = new() { Height = 6, CornerRadius = new CornerRadius(3), Background = Ui.B("#69B8FF"), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
-    readonly Border barBack = new() { Height = 6, CornerRadius = new CornerRadius(3), Background = Ui.B("#33FFFFFF"), Width = 320 };
-    readonly Grid disc = new() { Width = 300, Height = 300 };
+    readonly Border bar = new() { Height = 6, CornerRadius = new CornerRadius(3), Background = Ui.B("#70EDDF"), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
+    readonly Border barBack = new() { Height = 6, CornerRadius = new CornerRadius(3), Background = Ui.B("#33FFFFFF"), Width = 440 };
+    readonly Grid disc = new() { Width = 300, Height = 300 };   // old disc, no longer shown
+    readonly RecordPlayer rp = new();
+    readonly TextBlock statusIcon = Ui.Text("\u25A0", 16, true, "#70EDDF");
+    readonly TextBlock statusText = Ui.Text("Ready", 15, true, "#FFF0D7");
+    bool hadPlayed;
     readonly SearchPanel search = new();
     readonly DispatcherTimer spin = new() { Interval = TimeSpan.FromMilliseconds(40) };
     readonly DispatcherTimer poll = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -49,17 +53,19 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(64, 26, 64, 70) };
         var clock = Ui.Clock(); clock.FontSize = 20;
         page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("380,*"), Margin = new Thickness(0, 14, 0, 0) };
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("560,*"), Margin = new Thickness(0, 14, 0, 0) };
         Grid.SetRow(body, 1); page.Children.Add(body);
 
         // left: the disc
-        BuildDisc();
         var left = new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Left };
-        left.Children.Add(disc);
-        nowTitle.TextTrimming = TextTrimming.CharacterEllipsis; nowTitle.MaxWidth = 340;
-        nowSub.TextTrimming = TextTrimming.CharacterEllipsis; nowSub.MaxWidth = 340;
+        left.Children.Add(rp);
+        var pill = new Border { HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(16, 8), CornerRadius = new CornerRadius(11), Background = Ui.B("#162535"), BorderBrush = Ui.B("#36515D"), BorderThickness = new Thickness(1), Margin = new Thickness(6, 0, 0, 0) };
+        var pl = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 }; pl.Children.Add(statusIcon); pl.Children.Add(statusText); pill.Child = pl;
+        left.Children.Add(pill);
+        nowTitle.TextTrimming = TextTrimming.CharacterEllipsis; nowTitle.MaxWidth = 520;
+        nowSub.TextTrimming = TextTrimming.CharacterEllipsis; nowSub.MaxWidth = 520;
         left.Children.Add(nowTitle); left.Children.Add(nowSub);
-        var barHost = new Grid { Width = 320, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        var barHost = new Grid { Width = 440, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
         barHost.Children.Add(barBack); barHost.Children.Add(bar);
         left.Children.Add(barHost);
         Grid.SetColumn(left, 0); body.Children.Add(left);
@@ -221,7 +227,7 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         var q = rows.Where(x => x.Src != null).Select(x => (x.Title, x.Src!)).ToList();
         int start = q.FindIndex(x => x.Item2 == r.Src);
         MusicPlayer.PlayList(q, Math.Max(0, start));
-        nowTitle.Text = r.Title; nowSub.Text = r.Sub; playing = true;
+        nowTitle.Text = r.Title; nowSub.Text = r.Sub; playing = true; hadPlayed = true; SetState(RpState.Playing);
     }
 
     async Task Refresh()
@@ -229,12 +235,14 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         var st = await Task.Run(MusicPlayer.Poll);
         Dispatcher.UIThread.Post(() =>
         {
-            if (st == null || st.Idle || MusicPlayer.Queue.Count == 0) { playing = false; bar.Width = 0; if (MusicPlayer.Queue.Count == 0) { nowTitle.Text = "Nothing playing"; nowSub.Text = "Pick a song and press A"; } return; }
+            if (st == null || st.Idle || MusicPlayer.Queue.Count == 0) { playing = false; bar.Width = 0; SetState(hadPlayed ? RpState.Stopped : RpState.Ready); if (MusicPlayer.Queue.Count == 0) { nowTitle.Text = "Nothing playing"; nowSub.Text = "Pick a song and press A"; } return; }
             playing = !st.Paused;
             var q = MusicPlayer.Queue; var i = Math.Clamp(st.Index, 0, q.Count - 1);
             nowTitle.Text = q[i].Title;
             nowSub.Text = st.Paused ? "Paused" : "Playing";
-            bar.Width = st.Dur > 0 ? Math.Min(320, 320 * st.Pos / st.Dur) : 0;
+            bar.Width = st.Dur > 0 ? Math.Min(440, 440 * st.Pos / st.Dur) : 0;
+            rp.Progress = st.Dur > 0 ? Math.Clamp(st.Pos / st.Dur, 0, 1) : 0; hadPlayed = true;
+            SetState(st.Paused ? RpState.Paused : RpState.Playing);
         });
     }
 
@@ -251,12 +259,19 @@ public class MusicView : Grid, IKeyHandler, ITopAware
             case Key.Up: if (sel > 0) { sel--; Paint(); } return;
             case Key.Down: if (sel < rows.Count - 1) { sel++; Paint(); } return;
             case Key.Enter: case Key.Space: Choose(); return;
-            case Key.X: MusicPlayer.TogglePause(); playing = !playing; return;
+            case Key.X: MusicPlayer.TogglePause(); playing = !playing; if (MusicPlayer.Active) SetState(playing ? RpState.Playing : RpState.Paused); return;
             case Key.PageUp: MusicPlayer.Prev(); return;
             case Key.PageDown: MusicPlayer.Next(); return;
-            case Key.S: MusicPlayer.Stop(); playing = false; nowTitle.Text = "Nothing playing"; nowSub.Text = "Pick a song and press A"; return;
+            case Key.S: MusicPlayer.Stop(); playing = false; SetState(RpState.Stopped); nowTitle.Text = "Nothing playing"; nowSub.Text = "Pick a song and press A"; return;
             case Key.Y: OpenSearch(); return;
         }
+    }
+
+    void SetState(RpState s)
+    {
+        rp.State = s;
+        statusIcon.Text = s == RpState.Playing ? "\u25B6" : s == RpState.Paused ? "\u275A\u275A" : "\u25A0";
+        statusText.Text = s == RpState.Playing ? "Playing" : s == RpState.Paused ? "Paused" : s == RpState.Stopped ? "Stopped" : "Ready";
     }
 
     void OpenSearch()

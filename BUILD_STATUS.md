@@ -343,3 +343,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Backgrounds prefer the IGDB picture (full screen) - built, untested
 - Games screens now use the wide IGDB picture first (fills the screen), then SteamGridDB, then the Steam hero. Size is still changeable: Settings > Look > Wallpaper (Fill / Crop / Whole / Cover) and the per-game fit on the game page.
+
+## Record player on the Music screen - built, untested
+- The old spinning disc is replaced by the animated record player (navy/bronze body, multicolour label, tonearm, light, Playing/Paused/Stopped pill, cyan progress bar). Follows real playback: play = spin + needle down + light on; pause = needle lifts, disc eases to a stop; resume continues; stop or end = arm returns to rest.
+- Controls unchanged (A play, X pause, S stop, LB/RB prev/next, Y search).
+- The Music screen's left column is wider (560); check the song list on the right still fits at 1280 wide. Drawn in code so it may need tuning after you see it.
