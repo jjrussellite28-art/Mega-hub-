@@ -51,6 +51,7 @@ public class MainWindow : Window
         Hatch.Start(ToggleDesktop);
         Hatch.PadHome = ShowControlCenter;
         GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowFrontPage;
+        News.OpenSetup = () => Content = new NewsView(st, ShowTabsScreen, hints, true);
         Overlay.Freeze = st.OverlayFreeze;
         void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }
         Overlay.GoHome = () => { BringFront(); ShowFrontPage(); };

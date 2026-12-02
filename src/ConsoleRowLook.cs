@@ -497,7 +497,7 @@ public class ConsoleRowLook : LookBase
         {
             if (key == Key.Down && newsSel < News.Items.Count - 1) { newsSel++; Refresh(); }
             else if (key == Key.Up && newsSel > 0) { newsSel--; Refresh(); }
-            else if (key == Key.Enter) OpenNews();
+            else if (key == Key.Enter) { if (News.Items.Count == 0) News.OpenSetup?.Invoke(); else OpenNews(); }
             return;
         }
         if (key == Key.Y) { ToggleFavorite(); return; }

@@ -331,7 +331,6 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                     catch (Exception ex) { status.Text = "Could not open the folder: " + ex.Message; Build(); }
                 }));
                 r.Add(new("Weather city", string.IsNullOrWhiteSpace(s.WeatherCity) ? "Not set" : s.WeatherCity!, () => { editing = "city"; Build(); }));
-                r.Add(new("News feed (RSS link)", string.IsNullOrWhiteSpace(s.NewsFeed) ? "Not set (News stays blank)" : "Your own feed", () => { editing = "feed"; Build(); }));
                 r.Add(new("SteamGridDB key", string.IsNullOrWhiteSpace(s.SgdbKey) ? "Not set" : "Set", () => { editing = "sgdb"; Build(); }));
                 r.Add(new("Test SteamGridDB", "", () => { status.Text = "Testing..."; Build(); _ = TestSgdb(); }));
                 r.Add(new("IGDB Client ID", string.IsNullOrWhiteSpace(s.IgdbId) ? "Not set" : "Set", () => { editing = "id"; Build(); }));

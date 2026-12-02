@@ -8,6 +8,7 @@ public static class Weather
 {
     public static string? Text;
     public static Action? Changed;
+    public static Action? OpenSetup;   // opens the News screen straight into adding a source
     static DateTime last = DateTime.MinValue;
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
@@ -49,7 +50,7 @@ public static class News
         if (string.IsNullOrWhiteSpace(s.NewsFeed))
         {
             Items = new(); last = DateTime.MinValue;
-            Status = "No news yet. Add your own news source (an RSS link) in Settings › Accounts & Add-ons › News feed.";
+            Status = "No news yet. Press A to add your own news source (an RSS link).";
             Changed?.Invoke();
             return;
         }
