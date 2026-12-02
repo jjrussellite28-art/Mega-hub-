@@ -25,7 +25,9 @@ public class OskPanel : Border, IKeyHandler
         HorizontalAlignment = HorizontalAlignment.Left;
         var col = new StackPanel { Spacing = 6 };
         foreach (var row in Rows) col.Children.Add(Line(row.Select(ch => ch.ToString()).ToList()));
-        col.Children.Add(Line(Special.ToList(), 92));
+        var spec = Special.ToList();
+        if (box.PasswordChar != '\0') spec.Insert(4, "Show");   // hidden field: a button to reveal it for a moment
+        col.Children.Add(Line(spec, 92));
         Child = col;
         Paint();
     }
@@ -80,6 +82,7 @@ public class OskPanel : Border, IKeyHandler
             case "Space": Insert(" "); break;
             case "Delete": { var t = box.Text ?? ""; if (t.Length > 0) box.Text = t.Substring(0, t.Length - 1); break; }
             case "Clear": box.Text = ""; break;
+            case "Show": box.PasswordChar = box.PasswordChar == '\0' ? '•' : '\0'; break;
             case "Done": done(); return;
             case "Cancel": cancel(); return;
             default: Insert(shift && char.IsLetter(l[0]) ? l.ToUpperInvariant() : l); if (shift) shift = false; break;

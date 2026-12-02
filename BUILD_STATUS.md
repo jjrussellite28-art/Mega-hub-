@@ -325,3 +325,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - New sections: Look, Games, Controller, Startup & Modes, Accounts & Add-ons, Update & Help, Power & PC (I added Power & PC for Lock/Sleep/Restart/Windows Settings so nothing is lost).
 - Nothing removed; rows only moved. Duplicate "Update" / "Report a problem" rows are now shown once (in Update & Help).
 - Please click through every section and tell me anything that is missing or in the wrong place.
+
+## Hidden keys (note 18, part) - built, untested
+- Settings key fields (Steam key, Xbox key, itch.io key, SteamGridDB key, IGDB Secret) now show dots; the on-screen keyboard has a Show button to reveal for a moment.
+- Other places with keys (Jellyfin, WebDAV, Easynews, Connections) not done yet.
+- Notes 24 (search) and 42 (Games row background delay) were already fixed in the code.
