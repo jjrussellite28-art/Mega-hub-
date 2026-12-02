@@ -122,6 +122,7 @@ public class AppSettings
     public string? SgdbKey { get; set; }
     public string? IgdbId { get; set; }
     public string? IgdbSecret { get; set; }
+    public bool BannerAlways { get; set; }               // the blue top banner on the Games screen: false = only after LB, hides after 10 s
     public bool LockKeys { get; set; } = true;          // shell mode: block the Windows key, Alt+Tab and so on
     public bool OverlayMinimize { get; set; } = true;   // exclusive full-screen games: minimize the game while the bar is open
     public bool OverlayFreeze { get; set; } = true;   // the overlay pauses the game while it is open

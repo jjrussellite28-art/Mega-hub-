@@ -358,3 +358,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Settings, second pass (phone-style) - built, untested
 - Seven sections instead of ten: Look & Screens (incl. Graphics, Sound, Music), Games, Controller, Accounts & Add-ons, Startup & Modes (incl. Profiles), Update & Help, Network & Power. "Developer options" appears as an eighth only when developer mode is on.
 - Rows are grouped in rounded cards under headings with thin dividers, like phone settings.
+
+## Hidden blue banner on the Games screen - built, untested
+- The blue banner is hidden by default on the Games screen; LB shows it for 10 seconds (it stays while the controller is on it; the mouse at the top edge shows it too). RB opens Tabs now.
+- Settings > Look & Screens > Top banner: "Show with LB" or "Always show".
+- The space at the top stays reserved so nothing jumps. Other screens still show their banner.

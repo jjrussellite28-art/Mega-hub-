@@ -250,7 +250,7 @@ public class MainWindow : Window
             row.OpenApps = ShowApps;
             row.OpenGame = ShowGame;
             Content = row;
-            hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
+            hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Banner"), ("RB", "PageDown", "Tabs"));
             return;
         }
         if (st.Layout == HomeLayout.Library || st.Layout == HomeLayout.Poster)
@@ -279,7 +279,7 @@ public class MainWindow : Window
         look.OpenApps = ShowApps;
         if (look is ConsoleRowLook c0) { c0.OpenGame = ShowGame; c0.OpenTabs = cur => { Content = new TabsView(st, cur, ShowLook, i => { if (OpenExtraTab(i)) return; ConsoleRowLook.LastTab = i; ShowLook(); }, hints, ShowApps, ShowMyHome); }; }
         Content = look;
-        void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Tabs"));
+        void BrowseHints() => hints.Set(("A", "Enter", "Open"), ("Y", "Y", "Favorite"), ("X", "X", "Apps"), ("LB", "PageUp", "Banner"), ("RB", "PageDown", "Tabs"));
         BrowseHints();
         if (look is ConsoleRowLook crl)
             crl.MenuChanged = open => { if (open) hints.Set(("A", "Enter", "Choose"), ("B", "Esc", "Close")); else BrowseHints(); };

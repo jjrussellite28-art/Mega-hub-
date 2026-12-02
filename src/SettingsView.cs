@@ -59,7 +59,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("SCREENS");
                 From(0, new[] { "Home layout", "Wallpaper", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
                 Head("COLOURS");
-                From(0, new[] { "Colour theme", "Top bar icons" });
+                From(0, new[] { "Colour theme", "Top bar icons", "Top banner" });
                 Head("GRAPHICS");
                 From(5, new[] { "Graphics card for video", "NVIDIA app / graphics driver" });
                 Head("SOUND");
@@ -267,6 +267,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                     try { Directory.CreateDirectory(Sfx.MusicDir); Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Sfx.MusicDir + "\"") { UseShellExecute = true }); }
                     catch (Exception ex) { status.Text = "Could not open the folder: " + ex.Message; Build(); }
                 }));
+                r.Add(Pick("Top banner", new[] { "Show with LB (hides after 10 s)", "Always show" }, s.BannerAlways ? 1 : 0, i => { s.BannerAlways = i == 1; s.Save(); }));
                 r.Add(Pick("Top bar icons", new[] { "Original", "Glossy pictures" }, s.PictureIcons ? 1 : 0, i => { s.PictureIcons = i == 1; s.Save(); }));
                 notes.Add(("Glossy pictures show on the home screen's bell and settings buttons the next time you open it.", "#CCFFFFFF"));
                 break;

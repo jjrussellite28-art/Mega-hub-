@@ -25,6 +25,7 @@ public class GameRowLook : LookBase, ITopAware
     int request;
     double cardW = 130;
 
+    Action? showBanner;
     public bool AtTop => true;
 
     static bool IsFav(AppSettings s, Game g) => s.Favorites.Contains(GameRowStyle.Key(g));
@@ -80,6 +81,21 @@ public class GameRowLook : LookBase, ITopAware
         foreach (var (hb, ha) in headerItems) GameRowStyle.AddHeaderItem(hb, ha);
         GameRowStyle.AddHeaderItem(gear, () => OpenSettings?.Invoke());
         page.Children.Add(header);
+        // the blue banner stays hidden (full screen look) until LB is pressed; it hides again after 10 seconds
+        DateTime shownUntil = DateTime.MinValue;
+        void Banner(bool on) { header.Opacity = on ? 1 : 0; header.IsHitTestVisible = on; }
+        Banner(S.BannerAlways);
+        showBanner = () => { shownUntil = DateTime.UtcNow.AddSeconds(10); Banner(true); };
+        var bt = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        bt.Tick += (_, _) =>
+        {
+            if (S.BannerAlways) { Banner(true); return; }
+            if (GameRowStyle.HeaderActive) { shownUntil = DateTime.UtcNow.AddSeconds(10); Banner(true); }
+            else if (header.Opacity > 0 && DateTime.UtcNow > shownUntil) Banner(false);
+        };
+        AttachedToVisualTree += (_, _) => bt.Start();
+        DetachedFromVisualTree += (_, _) => bt.Stop();
+        PointerMoved += (_, e) => { if (e.GetPosition(this).Y < 90) showBanner?.Invoke(); };   // the mouse at the top edge shows it too
 
         // the row of covers
         var lib = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
@@ -219,7 +235,8 @@ public class GameRowLook : LookBase, ITopAware
     {
         if (key == Key.S || key == Key.F2) { OpenSettings?.Invoke(); return; }
         if (key == Key.X) { OpenApps?.Invoke(); return; }
-        if (key == Key.PageUp || key == Key.PageDown || key == Key.T) { ShowTabs?.Invoke(); return; }
+        if (key == Key.PageUp) { showBanner?.Invoke(); return; }   // LB: show the blue banner for 10 seconds
+        if (key == Key.PageDown || key == Key.T) { ShowTabs?.Invoke(); return; }
         if (Games.Length == 0) return;
         if (key == Key.Right && Sel < Games.Length - 1) { Sel++; LastSel = Sel; reveal?.Select(Games[Sel]); }
         else if (key == Key.Left && Sel > 0) { Sel--; LastSel = Sel; reveal?.Select(Games[Sel]); }
