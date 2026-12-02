@@ -167,3 +167,7 @@ Only post after these are tested by the owner. A tester should not have to see s
 87c. Title text options: colour choice incl. black (and white default), sharper and bolder gamer font, size/weight options in Settings. Black text gets a light outline/glow for readability on dark art.
 87d. Simplification (user): the cover/poster already shows the game's title art, so the big cover is the title look. Cover must be obtainable for every game (Steam, GOG, Epic, added games) via IGDB/Steam, and the player can choose a different cover (pick from available pictures, no crop). Platform logo badge added on it. Title logo cut-outs stay optional (87), not required.
 87e. Default look (user): only the full-screen background picture + the poster/cover. Title text, title logo and extra lettering are OFF by default; the player can turn them on per game (or for all) in Settings.
+
+88. Games screen: when the blue banner hides, the game row jumps UP to the top (no empty reserved space). (User 2026-12-02, test feedback.)
+89. Mega Hub + banner title/logo: fresh, newer look, neon / light-up style. I propose: glowing outline on "Mega Hub" with a soft blue glow, the + glowing green; option to turn the glow off. Picture first.
+90. Button look (note 78) NOT fixed yet; poster problems (note 3/87) NOT fixed yet. Fix right after the test round.
