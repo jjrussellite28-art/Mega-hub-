@@ -45,7 +45,15 @@ public static class News
     public static async Task RefreshAsync(AppSettings s, bool force = false)
     {
         if (!force && DateTime.UtcNow - last < TimeSpan.FromMinutes(15) && Items.Count > 0) return;
-        var url = string.IsNullOrWhiteSpace(s.NewsFeed) ? "https://feeds.bbci.co.uk/news/rss.xml" : s.NewsFeed.Trim();
+        // blank until the player adds their own source (no built-in news site)
+        if (string.IsNullOrWhiteSpace(s.NewsFeed))
+        {
+            Items = new(); last = DateTime.MinValue;
+            Status = "No news yet. Add your own news source (an RSS link) in Settings › Accounts & Add-ons › News feed.";
+            Changed?.Invoke();
+            return;
+        }
+        var url = s.NewsFeed.Trim();
         try
         {
             http.DefaultRequestHeaders.UserAgent.ParseAdd("MegaHubPlus");
