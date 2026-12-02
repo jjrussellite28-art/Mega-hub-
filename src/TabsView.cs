@@ -31,7 +31,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
     // what is shown: Home and Apps first, then the tabs. Real is the old tab number; -1 = Home (front page), -2 = Apps.
     static readonly (string name, string glyph, int real)[] Shown =
     {
-        ("Home", "\uE80F", -1), ("Apps", "\uE71D", -2),
+        ("Home", "\uE80F", -1),
         ("Games", Tabs[0].glyph, 0), ("Media", Tabs[1].glyph, 1), ("Store", Tabs[2].glyph, 2), ("Friends", Tabs[3].glyph, 3),
         ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6),
     };

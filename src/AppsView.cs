@@ -108,10 +108,11 @@ public class AppsView : Grid, IKeyHandler, ITopAware
 
     readonly AppSettings st;
     readonly bool pinnedOnly;
+    readonly Action? choose;   // Home: X opens the full list to pick which apps live here
 
-    public AppsView(AppSettings s, Action back, HintBar hints, Action<string>? openBrowser = null, bool pinnedOnly = false)
+    public AppsView(AppSettings s, Action back, HintBar hints, Action<string>? openBrowser = null, bool pinnedOnly = false, Action? choose = null)
     {
-        this.back = back; this.openBrowser = openBrowser; this.st = s; this.pinnedOnly = pinnedOnly;
+        this.choose = choose; this.back = back; this.openBrowser = openBrowser; this.st = s; this.pinnedOnly = pinnedOnly;
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(null));
         apps = AppLibrary.Load();
@@ -121,7 +122,7 @@ public class AppsView : Grid, IKeyHandler, ITopAware
         var clock = Ui.Clock(); clock.FontSize = 20;
         page.Children.Add(GameRowStyle.Header(s.ShellMode, clock));
         var title = Ui.Text(pinnedOnly ? "Home" : "Apps", 30, true); title.Margin = new Thickness(0, 22, 0, 4);
-        var sub = Ui.Text(pinnedOnly ? (apps.Count == 0 ? "Nothing here yet. Open Apps, choose an app and press X to add it here." : "Your apps. Press X on one to take it off.") : "Your own list comes first, then everything in your Start menu. Press X to add an app to Home.", 15, false, "#AAFFFFFF");
+        var sub = Ui.Text(pinnedOnly ? (apps.Count == 0 ? "Nothing here yet. Press X to choose the apps you want on Home." : "Your apps. X chooses more apps, Y takes one off.") : "Your own list comes first, then everything in your Start menu. Press X to add an app to Home.", 15, false, "#AAFFFFFF");
         var head = new StackPanel(); head.Children.Add(title); head.Children.Add(sub);
         Grid.SetRow(head, 1); page.Children.Add(head);
 
@@ -131,7 +132,8 @@ public class AppsView : Grid, IKeyHandler, ITopAware
         Grid.SetRow(notice, 3); page.Children.Add(notice);
         Children.Add(page);
         Paint();
-        hints.Set(("A", "Enter", "Open"), ("X", "X", pinnedOnly ? "Remove" : "Add to Home"), ("B", "Esc", "Back"));
+        if (pinnedOnly) hints.Set(("A", "Enter", "Open"), ("X", "X", "Choose apps"), ("Y", "Y", "Remove"), ("B", "Esc", "Back"));
+        else hints.Set(("A", "Enter", "Open"), ("X", "X", "Add to Home"), ("B", "Esc", "Back"));
     }
 
     Border Card(AppEntry a)
@@ -171,6 +173,7 @@ public class AppsView : Grid, IKeyHandler, ITopAware
     public void OnKey(Key key)
     {
         if (key == Key.Escape || key == Key.Back) { back(); return; }
+        if (pinnedOnly && key == Key.X && choose != null) { choose(); return; }
         if (apps.Count == 0) return;
         if (key == Key.X || key == Key.Y)   // X picks the apps that go on Home
         {

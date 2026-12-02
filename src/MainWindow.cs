@@ -351,7 +351,8 @@ public class MainWindow : Window
     void ShowFrontPage() { ConsoleRowLook.LastTab = 0; ConsoleRowLook.LastSel = 0; ShowLook(); }
 
     void ShowWifi() { Content = new WifiView(st, ShowLook, hints); }
-    void ShowMyHome() { Content = new AppsView(st, ShowTabsScreen, hints, ShowBrowser, true); }
+    void ShowMyHome() { Content = new AppsView(st, ShowTabsScreen, hints, ShowBrowser, true, ShowAppPicker); }
+    void ShowAppPicker() { Content = new AppsView(st, ShowMyHome, hints, ShowBrowser); }
     void ShowApps() { Content = new AppsView(st, ShowLook, hints, ShowBrowser); }
 
     void ShowBrowser(string url)
