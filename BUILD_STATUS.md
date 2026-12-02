@@ -340,3 +340,6 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Music rows: artist, official, picture (note 22) - built, untested
 - YouTube Music results show a picture, "by <artist>", "official" for artist/Topic/VEVO channels, and a tag for remix / cover / live / karaoke / edit (guessed from the title; can be wrong).
+
+## Backgrounds prefer the IGDB picture (full screen) - built, untested
+- Games screens now use the wide IGDB picture first (fills the screen), then SteamGridDB, then the Steam hero. Size is still changeable: Settings > Look > Wallpaper (Fill / Crop / Whole / Cover) and the per-game fit on the game page.

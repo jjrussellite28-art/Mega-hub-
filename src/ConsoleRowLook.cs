@@ -421,8 +421,8 @@ public class ConsoleRowLook : LookBase
             // the game's poster itself, stretched over the whole screen so every character on it shows
             var hero1 = Sgdb.ArtPath(g);
             var wide = Igdb.ArtPath(g);
-            if (hero1 != null) ShowWhole(g, hero1);
-            else if (wide != null) hero.Background = GameLibrary.ArtBrush(wide, Stretch.UniformToFill) ?? Ui.Grad(g.C1, "#0B0F1A", false);
+            if (wide != null) hero.Background = GameLibrary.ArtBrush(wide, Stretch.UniformToFill) ?? Ui.Grad(g.C1, "#0B0F1A", false);   // IGDB: 16:9, fills the screen
+            else if (hero1 != null) ShowWhole(g, hero1);
             else
             {
                 // no wide picture available: a soft blurred backdrop made from the cover, never a stretched poster
