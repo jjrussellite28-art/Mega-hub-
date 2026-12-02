@@ -8,7 +8,6 @@ public static class Weather
 {
     public static string? Text;
     public static Action? Changed;
-    public static Action? OpenSetup;   // opens the News screen straight into adding a source
     static DateTime last = DateTime.MinValue;
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
@@ -40,6 +39,7 @@ public static class News
     public static List<Item> Items = new();
     public static string Status = "Loading...";
     public static Action? Changed;
+    public static Action? OpenSetup;   // opens the News screen straight into adding a source
     static DateTime last = DateTime.MinValue;
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
