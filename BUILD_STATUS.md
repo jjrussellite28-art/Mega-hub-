@@ -457,7 +457,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Game page: logo picture + STEAM/EPIC badge replace the plain title when a logo exists.
 
 ## Sharp 16:9 wallpapers (built, untested)
-- For each Steam game the app fetches IGDB 16:9 art first, else a Steam screenshot once and uses it as the Games wallpaper, so the screen is filled with no bars or cropping. It appears after the first visit while it downloads (repaints when ready). A wallpaper you pick yourself still wins.
+- For each Steam game the app fetches a true 16:9 Steam screenshot first, then IGDB art (IGDB art is often an ultra-wide strip) once and uses it as the Games wallpaper, so the screen is filled with no bars or cropping. It appears after the first visit while it downloads (repaints when ready). A wallpaper you pick yourself still wins.
 
 ## Pictures panel on the game page (built, untested)
 - Game page "Pictures" button: Search wallpapers / Search posters (SteamGridDB, needs your key), Other name (type any name with the on-screen keyboard, for games the database does not recognise), My wallpaper file / My poster file (Windows file picker, mouse or keyboard), Back to automatic. Picks are saved per game and win over the automatic pictures; automatic = best 16:9 wallpaper + the store poster.
