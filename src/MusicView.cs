@@ -59,9 +59,9 @@ public class MusicView : Grid, IKeyHandler, ITopAware
         // left: the disc
         var left = new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Left };
         left.Children.Add(rp);
-        var pill = new Border { HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(16, 8), CornerRadius = new CornerRadius(11), Background = Ui.B("#162535"), BorderBrush = Ui.B("#36515D"), BorderThickness = new Thickness(1), Margin = new Thickness(6, 0, 0, 0) };
-        var pl = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 }; pl.Children.Add(statusIcon); pl.Children.Add(statusText); pill.Child = pl;
-        left.Children.Add(pill);
+        var statePill = new Border { HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(16, 8), CornerRadius = new CornerRadius(11), Background = Ui.B("#162535"), BorderBrush = Ui.B("#36515D"), BorderThickness = new Thickness(1), Margin = new Thickness(6, 0, 0, 0) };
+        var pl = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 }; pl.Children.Add(statusIcon); pl.Children.Add(statusText); statePill.Child = pl;
+        left.Children.Add(statePill);
         nowTitle.TextTrimming = TextTrimming.CharacterEllipsis; nowTitle.MaxWidth = 520;
         nowSub.TextTrimming = TextTrimming.CharacterEllipsis; nowSub.MaxWidth = 520;
         left.Children.Add(nowTitle); left.Children.Add(nowSub);
