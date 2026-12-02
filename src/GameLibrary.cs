@@ -375,6 +375,37 @@ public static class GameLibrary
         return true;
     }
 
+    // messages while a game is starting (the game page shows them)
+    public static event Action<string>? LaunchStatus;
+    static void Tell(string m) { AppLog.Write("launch: " + m); try { LaunchStatus?.Invoke(m); } catch { } }
+    static bool SteamUp() { try { return Process.GetProcessesByName("steamwebhelper").Length > 0 || Process.GetProcessesByName("steam").Length > 0; } catch { return false; } }
+
+    // Steam first (a game started while Steam is still opening is lost), then the game, then wait and say what is happening
+    static async Task LaunchSteamAsync(Game g)
+    {
+        try
+        {
+            if (!SteamUp())
+            {
+                Tell("Starting Steam first...");
+                Process.Start(new ProcessStartInfo("steam://open/main") { UseShellExecute = true });
+                for (int i = 0; i < 40 && !SteamUp(); i++) await Task.Delay(1000);
+                await Task.Delay(6000);   // let Steam sign in and settle
+            }
+            Tell("Starting " + g.Title + "...");
+            Process.Start(new ProcessStartInfo("steam://rungameid/" + g.AppId) { UseShellExecute = true });
+            for (int sec = 2; sec <= 60; sec += 2)
+            {
+                await Task.Delay(2000);
+                if (await Task.Run(() => IsRunning(g))) { Tell("Playing " + g.Title); return; }
+                if (sec == 16) Tell("Still starting " + g.Title + "... Steam may be setting it up for the first time (can take a minute).");
+                if (sec == 40) Tell("Steam may be waiting for you: look for a Steam window or message on another screen.");
+            }
+            Tell(g.Title + " did not open. Press Play to try again. If it keeps failing, start it once from Steam.");
+        }
+        catch (Exception e) { Tell("Could not start " + g.Title + ": " + e.Message); }
+    }
+
     public static bool Launch(Game g)
     {
         Running = g;
@@ -392,7 +423,7 @@ public static class GameLibrary
                 return true;
             }
             if (g.Exe != null) Process.Start(new ProcessStartInfo(g.Exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Exe) ?? "" });
-            else if (g.AppId != null) Process.Start(new ProcessStartInfo("steam://rungameid/" + g.AppId) { UseShellExecute = true });
+            else if (g.AppId != null) { _ = LaunchSteamAsync(g); return true; }
             else return false;
             return true;
         }

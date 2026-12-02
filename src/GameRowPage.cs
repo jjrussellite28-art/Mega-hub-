@@ -71,7 +71,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 24, 0, 0) };
         var play = Button("Play", true, () =>
         {
-            if (GameLibrary.Launch(g)) ShowNotice("Starting " + g.Title + "...");
+            if (GameLibrary.Launch(g)) { if (g.Exe != null || g.AppId == null || g.Source == "Xbox" || g.Source == "Ubisoft") ShowNotice("Starting " + g.Title + "..."); }
             else ShowNotice("Could not start " + g.Title + ". Check that it is installed.");
         });
         var settingsBtn = Button("Settings", false, () => TogglePanel(settingsPanel, infoPanel));
@@ -156,6 +156,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         FocusRing();
     }
 
+    void OnLaunchStatus(string m) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowNotice(m));
     void ShowNotice(string t) { settingsPanel.IsVisible = false; notice.Text = t; notice.IsVisible = true; }
 
     void RefreshFit() => fitText.Text = fit == 0 ? "Show whole picture" : "Fill screen (crop edges)";
@@ -263,7 +264,8 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         trailerTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
         trailerTimer.Tick += (_, _) => { trailerTimer?.Stop(); StartTrailer(); };
         trailerTimer.Start();
-        DetachedFromVisualTree += (_, _) => { trailerTimer?.Stop(); trailer?.Stop(); };
+        AttachedToVisualTree += (_, _) => GameLibrary.LaunchStatus += OnLaunchStatus;
+        DetachedFromVisualTree += (_, _) => { GameLibrary.LaunchStatus -= OnLaunchStatus; trailerTimer?.Stop(); trailer?.Stop(); };
     }
 
     void StopTrailer()

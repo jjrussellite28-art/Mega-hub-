@@ -394,3 +394,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Hold to keep going (2026-12-02) - built, UNTESTED
 - Holding a D-pad direction now repeats (after 0.35 s, then about 11 per second), so you can hold Down to run down a list. The left stick already did this. Test it in Settings and the Games row. (Mouse-wheel idea dropped.)
+
+## Game start fix, Steam (note 97) - built, UNTESTED
+- Play on a Steam game: if Steam is not running it is started first and given a few seconds, then the game is started; the game page shows what is happening ("Starting Steam first...", "Starting X...", after 16 s "still starting, Steam may be setting it up", after 40 s "Steam may be waiting for you", after 60 s "did not open, press Play to try again") and "Playing X" when it opens. Everything is written to the log (Settings > Update & Help > Report a problem).
+- Only the game page (Game Row look) shows these messages; other looks still use the old "Starting..." only.
+- Not fixed: a Steam window (first-run setup, login) on another screen still needs a click; the message tells you.
