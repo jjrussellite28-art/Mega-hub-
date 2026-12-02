@@ -380,3 +380,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Settings confirmation popup (note 100) - built, UNTESTED
 - Settings > Startup & Modes > Shell mode, and Settings > Update & Help > Uninstall: now open a centered popup (Cancel preselected) instead of replacing the list. Left/Right choose, A confirms, B cancels, mouse works.
 - Still old style: Sleep / Restart / Shut down / Sign out / Delete profile ("Press A again").
+
+## Settings: one popup for every "are you sure" + clearer Steam names (2026-12-02) - built, UNTESTED
+- Sleep, Restart, Shut down, Sign out, Delete this profile, Shell mode and Uninstall all open the same centered popup (Cancel preselected; Left/Right, A, B). No more "Press A twice".
+- Steam rows renamed so they are not confusing: "Steam library" (Games: show Steam games), "Steam web key (friends, playtime, achievements)" and "Steam account ID" (Accounts), "Link profile to the signed-in Steam account" (Startup & Modes > Profiles). Checked: no row label appears in two sections.

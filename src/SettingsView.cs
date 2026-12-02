@@ -93,7 +93,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("LOCKDOWN AND DISPLAYS");
                 From(5, new[] { "Shell mode: lock Windows key and Alt+Tab", "Second screen helper", "Windows desktop" });
                 Head("PROFILES");
-                From(5, new[] { "Profile", "New profile", "Link this profile to the Steam account that is signed in now", "Delete this profile" });
+                From(5, new[] { "Profile", "New profile", "Link profile to the signed-in Steam account", "Delete this profile" });
                 break;
             case 5:
                 Head("UPDATE");
@@ -146,6 +146,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     int lastCat = -1;
     bool confirmUninstall;
     bool confirmShell;
+    (string title, string msg, string yes, bool danger, Action act)? dlg;   // the one popup used for every "are you sure"
     int dlgSel = 1;   // popup: 0 = Yes, 1 = Cancel (Cancel is the safe default)
     // a pop-up list of choices (like Mode in CouchHUD): up/down, A to pick, B to close
     (string title, string[] names, int cur, Action<int> set)? picker;
@@ -277,7 +278,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                     if (runSetup != null) r.Add(new("Setup assistant", "Run the first-time setup again", runSetup));
                     r.Add(new("Ask where to go at start", s.AskModeAtStart ? "On: Games, Media, YouTube... shows each time" : "Off: opens Games", () => { s.AskModeAtStart = !s.AskModeAtStart; s.Save(); Build(); }));
                     r.Add(new("Desktop mode (normal Windows)", s.ShellMode ? "" : "On", DesktopMode));
-                    r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => { confirmShell = true; confirmUninstall = false; dlgSel = 1; status.Text = ""; Build(); }));
+                    r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => Ask("Make Mega Hub + your shell?", "Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself.", "Yes, make it my shell", false, EnableShell)));
                     if (s.ShellMode && ShellControl.IsRegistered && ShellControl.ExplorerRunning())
                         r.Add(new("Sign out now to start Shell mode", "", ShellControl.SignOut));
                     notes.Add(("In Shell mode the Windows key, Alt+Tab and Task Manager are blocked. Stuck? Hold Esc + F12 for 2 seconds (or press Ctrl+Alt+Q), or hold Back + Start on the controller for 3 seconds. You get the normal desktop back. Uninstall is always here, no code needed.", "#CCFFFFFF"));
@@ -285,7 +286,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 break;
             case 2:
                 r.Add(new("Games found", GameLibrary.Info, null));
-                r.Add(new("Steam", s.UseSteam ? "On" : "Off", () => { s.UseSteam = !s.UseSteam; s.Save(); GameLibrary.Reload(); Build(); }));
+                r.Add(new("Steam library", s.UseSteam ? "On" : "Off", () => { s.UseSteam = !s.UseSteam; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("Epic Games", s.UseEpic ? "On" : "Off", () => { s.UseEpic = !s.UseEpic; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("GOG", s.UseGog ? "On" : "Off", () => { s.UseGog = !s.UseGog; s.Save(); GameLibrary.Reload(); Build(); }));
                 r.Add(new("Xbox app / Microsoft Store", s.UseXbox ? "On" : "Off", () => { s.UseXbox = !s.UseXbox; s.Save(); GameLibrary.Reload(); Build(); }));
@@ -312,7 +313,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 break;
             case 4:
                 r.Add(new("Plugins", "Each one uses your own key. Keys stay on this PC.", null));
-                r.Add(new("Steam (friends, playtime, achievements)", SteamApi.Ready(s) ? "Connected" : "Not connected", () => { editing = "steam"; Build(); }));
+                r.Add(new("Steam web key (friends, playtime, achievements)", SteamApi.Ready(s) ? "Connected" : "Not connected", () => { editing = "steam"; Build(); }));
                 r.Add(new("Steam account ID (optional)", string.IsNullOrWhiteSpace(s.SteamId64) ? "Uses the account signed in on this PC" : s.SteamId64!, () => { editing = "steamid"; Build(); }));
                 r.Add(new("Xbox friends (OpenXBL key)", string.IsNullOrEmpty(s.XblKey) ? "Not connected" : "Connected", () => { editing = "xbl"; Build(); }));
                 r.Add(new("itch.io games (your itch.io API key)", string.IsNullOrEmpty(s.ItchKey) ? "Not connected" : "Connected", () => { editing = "itch"; Build(); }));
@@ -390,20 +391,20 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));
                 r.Add(new("Lock", "Lock this PC", () => RunPower("rundll32.exe", "user32.dll,LockWorkStation", false)));
-                r.Add(new("Sleep", pendingPower == "sleep" ? "Press A again to confirm" : "Press A twice", () => RunPower("rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0", true, "sleep")));
-                r.Add(new("Restart", pendingPower == "restart" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/r /t 0", true, "restart")));
-                r.Add(new("Shut down", pendingPower == "shutdown" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/s /t 0", true, "shutdown")));
-                r.Add(new("Sign out", pendingPower == "signout" ? "Press A again to confirm" : "Press A twice", () => RunPower("shutdown.exe", "/l", true, "signout")));
+                r.Add(new("Sleep", "", () => Ask("Put the PC to sleep?", "The PC goes to sleep now.", "Yes, sleep", true, () => RunPower("rundll32.exe", "powrprof.dll,SetSuspendState 0,1,0", false))));
+                r.Add(new("Restart", "", () => Ask("Restart the PC?", "Anything not saved will be lost.", "Yes, restart", true, () => RunPower("shutdown.exe", "/r /t 0", false))));
+                r.Add(new("Shut down", "", () => Ask("Shut down the PC?", "Anything not saved will be lost.", "Yes, shut down", true, () => RunPower("shutdown.exe", "/s /t 0", false))));
+                r.Add(new("Sign out", "", () => Ask("Sign out?", "Anything not saved will be lost.", "Yes, sign out", true, () => RunPower("shutdown.exe", "/l", false))));
                 r.Add(Pick("Profile", Profiles.Names.ToArray(), Profiles.Names.IndexOf(Profiles.Active), i => { if (Profiles.Names[i] != Profiles.Active) Profiles.SwitchTo(Profiles.Names[i]); }));
                 r.Add(new("New profile", "Starts completely fresh, then asks for its own Steam sign-in", () => { var n = Profiles.Add(); Profiles.SteamSignIn(); Profiles.SwitchTo(n); }));
-                r.Add(new("Link this profile to the Steam account that is signed in now", Profiles.SteamOf(Profiles.Active) is { } sa ? "Linked: " + sa : "Not linked", () => { var a = Profiles.CurrentSteamAccount(); if (string.IsNullOrEmpty(a)) status.Text = "Sign in to Steam first, tick Remember me, then press this."; else { Profiles.SetSteam(Profiles.Active, a); status.Text = "Linked to Steam account " + a + "."; } Build(); }));
-                if (Profiles.Active != "Main") r.Add(new("Delete this profile", pendingPower == "delprofile" ? "Press A again to confirm" : "Press A twice", () => { if (pendingPower == "delprofile") { var n = Profiles.Active; Profiles.Remove(n); Profiles.SwitchTo("Main"); } else { pendingPower = "delprofile"; Build(); } }));
+                r.Add(new("Link profile to the signed-in Steam account", Profiles.SteamOf(Profiles.Active) is { } sa ? "Linked: " + sa : "Not linked", () => { var a = Profiles.CurrentSteamAccount(); if (string.IsNullOrEmpty(a)) status.Text = "Sign in to Steam first, tick Remember me, then press this."; else { Profiles.SetSteam(Profiles.Active, a); status.Text = "Linked to Steam account " + a + "."; } Build(); }));
+                if (Profiles.Active != "Main") r.Add(new("Delete this profile", "", () => Ask("Delete this profile?", "The profile and its saved settings are removed.", "Yes, delete it", true, () => { var n = Profiles.Active; Profiles.Remove(n); Profiles.SwitchTo("Main"); })));
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
                 r.Add(new("Report a problem", "Saves a log file on your Desktop to send", () => { try { var f = AppLog.SaveReport(s); status.Text = "Saved: " + f + ". Send that file to report the problem."; } catch (Exception ex) { status.Text = "Could not save the log: " + ex.Message; } Build(); }));
                 if (s.DevMode) r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
                 if (s.DevMode) r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
                 r.Add(new("Quit Mega Hub +", "", () => Environment.Exit(0)));
-                r.Add(new("Uninstall...", "", () => { confirmUninstall = true; confirmShell = false; dlgSel = 1; status.Text = ""; Build(); }));
+                r.Add(new("Uninstall...", "", () => Ask("Remove Mega Hub + completely?", "This removes Mega Hub + and everything it saved. Nothing is left behind, and it cannot be undone.", "Yes, remove everything", true, DoUninstall)));
                 break;
         }
         return r;
@@ -552,11 +553,11 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             focusRow?.BringIntoView();   // the chosen row is always in view
         }, Avalonia.Threading.DispatcherPriority.Loaded);
 
-        if (confirmShell || confirmUninstall)
+        if (dlg != null)
         {
-            bool sh = confirmShell;
-            Action yes = sh ? EnableShell : DoUninstall;
-            Action no = () => { confirmShell = false; confirmUninstall = false; Build(); };
+            var d = dlg.Value;
+            Action yes = d.act;
+            Action no = CloseAsk;
             Border Btn(string t, bool on, bool danger, Action a)
             {
                 var b = new Border { MinWidth = 190, Padding = new Thickness(22, 12), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Cursor = new Cursor(StandardCursorType.Hand),
@@ -565,16 +566,16 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 b.PointerPressed += (_, e) => { a(); e.Handled = true; };
                 return b;
             }
-            var dlg = new StackPanel { Spacing = 14, MaxWidth = 620 };
-            dlg.Children.Add(Ui.Text(sh ? "Make Mega Hub + your shell?" : "Remove Mega Hub + completely?", 26, true));
-            var msg = Ui.Text(sh ? "Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself." : "This removes Mega Hub + and everything it saved. Nothing is left behind, and it cannot be undone.", 16, false, sh ? "#E4EFFF" : "#FFB0B0");
-            msg.TextWrapping = TextWrapping.Wrap; dlg.Children.Add(msg);
+            var dlgBox = new StackPanel { Spacing = 14, MaxWidth = 620 };
+            dlgBox.Children.Add(Ui.Text(d.title, 26, true));
+            var msg = Ui.Text(d.msg, 16, false, d.danger ? "#FFB0B0" : "#E4EFFF");
+            msg.TextWrapping = TextWrapping.Wrap; dlgBox.Children.Add(msg);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 8, 0, 0) };
-            btns.Children.Add(Btn(sh ? "Yes, make it my shell" : "Yes, remove everything", dlgSel == 0, !sh, yes));
+            btns.Children.Add(Btn(d.yes, dlgSel == 0, d.danger, () => { dlg = null; yes(); }));
             btns.Children.Add(Btn("Cancel", dlgSel == 1, false, no));
-            dlg.Children.Add(btns);
-            dlg.Children.Add(Ui.Text("Left / Right to choose, A to confirm, B to cancel", 13, false, "#99FFFFFF"));
-            var dim = new Border { Background = Ui.B("#B0050B16"), Child = new Border { Background = Ui.B("#F00C1830"), BorderBrush = Ui.B("#4A6FB5"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(32, 26), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = dlg } };
+            dlgBox.Children.Add(btns);
+            dlgBox.Children.Add(Ui.Text("Left / Right to choose, A to confirm, B to cancel", 13, false, "#99FFFFFF"));
+            var dim = new Border { Background = Ui.B("#B0050B16"), Child = new Border { Background = Ui.B("#F00C1830"), BorderBrush = Ui.B("#4A6FB5"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(32, 26), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = dlgBox } };
             Grid.SetRowSpan(dim, 2);
             Children.Add(dim);
         }
@@ -700,6 +701,9 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         status.Text = "Desktop mode is on. Windows will start normally.";
         Build();
     }
+
+    void Ask(string title, string msg, string yes, bool danger, Action act) { dlg = (title, msg, yes, danger, act); dlgSel = 1; status.Text = ""; Build(); }
+    void CloseAsk() { dlg = null; confirmShell = false; confirmUninstall = false; Build(); }
 
     void EnableShell()
     {
@@ -869,11 +873,11 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     public void OnKey(Key key)
     {
         if (editing != null) { osk?.OnKey(key); return; }
-        if (confirmShell || confirmUninstall)
+        if (dlg != null)
         {
             if (key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down) { dlgSel = 1 - dlgSel; Build(); }
-            else if (key == Key.Escape) { confirmShell = false; confirmUninstall = false; Build(); }
-            else if (key == Key.Enter || key == Key.Space) { if (dlgSel == 0) { if (confirmShell) EnableShell(); else DoUninstall(); } else { confirmShell = false; confirmUninstall = false; Build(); } }
+            else if (key == Key.Escape) CloseAsk();
+            else if (key == Key.Enter || key == Key.Space) { if (dlgSel == 0) { var a = dlg.Value.act; dlg = null; a(); } else CloseAsk(); }
             return;
         }
         if (browsing)
@@ -900,9 +904,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         }
         if (key == Key.Escape)
         {
-            if (confirmShell) { confirmShell = false; Build(); }
-            else if (confirmUninstall) { confirmUninstall = false; Build(); }
-            else if (inRight) { inRight = false; Build(); }
+            if (inRight) { inRight = false; Build(); }
             else back();
             return;
         }
