@@ -111,9 +111,32 @@ internal static class GameRowStyle
 
     public static bool SoftEdges;
 
+    // average colour of the top or bottom rows of a picture (for the borders)
+    static Color Edge(Avalonia.Media.Imaging.Bitmap b, bool top)
+    {
+        var fallback = Color.Parse("#0B1830");
+        try
+        {
+            var f = b.Format;
+            if (f == null || (f.Value != Avalonia.Platform.PixelFormats.Bgra8888 && f.Value != Avalonia.Platform.PixelFormats.Rgba8888)) return fallback;
+            bool bgra = f.Value == Avalonia.Platform.PixelFormats.Bgra8888;
+            int w = b.PixelSize.Width, h = b.PixelSize.Height, rows = Math.Min(6, h), stride = w * 4;
+            var buf = new byte[stride * rows];
+            var gh = System.Runtime.InteropServices.GCHandle.Alloc(buf, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { b.CopyPixels(new Avalonia.PixelRect(0, top ? 0 : h - rows, w, rows), gh.AddrOfPinnedObject(), buf.Length, stride); }
+            finally { gh.Free(); }
+            long r = 0, g = 0, bl = 0; int n = 0;
+            for (int i = 0; i + 3 < buf.Length; i += 32) { if (bgra) { bl += buf[i]; g += buf[i + 1]; r += buf[i + 2]; } else { r += buf[i]; g += buf[i + 1]; bl += buf[i + 2]; } n++; }
+            if (n == 0) return fallback;
+            return Color.FromRgb((byte)(r / n), (byte)(g / n), (byte)(bl / n));
+        }
+        catch { return fallback; }
+    }
+
     // one picture layer that can show the whole picture (soft edges) or fill the screen
     public sealed class Wall : Grid
     {
+        readonly Border bars = new();
         readonly Border outer = new();
         readonly Border inner = new();
         readonly Image img = new();
@@ -127,6 +150,7 @@ internal static class GameRowStyle
             RenderOptions.SetBitmapInterpolationMode(img, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
             inner.Child = img;
             outer.Child = inner;
+            Children.Add(bars);
             Children.Add(bg);
             Children.Add(outer);
         }
@@ -135,6 +159,7 @@ internal static class GameRowStyle
         {
             img.Source = bmp;
             bg.Source = null;
+            bars.Background = null;
             if (fit == 1)
             {
                 Margin = new Thickness(0);
@@ -147,6 +172,13 @@ internal static class GameRowStyle
                 outer.OpacityMask = close ? null : FadeY(0.06); inner.OpacityMask = null;
                 outer.OpacityMask = null; inner.OpacityMask = null;
                 outer.VerticalAlignment = VerticalAlignment.Stretch; outer.MaxHeight = double.PositiveInfinity;
+                if (!close && !SoftEdges && bmp != null)
+                {
+                    // whole picture, borders in the picture's own edge colours; the picture sits at the top so the logo and badge fit in the bottom border
+                    outer.VerticalAlignment = VerticalAlignment.Top;
+                    var top = Edge(bmp, true); var bot = Edge(bmp, false);
+                    bars.Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = { new GradientStop(top, 0), new GradientStop(bot, 0.5), new GradientStop(bot, 1) } };
+                }
             }
             else
             {
