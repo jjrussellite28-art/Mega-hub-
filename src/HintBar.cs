@@ -65,45 +65,76 @@ public class HintBar : Border
         _ => pad,
     };
 
+    // one look for every button in the bar: the pack's own pictures only when it has ALL of them, otherwise every button is drawn the same way
     void Render()
     {
         lastPad = padConnected();
         lastKind = padKind();
         lastPreset = preset?.Invoke() ?? "";
         items.Children.Clear();
+        bool usePics = lastPreset != "" && hints.Length > 0 && hints.All(h => PadIcons.Role(lastPreset, h.pad, false, true) != null);
         foreach (var h in hints)
         {
-            // the real button picture when the pack has one for this controller
-            var pic = lastPreset == "" ? null : PadIcons.Role(lastPreset, h.pad, pressedRole == h.pad);
-            // otherwise a drawn badge (Xbox style by default): A = select, B = back
-            var g = Glyph(h.pad);
-            var xbox = lastKind == "Xbox" || !lastPad;
-            var badge = new Border
+            Control badgeOrPic;
+            if (usePics)
             {
-                Background = Ui.B(xbox && h.pad == "A" ? "#2FB457" : xbox && h.pad == "B" ? "#D9453F" : xbox && h.pad == "Y" ? "#E6C229" : "#FFFFFF"),
-                CornerRadius = new CornerRadius(g.Length == 1 ? 14 : 8),
-                MinWidth = 28, Height = 28, Padding = new Thickness(7, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = Ui.Text(g, 13, true, xbox && (h.pad == "A" || h.pad == "B") ? "#FFFFFF" : "#111111"),
-            };
-            var label = Ui.Text(h.what, 17, true, "#FFFFFFFF");
-            label.Margin = new Thickness(8, 0, 0, 0);
-            Control badgeOrPic = badge;
-            if (pic != null)
-            {
-                var im = new Image { Source = pic, Width = 46, Height = 46, VerticalAlignment = VerticalAlignment.Center };
+                var im = new Image { Source = PadIcons.Role(lastPreset, h.pad, pressedRole == h.pad, true) ?? PadIcons.Role(lastPreset, h.pad, false, true), Width = 46, Height = 46, VerticalAlignment = VerticalAlignment.Center };
                 RenderOptions.SetBitmapInterpolationMode(im, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
                 badgeOrPic = im;
             }
+            else badgeOrPic = Drawn(h.pad, h.key, pressedRole == h.pad);
+            var label = Ui.Text(h.what, 17, true, "#FFFFFFFF");
+            label.Margin = new Thickness(8, 0, 0, 0);
             var item = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 18, 0), Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand) };
             item.Children.Add(badgeOrPic);
             item.Children.Add(label);
-            if (h.pad == "A" || h.pad == "B" || h.pad == "Y" || h.pad == "≡" || h.pad == "LB" || h.pad == "RB")
+            if (h.pad == "A" || h.pad == "B" || h.pad == "Y" || h.pad == "X" || h.pad == "≡" || h.pad == "LB" || h.pad == "RB")
             {
                 var key = h.pad == "A" ? Avalonia.Input.Key.Enter : h.pad == "B" ? Avalonia.Input.Key.Escape : h.pad == "Y" ? Avalonia.Input.Key.Y : h.pad == "X" ? Avalonia.Input.Key.X : h.pad == "LB" ? Avalonia.Input.Key.PageUp : h.pad == "RB" ? Avalonia.Input.Key.PageDown : Avalonia.Input.Key.S;
                 item.PointerPressed += (_, _) => press?.Invoke(key);
             }
             items.Children.Add(item);
         }
+    }
+
+    // a drawn button: coloured glowing circles for a pad (Xbox colours, PlayStation symbols, Nintendo letters), key caps with no pad; goes dark while pressed
+    Control Drawn(string role, string keyName, bool pressed)
+    {
+        string face, text, glow = "", glyph = Glyph(role);
+        bool round = role is "A" or "B" or "X" or "Y";
+        if (!lastPad)
+        {
+            glyph = keyName switch { "PageUp" => "PgUp", "PageDown" => "PgDn", "Escape" => "Esc", _ => keyName };
+            face = "#2B3342"; text = "#FFFFFF"; round = false;
+        }
+        else if (lastKind == "PlayStation")
+        {
+            glyph = role switch { "A" => "✕", "B" => "○", "X" => "□", "Y" => "△", "LB" => "L1", "RB" => "R1", "≡" => "Options", _ => role };
+            face = "#2B2F3A";
+            text = role switch { "A" => "#6EA8FF", "B" => "#FF6B6B", "X" => "#FF8FCB", "Y" => "#5CE0A0", _ => "#FFFFFF" };
+            if (round) glow = text;
+        }
+        else if (lastKind == "Switch")
+        {
+            glyph = role == "≡" ? "+" : role;
+            face = round ? "#E8E8E8" : "#3A3F4B"; text = round ? "#111111" : "#FFFFFF";
+        }
+        else   // Xbox colours (also the default)
+        {
+            face = role switch { "A" => "#2FB457", "B" => "#D9453F", "X" => "#2F6FE0", "Y" => "#E6C229", _ => "#3A3F4B" };
+            text = role == "Y" ? "#111111" : "#FFFFFF";
+            if (round) glow = face;
+        }
+        if (pressed) { face = "#15181F"; glow = ""; }
+        var b = new Border
+        {
+            Background = Ui.B(face), CornerRadius = new CornerRadius(round ? 15 : 8),
+            MinWidth = round ? 30 : 34, Height = 30, Padding = new Thickness(round ? 0 : 8, 0),
+            BorderBrush = Ui.B(round ? "#00000000" : "#66FFFFFF"), BorderThickness = new Thickness(round ? 0 : 1),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock { Text = glyph, FontSize = round ? 16 : 13, FontWeight = FontWeight.Bold, Foreground = Ui.B(text), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+        };
+        if (glow != "") b.BoxShadow = BoxShadows.Parse("0 0 10 1 " + glow.Replace("#", "#88"));
+        return b;
     }
 }

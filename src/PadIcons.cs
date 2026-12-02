@@ -71,7 +71,7 @@ public static class PadIcons
     static readonly Dictionary<string, Bitmap?> cache = new();
 
     // picture for a role (A = select, B = back, Y = later, ≡ = settings) on a preset; null = none in the pack
-    public static Bitmap? Role(string preset, string role, bool pressed)
+    public static Bitmap? Role(string preset, string role, bool pressed, bool ownOnly = false)
     {
         if (!RoleFiles.TryGetValue(role, out var files)) return null;
         foreach (var f in files)
@@ -88,6 +88,7 @@ public static class PadIcons
             cache[key] = bm;
             if (bm != null) return bm;
         }
+        if (ownOnly) return null;
         // not in this controller's set: the plain glossy one made for gaps (Back, Start, stick clicks)
         foreach (var f in files)
         {
