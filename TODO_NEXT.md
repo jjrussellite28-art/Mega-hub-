@@ -1,4 +1,5 @@
 # Next up (ordered). When one is done or talked about, it is moved out and the list moves up. Start from item 1 every time.
+0. (user 2026-12-02) Home like Couch Hub (note 116): Favorites first, top tabs with LB/RB, game logos, blue notification bell with sound. Then the list below.
 
 1. NEXT PROJECT (user 2026-12-02): screen picker + a proper shell mode so the user can run Mega Hub + on the main TV for daily testing (notes 98, 103b): pick which screen it uses, name/identify screens, everything stays on that screen, safe way out, correct sign-in/start-up. Picture first.
 1b. BUGS:  after the test round: game does not start (note 97), three-monitor shell mode (note 98, 103b: pick one screen, everything stays on it, shell mode locked with emergency exit only), tabs must work the same everywhere (note 93), Guide bar dim window not full screen (note 95), settings message/prompt layout (note 96). Test round: points 8 to 12 still to test (points 2-7 done; feedback notes 91-98)..

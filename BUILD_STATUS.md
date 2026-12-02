@@ -434,5 +434,5 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Devices chip in banner (tested on PC: laptop %, wired keyboard, wired mouse show on hover; controller not tested - none plugged in)
 - Banner shows only symbols (laptop, controller, keyboard, mouse). Hover (or A when focused with the controller) opens a list: laptop %, controller bars, keyboard/mouse wired or Bluetooth. Bluetooth battery shows "unavailable" (Windows rarely reports it). Device names are generic for now.
 
-## Games wallpaper + focus (built, untested)
+## Games wallpaper + focus (tested on PC: works)
 - Game picture now fills the whole screen by default. After ~3 s on one game the other covers fade away and only that game's picture and cover stay (PS5 style); any key or mouse move brings the row back.
