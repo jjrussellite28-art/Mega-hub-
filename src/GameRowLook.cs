@@ -251,7 +251,13 @@ public class GameRowLook : LookBase, ITopAware
     void ResizeCards()
     {
         cardW = Math.Clamp(Bounds.Width > 0 ? Bounds.Width * 0.115 : 150, 110, 230);
-        foreach (var c in cards) { c.Width = cardW; c.Height = cardW * 1.5; }
+        for (int i = 0; i < cards.Count; i++)
+        {
+            // the cover shape follows Settings › Tile shape (the default Slim keeps the look you already have)
+            double ratio = 1.5;
+            if (S.Shape != TileShape.Slim && i < Games.Length) { var (tw, th) = Ui.Size(S.Shape, Games[i]); if (tw > 0) ratio = th / tw; }
+            cards[i].Width = cardW; cards[i].Height = cardW * ratio;
+        }
         row.Margin = new Thickness(26, 26, 26, 30);
     }
 
