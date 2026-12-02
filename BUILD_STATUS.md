@@ -406,3 +406,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## One copy only (tested on the PC: second start opened no extra window)
 - Starting Mega Hub + a second time now brings the first window forward instead of opening another (waits 4 s so an update restart still works). Test: open it from the desktop icon while it runs; update via Settings still restarts fine.
+
+## Game page: Quit game + Playing + small-window fix (built, untested)
+- "Quit game" button appears next to Play only while the game runs (closes it, saves to cloud); "Playing <game>" message shows once it is running; Last played refreshes the next time the page opens.
+- The text area on the game page scrolls, so the info panel no longer covers the cover and store badge in a small window.
