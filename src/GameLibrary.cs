@@ -349,9 +349,23 @@ public static class GameLibrary
         var root = Norm(g.Folder);
         foreach (var p in Process.GetProcesses())
         {
-            try { var f = p.MainModule?.FileName; if (f != null && Norm(f).StartsWith(root, StringComparison.OrdinalIgnoreCase)) res.Add(p); } catch { }
+            try { var f = ImagePath(p); if (f != null && Norm(f).StartsWith(root, StringComparison.OrdinalIgnoreCase)) res.Add(p); } catch { }
         }
         return res;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    static extern bool QueryFullProcessImageName(IntPtr h, int flags, System.Text.StringBuilder name, ref int size);
+
+    // the program's file, also for games that run as administrator (Process.MainModule is refused for those)
+    static string? ImagePath(Process p)
+    {
+        var h = OpenProcess(0x1000, false, p.Id);   // query limited information
+        if (h == IntPtr.Zero) return null;
+        try { var sb = new System.Text.StringBuilder(1024); int n = sb.Capacity; return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString() : null; }
+        finally { CloseHandle(h); }
     }
 
     public static bool IsRunning(Game g) => RunningProcesses(g).Count > 0;
@@ -366,7 +380,7 @@ public static class GameLibrary
         foreach (var p in RunningProcesses(g)) { try { p.Kill(true); } catch { } }
         await Task.Delay(800);
         bool gone = RunningProcesses(g).Count == 0;
-        if (!gone) { step("Could not close it. Close it yourself."); return false; }
+        if (!gone) { step("Could not close it. If it runs as administrator, close it yourself."); return false; }
         if (g.Source == null || g.Source == "Steam" || g.Source == "Epic Games")
         {
             // the store sends the save to its cloud right after the game closes
