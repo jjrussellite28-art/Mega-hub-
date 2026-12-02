@@ -196,7 +196,6 @@ public class GameRowLook : LookBase, ITopAware
 
         BuildCards();
         reveal = new GameRowReveal(PaintSelection, PaintBackdrop);
-        WideArt.Prefetch(GameLibrary.Games, () => reveal?.Repaint());   // sharp 16:9 pictures that fill the screen, fetched once
         AttachedToVisualTree += (_, _) =>
         {
             if (Games.Length > 0) reveal.Select(Games[Sel], true); else PaintSelection(null);
