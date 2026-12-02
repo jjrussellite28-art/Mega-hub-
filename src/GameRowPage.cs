@@ -103,8 +103,9 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         copy.Children.Add(Panel(settingsPanel));
         copy.Children.Add(Panel(infoPanel));
         copy.Children.Add(notice);
-        Grid.SetRow(copy, 2);
-        page.Children.Add(copy);
+        var copyScroll = new ScrollViewer { Content = copy, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, VerticalAlignment = VerticalAlignment.Center };
+        Grid.SetRow(copyScroll, 2);
+        page.Children.Add(copyScroll);
 
         // bottom: cover + source
         var dock = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Bottom };
