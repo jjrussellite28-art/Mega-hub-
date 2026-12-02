@@ -27,7 +27,7 @@ internal static class GameRowStyle
 
     // landscape picture for the background: SteamGridDB, then Steam's own hero, then IGDB; null = none
     public static string CustomWall(Game g) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "custom", FileKey(g) + ".jpg");
-    public static string? WallPath(Game g) => (File.Exists(CustomWall(g)) ? CustomWall(g) : null) ?? g.HeroPath ?? Sgdb.ArtPath(g) ?? Igdb.ArtPath(g) ?? WideArt.Existing(g);   // the game's own art, whole picture with black borders; screenshots only as a last resort
+    public static string? WallPath(Game g) => (File.Exists(CustomWall(g)) ? CustomWall(g) : null) ?? Igdb.WidePath(g) ?? g.HeroPath ?? Sgdb.ArtPath(g) ?? Igdb.ArtPath(g) ?? WideArt.Existing(g);   // the game's own art, whole picture with black borders; screenshots only as a last resort
 
     static RadialGradientBrush Radial(double x, double y, double r, string color) => new()
     {

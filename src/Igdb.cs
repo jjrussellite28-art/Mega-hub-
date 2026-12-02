@@ -154,9 +154,49 @@ public static class Igdb
         catch (Exception e) { AppLog.Write("igdb service: " + e.Message); return null; }
     }
 
+    // a true 16:9 piece of key art (the biggest size IGDB has), used to fill the whole screen
+    static string WideDir { get { var d = Path.Combine(Dir, "wide16"); Directory.CreateDirectory(d); return d; } }
+    public static string? WidePath(Game g)
+    {
+        try { var f = Path.Combine(WideDir, Key(g) + ".jpg"); return File.Exists(f) ? f : null; } catch { return null; }
+    }
+
+    static async Task WideAsync(Game g)
+    {
+        try
+        {
+            var file = Path.Combine(WideDir, Key(g) + ".jpg"); var none = file + ".none";
+            if (File.Exists(file) || (File.Exists(none) && DateTime.UtcNow - File.GetLastWriteTimeUtc(none) < TimeSpan.FromDays(14))) return;
+            var tk = await Token();
+            var name = g.Title.Replace("\u2122", "").Replace("\u00AE", "").Replace("\"", "");
+            var body = "search \"" + name + "\"; fields artworks.image_id,artworks.width,artworks.height; limit 1;";
+            using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.igdb.com/v4/games") { Content = new StringContent(body, Encoding.UTF8, "text/plain") };
+            req.Headers.Add("Client-ID", st!.IgdbId!.Trim());
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tk);
+            using var resp = await http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode) return;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            string? best = null; double bestScore = 1e9;
+            if (doc.RootElement.GetArrayLength() > 0 && doc.RootElement[0].TryGetProperty("artworks", out var aw))
+                foreach (var a in aw.EnumerateArray())
+                {
+                    if (!a.TryGetProperty("width", out var w) || !a.TryGetProperty("height", out var h) || h.GetInt32() == 0) continue;
+                    double ar = (double)w.GetInt32() / h.GetInt32();
+                    if (ar < 1.65 || ar > 1.9) continue;   // only real 16:9 pictures
+                    double score = Math.Abs(ar - 16.0 / 9) * 1000 - w.GetInt32() / 100.0;
+                    if (score < bestScore) { bestScore = score; best = a.GetProperty("image_id").GetString(); }
+                }
+            if (best == null) { await File.WriteAllTextAsync(none, "none"); return; }
+            var bytes = await http.GetByteArrayAsync("https://images.igdb.com/igdb/image/upload/t_original/" + best + ".jpg");
+            if (bytes.Length > 20000) await File.WriteAllBytesAsync(file, bytes);
+        }
+        catch (Exception e) { AppLog.Write("igdb wide: " + e.Message); }
+    }
+
     // fetch art for every game in the background, one at a time
     public static async Task PrefetchAsync(IEnumerable<Game> games)
     {
+        if (Configured) foreach (var g in games.ToList()) { await WideAsync(g); await Task.Delay(300); }
         foreach (var g in games.ToList())
         {
             if (ArtPath(g) != null) continue;
