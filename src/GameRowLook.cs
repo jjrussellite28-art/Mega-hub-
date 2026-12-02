@@ -160,7 +160,14 @@ public class GameRowLook : LookBase, ITopAware
         bt.Tick += (_, _) => { if (!focusMode && Games.Length > 0 && !GameRowStyle.HeaderActive && (DateTime.UtcNow - lastMove).TotalSeconds >= 3) SetFocus(true); };
         AttachedToVisualTree += (_, _) => { lastMove = DateTime.UtcNow; bt.Start(); };
         DetachedFromVisualTree += (_, _) => bt.Stop();
-        PointerMoved += (_, e) => { if (focusMode) SetFocus(false); lastMove = DateTime.UtcNow; if (e.GetPosition(this).Y < 90) showBanner?.Invoke(); };   // the mouse at the top edge shows it too
+        Point lastPt = default;
+        PointerMoved += (_, e) =>
+        {
+            var pt = e.GetPosition(this);
+            if (Math.Abs(pt.X - lastPt.X) + Math.Abs(pt.Y - lastPt.Y) < 40) return;   // tiny mouse jitter must not bring the covers back
+            lastPt = pt;
+            if (focusMode) SetFocus(false); lastMove = DateTime.UtcNow; if (pt.Y < 90) showBanner?.Invoke();
+        };   // the mouse at the top edge shows it too
 
         // the row of covers
         var lib = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
