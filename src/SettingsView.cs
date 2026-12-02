@@ -147,6 +147,8 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     bool confirmUninstall;
     bool confirmShell;
     (string title, string msg, string yes, bool danger, Action act)? dlg;   // the one popup used for every "are you sure"
+    readonly List<Border> rowBoxes = new();   // the row boxes, so moving up/down only changes the highlight (no rebuild = no flicker)
+    void Mark(int i, bool on) { if (i >= 0 && i < rowBoxes.Count) { rowBoxes[i].Background = Ui.B(on ? "#552A4A86" : "#00000000"); rowBoxes[i].BorderBrush = Ui.B(on ? "#69B8FF" : "#00000000"); } }
     int dlgSel = 1;   // popup: 0 = Yes, 1 = Cancel (Cancel is the safe default)
     // a pop-up list of choices (like Mode in CouchHUD): up/down, A to pick, B to close
     (string title, string[] names, int cur, Action<int> set)? picker;
@@ -463,6 +465,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         rows = RowsFor(cat, notes);
         ri = Math.Clamp(ri, 0, Math.Max(rows.Count - 1, 0));
         Border? selRow = null;
+        rowBoxes.Clear();
         var right = new StackPanel();
         // the section title stays put at the top; only the rows scroll (so a short window never cuts the title off)
         var pageHead = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
@@ -506,6 +509,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Child = g,
             };
             if (f) selRow = rb;
+            rowBoxes.Add(rb);
             rb.PointerPressed += (_, _) => { inRight = true; ri = idx; row.Act?.Invoke(); if (row.Act == null) Build(); };
             if (grp.Children.Count > 0) grp.Children.Add(new Border { Height = 1, Background = Ui.B("#22FFFFFF"), Margin = new Thickness(22, 0, 0, 0) });
             grp.Children.Add(rb);
@@ -922,8 +926,14 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             Build();
             return;
         }
-        if (key == Key.Up && ri > 0) ri--;
-        else if (key == Key.Down && ri < rows.Count - 1) ri++;
+        if ((key == Key.Up && ri > 0) || (key == Key.Down && ri < rows.Count - 1))
+        {
+            // just move the highlight; the list itself is not rebuilt, so nothing flickers or jumps
+            int old = ri; ri += key == Key.Up ? -1 : 1;
+            if (rowBoxes.Count == rows.Count) { Mark(old, false); Mark(ri, true); rowBoxes[ri].BringIntoView(); return; }
+            Build(); return;
+        }
+        else if (key == Key.Up || key == Key.Down) return;
         else if (key == Key.Left) inRight = false;
         else if (key == Key.Enter || key == Key.Space) { rows[ri].Act?.Invoke(); return; }
         else return;

@@ -387,3 +387,7 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 
 ## Settings on a small window (2026-12-02) - built, UNTESTED
 - The section title and its grey help line stay fixed at the top of the right card; only the rows scroll (screenshot showed the title cut off in a short window). Messages stay fixed at the bottom.
+
+## Flicker + lost controller fixes (2026-12-02) - built, UNTESTED
+- Settings: moving Up/Down in a list only moves the highlight now (the whole screen is no longer rebuilt on every press), so no flicker and no jump. (Changing section or pressing a row still rebuilds.)
+- Controller on the banner: pressing Up shows the hidden banner at once (it fades in, and out) and only a banner that is really on screen can take the controller; a leftover banner from an old screen can no longer swallow Up. Test: on Games and on Home, press Up: you must always see where the controller is.

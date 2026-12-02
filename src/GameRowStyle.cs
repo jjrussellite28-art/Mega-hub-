@@ -215,8 +215,12 @@ internal static class GameRowStyle
     }
 
     // Controller and keyboard: Up from the top row enters the header, Left/Right move along it, A/Enter opens, Down or B leaves.
+    // a screen that hides its banner registers how to show it, so the controller is never sent to a banner you cannot see
+    public static Action? ShowHeaderNow;
     public static bool HeaderKey(Avalonia.Input.Key k, object? content)
     {
+        // a leftover banner from a screen that is gone must never take the controller
+        if (logoBtn == null || Avalonia.VisualTree.VisualExtensions.GetVisualRoot(logoBtn) == null) { headerFocus = -1; return false; }
         if (headerFocus >= 0)
         {
             var items = HeaderItems();
@@ -228,14 +232,14 @@ internal static class GameRowStyle
             PaintHeader();
             return true;
         }
-        if (k == Avalonia.Input.Key.Up && logoBtn != null && content is ITopAware t && t.AtTop) { headerFocus = 0; PaintHeader(); return true; }
+        if (k == Avalonia.Input.Key.Up && logoBtn != null && content is ITopAware t && t.AtTop) { headerFocus = 0; ShowHeaderNow?.Invoke(); PaintHeader(); return true; }
         return false;
     }
 
     // The top banner: logo (Home), name, green plus (Tabs), then mode pill and whatever the screen puts on the right.
     public static Control Header(bool coupled, Control? right, Action? logo = null)
     {
-        headerFocus = -1; extras.Clear();
+        headerFocus = -1; extras.Clear(); ShowHeaderNow = null;
         var bar = new Border
         {
             CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1.5), BorderBrush = Ui.B("#668BC4FF"),

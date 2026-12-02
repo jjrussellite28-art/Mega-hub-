@@ -83,9 +83,11 @@ public class GameRowLook : LookBase, ITopAware
         page.Children.Add(header);
         // the blue banner stays hidden (full screen look) until LB is pressed; it hides again after 10 seconds
         DateTime shownUntil = DateTime.MinValue;
+        header.Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(220) } };   // fades in and out instead of jumping
         void Banner(bool on) { header.Opacity = on ? 1 : 0; header.IsHitTestVisible = on; }
         Banner(S.BannerAlways);
         showBanner = () => { shownUntil = DateTime.UtcNow.AddSeconds(10); Banner(true); };
+        GameRowStyle.ShowHeaderNow = showBanner;
         var bt = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         bt.Tick += (_, _) =>
         {
