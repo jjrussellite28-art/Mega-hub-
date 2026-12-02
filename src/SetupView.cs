@@ -90,7 +90,7 @@ public class SetupView : Grid, IKeyHandler
         var st = steps[step];
         if (sel >= st.Cards.Count) sel = 0;
 
-        var col = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(40, 60, 40, 90) };
+        var col = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(40, 50, 40, 120) };
 
         // step dots
         var dots = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 22) };
@@ -125,7 +125,7 @@ public class SetupView : Grid, IKeyHandler
         later.HorizontalAlignment = HorizontalAlignment.Center;
         later.Margin = new Thickness(0, 34, 0, 0);
         col.Children.Add(later);
-        Children.Add(col);
+        Children.Add(new ScrollViewer { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = col });
 
         var clock = Ui.Clock(); clock.FontSize = 22;
         clock.HorizontalAlignment = HorizontalAlignment.Right; clock.VerticalAlignment = VerticalAlignment.Top;
@@ -167,6 +167,7 @@ public class SetupView : Grid, IKeyHandler
         }
         var name = Ui.Text(c.Title, st.Small ? 26 : 32, true);
         name.Margin = new Thickness(0, 14, 0, 2);
+        name.TextWrapping = TextWrapping.Wrap;
         inner.Children.Add(name);
         inner.Children.Add(Ui.Text(st.Small ? c.Sub : c.Sub.ToUpperInvariant(), 16, true, on ? "#FFFFFF" : "#46D2FF"));
         foreach (var b in c.Bullets)
