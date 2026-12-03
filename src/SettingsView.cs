@@ -114,8 +114,9 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 res.Add(new Row("Streaming server (Sunshine)", RemotePlay.StatusText(), () => Ask("Streaming server", "Sunshine is the free streaming server (GPL-3.0, by LizardByte). Press the button to download the newest version from its official page and install or update it. Windows will ask you to press Yes.", RemotePlay.Installed ? "Update Sunshine" : "Install Sunshine", false, async () => { status.Text = "Getting Sunshine..."; var m = await RemotePlay.InstallOrUpdate(); status.Text = m; })));
                 res.Add(new Row("Pair a streaming device", "Opens the PIN page on this PC", () => { if (!RemotePlay.Installed) { status.Text = "Install the streaming server first."; return; } RemotePlay.OpenPairPage(); }));
                 Head("NEW HERE?");
-                res.Add(new Row("HOW TO ADD THIS  (step by step)", "Tap to read", () => Ask("How to play your PC on your phone",
-                    "1. On this PC press Install Sunshine above and press Yes when Windows asks. The first time, Sunshine's page asks you to make its own username and password. Make them yourself.\n\n2. On your phone get the Moonlight app (Mega Mobile when it has it built in, or the official Moonlight from Google Play, the App Store or moonlight-stream.org).\n\n3. Open it on the same Wi-Fi and pick this PC. It shows a PIN.\n\n4. Here press Pair a streaming device and type the PIN in the page that opens.\n\n5. Pick Desktop or a game on your phone and play.", "Got it", false, () => { })));
+                res.Add(new Row("HOW TO ADD THIS  (step by step)", "Tap to read", () => Info("How to play your PC on your phone",
+                    "1. On this PC press Install Sunshine above and press Yes when Windows asks. The first time, Sunshine's page asks you to make its own username and password. Make them yourself.\n\n2. On your phone scan the code below. It downloads Mega Mobile, which has Moonlight built in. Nothing else to install.\n\n3. Open it on the same Wi-Fi and pick this PC. It shows a PIN.\n\n4. Here press Pair a streaming device and type the PIN in the page that opens.\n\n5. Pick Desktop or a game on your phone and play."
+                    , "https://github.com/jjrussellite28-art/Mega-Mobile/releases/download/Moonlight-Test/MegaMobile-MoonlightTest.apk")));
                 break;
             case 7:
                 Head("CONNECTIONS");
@@ -616,14 +617,28 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             }
             var dlgBox = new StackPanel { Spacing = 14, MaxWidth = 620 };
             dlgBox.Children.Add(Ui.Text(d.title, 26, true));
+            if (dlgQr != null)
+            {
+                try
+                {
+                    var png = new QRCoder.PngByteQRCode(new QRCoder.QRCodeGenerator().CreateQrCode(dlgQr, QRCoder.QRCodeGenerator.ECCLevel.M)).GetGraphic(10);
+                    var qr = new Image { Source = new Avalonia.Media.Imaging.Bitmap(new System.IO.MemoryStream(png)), Width = 230, Height = 230, HorizontalAlignment = HorizontalAlignment.Center };
+                    dlgBox.Children.Add(new Border { Background = Brushes.White, Padding = new Thickness(10), CornerRadius = new CornerRadius(10), HorizontalAlignment = HorizontalAlignment.Center, Child = qr });
+                }
+                catch (Exception ex) { AppLog.Write("qr: " + ex.Message); }
+            }
             if (dlgBig != null) { var big = Ui.Text(dlgBig, 72, true, "#69B8FF"); big.HorizontalAlignment = HorizontalAlignment.Center; dlgBox.Children.Add(big); }
             var msg = Ui.Text(d.msg, 16, false, d.danger ? "#FFB0B0" : "#E4EFFF");
             msg.TextWrapping = TextWrapping.Wrap; dlgBox.Children.Add(msg);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 8, 0, 0) };
-            btns.Children.Add(Btn(d.yes, dlgSel == 0, d.danger, () => { dlg = null; yes(); }));
-            btns.Children.Add(Btn(dlgNo ?? "Cancel", dlgSel == 1, false, no));
+            if (dlgInfo) btns.Children.Add(Btn("Back", true, false, no));
+            else
+            {
+                btns.Children.Add(Btn(d.yes, dlgSel == 0, d.danger, () => { dlg = null; dlgBig = null; dlgNo = null; yes(); Build(); }));
+                btns.Children.Add(Btn(dlgNo ?? "Cancel", dlgSel == 1, false, no));
+            }
             dlgBox.Children.Add(btns);
-            dlgBox.Children.Add(Ui.Text("Left / Right to choose, A to confirm, B to cancel", 13, false, "#99FFFFFF"));
+            dlgBox.Children.Add(Ui.Text(dlgInfo ? "A or B to go back" : "Left / Right to choose, A to confirm, B to cancel", 13, false, "#99FFFFFF"));
             var dim = new Border { Background = Ui.B("#B0050B16"), Child = new Border { Background = Ui.B("#F00C1830"), BorderBrush = Ui.B("#4A6FB5"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(32, 26), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = dlgBox } };
             Grid.SetRowSpan(dim, 2);
             Children.Add(dim);
@@ -752,14 +767,16 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     }
 
     string? dlgBig, dlgNo;   // optional big text and own "Cancel" label for the popup
-    void Ask(string title, string msg, string yes, bool danger, Action act) { dlg = (title, msg, yes, danger, act); dlgSel = 1; dlgBig = null; dlgNo = null; status.Text = ""; Build(); }
+    string? dlgQr; bool dlgInfo;
+    void Info(string title, string msg, string? qrUrl = null) { dlg = (title, msg, "Back", false, () => { }); dlgInfo = true; dlgQr = qrUrl; dlgSel = 0; dlgBig = null; dlgNo = null; status.Text = ""; Build(); }
+    void Ask(string title, string msg, string yes, bool danger, Action act) { dlg = (title, msg, yes, danger, act); dlgSel = danger ? 1 : 0; dlgInfo = false; dlgQr = null; dlgBig = null; dlgNo = null; status.Text = ""; Build(); }
     // the phone code in a pop-up of its own: big code, New code, Close
     void ShowCode()
     {
         Ask("Pair a phone", "Type this code in the Mega Mobile app, then press Connect.\n\nThis PC: " + PhoneLink.Address() + "  (only needed if the app can't find the PC by itself)", "New code", false, () => { PhoneLink.Regenerate(); ShowCode(); });
         dlgBig = PhoneLink.PrettyCode; dlgNo = "Close"; Build();
     }
-    void CloseAsk() { dlg = null; dlgBig = null; dlgNo = null; confirmShell = false; confirmUninstall = false; Build(); }
+    void CloseAsk() { dlg = null; dlgBig = null; dlgNo = null; dlgInfo = false; dlgQr = null; confirmShell = false; confirmUninstall = false; Build(); }
 
     void EnableShell()
     {
@@ -931,9 +948,10 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         if (editing != null) { osk?.OnKey(key); return; }
         if (dlg != null)
         {
+            if (dlgInfo) { if (key == Key.Enter || key == Key.Space || key == Key.Escape) CloseAsk(); return; }
             if (key == Key.Left || key == Key.Right || key == Key.Up || key == Key.Down) { dlgSel = 1 - dlgSel; Build(); }
             else if (key == Key.Escape) CloseAsk();
-            else if (key == Key.Enter || key == Key.Space) { if (dlgSel == 0) { var a = dlg.Value.act; dlg = null; a(); } else CloseAsk(); }
+            else if (key == Key.Enter || key == Key.Space) { if (dlgSel == 0) { var a = dlg.Value.act; dlg = null; dlgBig = null; dlgNo = null; a(); Build(); } else CloseAsk(); }
             return;
         }
         if (browsing)

@@ -60,11 +60,14 @@ public static class RemotePlay
             using var doc = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/" + Repo + "/releases/latest"));
             var tag = doc.RootElement.GetProperty("tag_name").GetString() ?? "";
             string? url = null, name = null;
+            // Sunshine now ships a Windows .msi installer (it used to be an .exe); pick the one for this PC
+            string arch = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "ARM64" : "AMD64";
             foreach (var a in doc.RootElement.GetProperty("assets").EnumerateArray())
             {
                 var n = a.GetProperty("name").GetString() ?? "";
-                if (n.Contains("windows", StringComparison.OrdinalIgnoreCase) && n.Contains("installer", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                { url = a.GetProperty("browser_download_url").GetString(); name = n; break; }
+                if (n.Contains("windows", StringComparison.OrdinalIgnoreCase) && n.Contains(arch, StringComparison.OrdinalIgnoreCase) && n.Contains("installer", StringComparison.OrdinalIgnoreCase)
+                    && (n.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
+                { url = a.GetProperty("browser_download_url").GetString(); name = n; if (n.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) break; }
             }
             if (url == null || name == null) return "Could not find the Sunshine installer on its page.";
             if (Installed && Version().Length > 0 && tag.TrimStart('v').StartsWith(Version().Split('+')[0], StringComparison.OrdinalIgnoreCase))
@@ -77,7 +80,8 @@ public static class RemotePlay
                 await using var fs = File.Create(file);
                 await resp.Content.CopyToAsync(fs);
             }
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+            if (file.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) Process.Start(new ProcessStartInfo("msiexec.exe", "/i \"" + file + "\"") { UseShellExecute = true });
+            else Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
             return "Sunshine " + tag + " installer is open. Press Yes when Windows asks.";
         }
         catch (Exception ex) { AppLog.Write("sunshine: " + ex.Message); return "Could not get Sunshine: " + ex.Message; }
