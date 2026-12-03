@@ -106,6 +106,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 res.Add(new Row("Wi-Fi", "Choose a network", () => GameRowStyle.OpenWifi?.Invoke()));
                 res.Add(new Row("Bluetooth", "Opens Windows Bluetooth settings", () => { try { Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true }); } catch { } }));
                 res.Add(new Row("Windows network settings", "VPN, airplane mode and more", () => { try { Process.Start(new ProcessStartInfo("ms-settings:network") { UseShellExecute = true }); } catch { } }));
+                res.Add(new Row("Phone app (Mega Mobile)", PhoneLink.Summary() + ". Press A for a new code.", () => { PhoneLink.Regenerate(); Build(); }));
                 Head("WINDOWS TOOLS");
                 From(5, new[] { "Windows Settings", "Task Manager", "Windows Security quick scan" });
                 Head("POWER");
