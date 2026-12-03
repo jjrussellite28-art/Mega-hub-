@@ -19,6 +19,10 @@ public static class ScreenPlan
     static DispatcherTimer? undoTimer;
     public static bool Pending => pendingKeep != null;
 
+    // the Windows name of a screen (like \\.\DISPLAY2), matched by where it sits, so it is the same name Windows Settings uses
+    static string DevOf(Screen sc, List<MainScreen.Disp> names) =>
+        names.FirstOrDefault(d => d.X == sc.Bounds.X && d.Y == sc.Bounds.Y)?.Dev ?? sc.DisplayName ?? "";
+
     public record Info(int N, string Dev, string Name, int W, int H, bool Primary);
 
     public static List<Info> Screens()
@@ -29,7 +33,7 @@ public static class ScreenPlan
         foreach (var sc in w.Screens.All)
         {
             n++;
-            var dev = sc.DisplayName ?? "";
+            var dev = DevOf(sc, names);
             var d = names.FirstOrDefault(x => x.Dev == dev);
             var nm = d != null ? d.Name.Split("  (")[0] : "Screen " + n;
             if (string.IsNullOrWhiteSpace(nm)) nm = "Screen " + n;
@@ -43,7 +47,8 @@ public static class ScreenPlan
     static Screen? Find(string dev)
     {
         if (string.IsNullOrEmpty(dev) || Main == null) return null;
-        return Main.Screens.All.FirstOrDefault(s => s.DisplayName == dev);
+        var names = MainScreen.List();
+        return Main.Screens.All.FirstOrDefault(s => DevOf(s, names) == dev);
     }
 
     static Screen? Target(AppSettings st, string mode)
@@ -57,9 +62,10 @@ public static class ScreenPlan
     public static string Role(AppSettings st, Info i)
     {
         var parts = new List<string>();
+        var names = MainScreen.List();
         var c = Target(st, "couch"); var p = Target(st, "pc");
-        if (c != null && c.DisplayName == i.Dev) parts.Add("Couch mode");
-        if (p != null && p.DisplayName == i.Dev) parts.Add("PC mode");
+        if (c != null && DevOf(c, names) == i.Dev) parts.Add("Couch mode");
+        if (p != null && DevOf(p, names) == i.Dev) parts.Add("PC mode");
         return parts.Count == 0 ? "" : string.Join(" and ", parts) + " shows here";
     }
 
@@ -68,7 +74,7 @@ public static class ScreenPlan
         var w = Main; if (w == null) return 0;
         var sc = w.Screens.ScreenFromWindow(w);
         var all = w.Screens.All.ToList();
-        return sc == null ? 0 : all.FindIndex(s => s.DisplayName == sc.DisplayName) + 1;
+        return sc == null ? 0 : all.FindIndex(s => s.Bounds.X == sc.Bounds.X && s.Bounds.Y == sc.Bounds.Y) + 1;
     }
 
     // puts the window on that screen: Couch = full screen with no frame, PC = a normal maximised window
