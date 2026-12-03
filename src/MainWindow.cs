@@ -494,6 +494,7 @@ public class MainWindow : Window
         else if (e.Key == Key.F12 && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Alt)) ToggleDesktop();
         else if (e.Key == Key.F10) Screenshot();
         else if (e.Key == Key.F8) SaveLog();
+        else if (e.Key == Key.F7) { if (Content is NoticesView) { } else Notices.OpenPage?.Invoke(); e.Handled = true; }   // pad View button / F7 = Notifications
         else if (e.Key == Key.F11)
             WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
         else if (GameRowStyle.HeaderKey(e.Key, Content)) e.Handled = true;

@@ -130,6 +130,7 @@ public class Gamepad
         if ((down & 0x0010) != 0) press(Key.S);      // Start
         if ((down & 0x8000) != 0) press(Key.Y);      // Y
         if ((down & 0x4000) != 0) press(Key.X);      // X: Apps
+        if ((down & 0x0020) != 0 && (b & 0x0010) == 0) press(Key.F7);   // View: Notifications (not when held with Menu for the emergency exit)
         if ((down & 0x0100) != 0) press(Key.PageUp);   // LB: previous tab
         if ((down & 0x0200) != 0) press(Key.PageDown); // RB: next tab
 
