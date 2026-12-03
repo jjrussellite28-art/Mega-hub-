@@ -3,8 +3,8 @@
 Mega Hub +'s own code is original work, released under GPL-3.0 (see LICENSE).
 
 ## Made by
-- **Jake (Russellite Studio)**: the idea, the direction and the testing.
-- **Claude** (an AI made by Anthropic): wrote the code from Jake's instructions. Design mock-ups by **ChatGPT** (OpenAI).
+- **Russellite Studio**: the idea, the direction and the testing.
+- **Claude** (an AI made by Anthropic): wrote the code from Russellite Studio's instructions. Design mock-ups by **ChatGPT** (OpenAI).
 
 The Mega Hub + app icon (M+ with a game controller) was made by the project owner (GitHub: jjrussellite28-art) with an AI image maker, then redrawn as a sharp vector for this project.
 

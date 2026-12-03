@@ -40,4 +40,4 @@ LIBRARIES
 
 Mega Hub + is not affiliated with or endorsed by any of the above.
 
-TAKE-DOWN PROMISE: if you are the creator of Stremio, Trakt, an add-on, or any other part used here and you do not want it used this way, contact Jake on GitHub (jjrussellite28-art) and it will be removed right away.
+TAKE-DOWN PROMISE: if you are the creator of Stremio, Trakt, an add-on, or any other part used here and you do not want it used this way, contact the owner on GitHub (jjrussellite28-art) and it will be removed right away.

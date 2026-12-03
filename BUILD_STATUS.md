@@ -2,7 +2,7 @@
 
 ## Beta 1.1 (Steam plugin, Stores tab, YouTube tab upgrades, SponsorBlock, upscaling toggle, graphics card choice)
 
-Last updated: 2026-11-24. It builds and runs on Jake's Windows laptop.
+Last updated: 2026-11-24. It builds and runs on the owner's Windows laptop.
 Fixed along the way: Program.cs startup, and RollForward=LatestMajor so it runs on the installed .NET.
 
 ## Beta 0.1 release target
@@ -14,7 +14,7 @@ Fixed along the way: Program.cs startup, and RollForward=LatestMajor so it runs 
 - [ ] Check the installer or release ZIP on a fresh Windows setup. Include short release notes with tested game stores, controls, known issues, and a way to send feedback.
 - [ ] Ask testers where they got stuck, whether they would use it again, and what one change would make the biggest difference.
 
-Media features and broader store integrations can follow after the first tester build. Jake decides when Beta 0.1 is ready to share.
+Media features and broader store integrations can follow after the first tester build. the owner decides when Beta 0.1 is ready to share.
 
 ## Built and TESTED (Claude, on the laptop)
 - Builds and opens from "Run Mega Hub +.bat"
@@ -68,7 +68,7 @@ Media features and broader store integrations can follow after the first tester 
 
 ## Pending: GitHub upload
 - New empty repo: https://github.com/jjrussellite28-art/Mega-hub- (for Mega Hub + only).
-- Not uploaded yet: laptop browser and this session are not signed in to GitHub. Jake will sign in later, then upload the project files (skip bin/ and obj/).
+- Not uploaded yet: laptop browser and this session are not signed in to GitHub. the owner will sign in later, then upload the project files (skip bin/ and obj/).
 - License not chosen yet (leaning MIT; GPL-3.0 if forks must stay open).
 - Controller support (Xbox/XInput) built but untested with a real controller.
 
@@ -90,7 +90,7 @@ Media features and broader store integrations can follow after the first tester 
 - Real Shell mode: sets Mega Hub + as the sign-in shell (HKCU), Desktop mode switch, auto-restores desktop on exit/crash/uninstall. Warning panel tested; real sign-in as shell UNTESTED.
 - PlayStation / Nintendo controllers via SDL, with matching button names. UNTESTED (no hardware).
 
-## Later (Jake asked to save for later)
+## Later (the owner asked to save for later)
 - Manual games: add any game/emulator by picking its .exe (retro and other launchers), plus extra Steam library folders. Button placement not chosen yet (Settings Games section, the ••• button on home, or both).
 - Epic / GOG games, per-game controller screen, restyle Blades and Wide Home to match the concept images.
 ### IPTV backup servers (Media)
@@ -104,7 +104,7 @@ Media features and broader store integrations can follow after the first tester 
 - Tested on the laptop: Copy log, checked Update (restarts into the new build), GitHub smoke test passes.
 - UNTESTED: safe start screen (needs two failed starts), broken-settings repair, controller unplug with real hardware.
 
-## Wanted (from Jake, Playnite feature list, Nov 25) - not built yet
+## Wanted (from the owner, Playnite feature list, Nov 25) - not built yet
 - Import popular libraries: Steam (done), Epic, GOG, Origin/EA, Battle.net, Ubisoft; also games that are not installed
 - Emulation support (retro consoles, add any .exe/emulator)
 - Themes / skins (full look changes)
@@ -116,7 +116,7 @@ Media features and broader store integrations can follow after the first tester 
 - Tabs (Media, Store, Friends) still only labels
 - Wallpaper: wide art from online sources (Steam 1920x1080 or SteamGridDB, needs free key)
 
-## Wanted (from Jake, CouchHUD-style look, Nov 25) - not built yet. Copy the look, use Mega Hub + name/logo, only real features
+## Wanted (from the owner, CouchHUD-style look, Nov 25) - not built yet. Copy the look, use Mega Hub + name/logo, only real features
 - First-run setup screens like his reference photos: step dots on top, big glowing cards (selected = cyan glow, "Current" badge), big title + one line under it, "Change it later: Settings > ..." note, round A / B / Y buttons and Exit setup at the bottom
   - Steps: Welcome + language (English only for now), tile shape, wallpaper style, App (Desktop) or Shell mode
   - Mode screen: App (alongside Windows) vs Shell (as a console) with short bullet lists
@@ -125,29 +125,29 @@ Media features and broader store integrations can follow after the first tester 
 - Bottom button hints all clickable with the mouse/touch (A and B done; add Y = Menu, Power, and any new ones)
 - Home like his photo: tab bar (Favorites, Games, Apps, Downloads, Browser, Settings), Continue playing with the game logo, big poster card, wallpaper behind, bell badge with a count, clock, A Open / Y Menu / Power hints
 
-## Wanted (from Jake, CouchHUD-style Settings, Nov 25) - not built yet
+## Wanted (from the owner, CouchHUD-style Settings, Nov 25) - not built yet
 - Settings look: tab bar stays on top (Settings underlined, LB / RB badges), categories with icons on the left (selected = cyan outline), right side rows are wide cards: bold title, one small description line under it, current value + arrow on the right
 - A highlighted first card "Setup assistant" (run the setup again any time)
 - Soft purple / pink glow over the dark blue background
 - Pressing a row opens a popup panel over the blurred page (example: Mode with Shell and App option cards, chosen one lit cyan, each with an icon and a short description); A chooses, B closes
 - Bottom hints on Settings: A Open, B Home (clickable)
 
-## Wanted (from Jake, Playnite first-time setup, Nov 25) - not built yet
+## Wanted (from the owner, Playnite first-time setup, Nov 25) - not built yet
 - A setup step "Library Integration": tick boxes for the stores to connect: Amazon, Battle.net, Epic Games Store, EA, GOG, itch.io, Steam, Ubisoft Connect, Xbox Game Pass / MS Store
 - Text: "More integrations can be installed later from the Add-ons menu" (our Settings > Add-ons & Plugins)
 - Next button at the bottom right
 - Only Steam works today; the others need to be built one by one
 
-## Wanted (from Jake, Playnite Add-ons screen + IGDB, Nov 25) - not built yet
-- IGDB metadata source inside Mega Hub + (covers, wallpapers/artwork, descriptions, also for custom games). Needs a free Twitch developer Client ID + Secret (Jake makes the account; app gets a place to enter them in Settings)
+## Wanted (from the owner, Playnite Add-ons screen + IGDB, Nov 25) - not built yet
+- IGDB metadata source inside Mega Hub + (covers, wallpapers/artwork, descriptions, also for custom games). Needs a free Twitch developer Client ID + Secret (the owner makes the account; app gets a place to enter them in Settings)
 - Add-ons & Plugins screen laid out like Playnite's Add-ons: Updates, Extensions settings (Libraries, Metadata Sources > IGDB), Installed and Browse, each split into Libraries / Metadata Sources / Generic / Themes (Desktop) / Themes (Fullscreen)
 
-## Wanted (from Jake, Playnite game detail page, Nov 25) - not built yet
+## Wanted (from the owner, Playnite game detail page, Nov 25) - not built yet
 - Game page: opens from a game; big blurred game wallpaper behind, title, Play and More buttons, cover at the right
 - Details list: Time Played, Recent Activity, Installation Folder, Install Size, Library, Platform, Genre, Developer, Publisher, Release Date, Features, Links
 - Description text on the right
 - Data: Steam store (store.steampowered.com/api/appdetails, no key needed: description, genres, developer, publisher, release date, features) plus local Steam files (folder, size); IGDB later for non-Steam games
-- Build rule from Jake: finish and ship through CI and the Update button, no need to have his PC on while I work
+- Build rule from the owner: finish and ship through CI and the Update button, no need to have his PC on while I work
 
 ## Controller icon pack (build: icons slice 1)
 - Pack in src/Assets/pads/<Preset>/ (+ /Pressed) and src/Assets/app/ (settings, power, notification + Hover/Pressed), 128px, embedded as Avalonia resources.
@@ -175,7 +175,7 @@ Media features and broader store integrations can follow after the first tester 
 - Colour themes, menu sounds, music from %AppData%\MegaHubPlus\music, screenshots (F10 or #shot, saved in Pictures\Mega Hub +).
 - On-screen keyboard under the Settings text fields (pad: D-pad, A press, Y shift).
 ## Not moved (needs more than a port)
-- Dropped by Jake (Nov 30): Kid mode, voice commands. Windows Security watch (only the quick scan was moved).
+- Dropped by the owner (Nov 30): Kid mode, voice commands. Windows Security watch (only the quick scan was moved).
 
 ## Also built Nov 30 (untested)
 - Built-in browser (Edge WebView2): Apps > Browser / YouTube, #web. Pad: left stick pointer, A click, B back, Y address with on-screen keyboard, LB/RB back/forward, D-pad scroll. Needs the WebView2 Runtime (normally already on Windows 10/11).
@@ -187,8 +187,8 @@ Media features and broader store integrations can follow after the first tester 
 - Both: search (Y or click, on-screen keyboard), filters (X or pills: All games, Favorites, Steam, Epic, GOG, Added by you), favorites, Play, Game details page, Home goes to the Game Row.
 - Left out because the app has no data for it: Recently played, Last played, Installed filter, sample games and mockup art.
 
-## Idea saved (Jake, Nov 30) — NOT built yet
-- Game Row wallpaper: show the whole picture (no cropping) and fill the leftover space with something that does not ruin the background (for example a soft blurred copy of the same picture behind it). Waiting for Jake to test the new build first.
+## Idea saved (the owner, Nov 30) — NOT built yet
+- Game Row wallpaper: show the whole picture (no cropping) and fill the leftover space with something that does not ruin the background (for example a soft blurred copy of the same picture behind it). Waiting for the owner to test the new build first.
 - Settings > Developer test (new) shows the build number, commit and install time so you can tell if Update worked.
 
 - Media tab (untested): tiles for YouTube, Twitch, Netflix, Disney+, Prime Video, Spotify, Pluto TV, Tubi (open in built-in browser) + "My files" (MP4/WebM/MP3 etc. from %AppData%\MegaHubPlus\media, Videos, Music; plays in the web engine).

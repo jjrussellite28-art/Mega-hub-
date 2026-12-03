@@ -13,7 +13,7 @@ public class CreditsView : Grid, IKeyHandler, ITopAware
     readonly ScrollViewer scroll;
     static readonly (string head, string body)[] Items =
     {
-        ("Made by", "Jake (Russellite Studio): the idea, the direction and the testing.\nClaude (an AI made by Anthropic) wrote the code from Jake's instructions. Design mock-ups by ChatGPT (OpenAI)."),
+        ("Made by", "Russellite Studio: the idea, the direction and the testing.\nClaude (an AI made by Anthropic) wrote the code from Russellite Studio's instructions. Design mock-ups by ChatGPT (OpenAI)."),
         ("Inspiration", "CouchHUD by kewe87 and Playnite inspired the look and the library features. Mega Hub + is a separate app with its own code, and is not affiliated with or endorsed by either."),
         ("Avalonia UI (MIT)", "The user interface. avaloniaui.net"),
         ("Silk.NET (MIT)", "Controller input through SDL."),
@@ -33,7 +33,7 @@ public class CreditsView : Grid, IKeyHandler, ITopAware
         ("Game stores", "Steam, Epic, GOG, Xbox app, Ubisoft Connect and EA app are read from your own PC (files and Windows registry) and started through their own launchers. Nothing from them is bundled and you sign in inside each launcher. The idea of reading installed games this way is the same one the MIT-licensed Playnite project uses (github.com/JosefNemec/Playnite); no Playnite code was copied."),
         ("Discord", "The Discord tile opens the real Discord app on your PC (nothing from Discord is bundled), and the in-game menu can send its mute and deafen shortcuts. You sign in inside Discord yourself. Discord is a trademark of Discord Inc.; Mega Hub + is not affiliated with or endorsed by Discord."),
         ("Steam Web API", "Friends, playtime and achievements use Steam's own Web API with a key you make yourself (free). The key stays on your PC. Powered by Steam. Steam is a trademark of Valve; Mega Hub + is not affiliated with or endorsed by Valve."),
-        ("Take-down promise", "If you made Stremio, Trakt, an add-on or anything else used here and you do not want it used this way, message Jake on GitHub (jjrussellite28-art) and it will be removed right away."),
+        ("Take-down promise", "If you made Stremio, Trakt, an add-on or anything else used here and you do not want it used this way, message the owner on GitHub (jjrussellite28-art) and it will be removed right away."),
         ("Open-Meteo (CC BY 4.0)", "Weather data and city search. open-meteo.com"),
         ("SteamGridDB and IGDB", "Optional game pictures and descriptions, with your own keys. Pictures belong to their artists and owners."),
         ("Trademarks", "Steam, Epic Games, GOG, Xbox, PlayStation, and Nintendo belong to their owners. Mega Hub + is not affiliated with them. It only reads your installed games and starts programs you installed."),

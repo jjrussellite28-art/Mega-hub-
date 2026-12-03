@@ -17,11 +17,11 @@
 
 **Build priority:** Finish the Windows Game Row and game page first. Then expand library imports and game management. Treat media integrations as later work.
 
-**Ownership:** Write original app code and use the reference apps for ideas. Record the source and license of any dependency or artwork we ship and check the terms for each connected service. The Windows repository currently includes GPL-3.0. Review ownership and release licensing with Jake before choosing different terms for future releases. [Current Windows repo license](https://github.com/jjrussellite28-art/Mega-hub-/blob/main/LICENSE) · [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html)
+**Ownership:** Write original app code and use the reference apps for ideas. Record the source and license of any dependency or artwork we ship and check the terms for each connected service. The Windows repository currently includes GPL-3.0. Review ownership and release licensing with the owner before choosing different terms for future releases. [Current Windows repo license](https://github.com/jjrussellite28-art/Mega-hub-/blob/main/LICENSE) · [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.html)
 
 ## Beta 0.1 · First tester release
 
-**Goal:** Give people a Windows build they can use to try the couch launcher and tell Jake whether they would use it again. The first group can be small so feedback is easy to follow.
+**Goal:** Give people a Windows build they can use to try the couch launcher and tell the owner whether they would use it again. The first group can be small so feedback is easy to follow.
 
 ### Before inviting testers
 
@@ -30,7 +30,7 @@
 - [ ] Repeat the browse, launch, and return flow with a physical controller. Check back navigation and confirm testers can get back to the Windows desktop.
 - [ ] Try the installer or release ZIP on a fresh Windows setup. Write short release notes with supported game sources, controls, known issues, and a link for feedback. List Epic, GOG, and other sources as supported only after testing them.
 
-Keep Beta 0.1 focused on the game launcher. Media integrations, broader imports, and add-ons can follow based on tester interest and Jake's priorities.
+Keep Beta 0.1 focused on the game launcher. Media integrations, broader imports, and add-ons can follow based on tester interest and the owner's priorities.
 
 ### Ask testers
 
@@ -38,12 +38,12 @@ Keep Beta 0.1 focused on the game launcher. Media integrations, broader imports,
 2. Would you use Mega Hub Plus again on your TV or PC? What made you want to keep using it or stop?
 3. What one change would make the biggest difference for you?
 
-Record the feedback link in the release notes and use the shared handoff to track fixes and ideas. Beta 0.1 is a release target. Jake decides when to invite testers and publish the build.
+Record the feedback link in the release notes and use the shared handoff to track fixes and ideas. Beta 0.1 is a release target. the owner decides when to invite testers and publish the build.
 
-## How Jake, ChatGPT, and Clyde can work together
+## How the owner, ChatGPT, and Clyde can work together
 
 1. Open this file before changing Mega Hub Plus. During a design task, update the spec and preview link here when the design changes.
-2. When Jake asks Clyde to build a design, Clyde can read this file from GitHub and use the Windows repository for the implementation. Use CouchHUD as a visual reference and write original code.
+2. When the owner asks Clyde to build a design, Clyde can read this file from GitHub and use the Windows repository for the implementation. Use CouchHUD as a visual reference and write original code.
 3. After the work, add a short update here with the date, the change, the commit or PR link, and which Windows or controller checks ran. Leave open questions here for the next session. Each assistant reads the latest version when it has GitHub access.
 4. Keep the handoff small. Commit Markdown and links here. Keep preview ZIPs, executables, and large game artwork out of this folder.
 
