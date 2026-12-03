@@ -58,7 +58,29 @@ public class Gamepad
         this.emergencyQuit = emergencyQuit;
         timer.Tick += (_, _) => Poll();
         timer.Start();
+        // keeps the live pad values fresh on its own thread, so the controller mouse still sees the trigger let go
+        // while Windows is busy inside a title-bar button press (the UI thread is stuck in that loop and its timers stop)
+        if (!liveStarted)
+        {
+            liveStarted = true;
+            var t = new System.Threading.Thread(() =>
+            {
+                while (true)
+                {
+                    try
+                    {
+                        int sl = slot;
+                        if (sl >= 0 && Kind == "Xbox" && GetState(sl, out var s) == 0)
+                        { LiveButtons = s.Buttons; LiveLT = s.LT; LiveRT = s.RT; LiveLX = s.LX; LiveLY = s.LY; LiveRX = s.RX; LiveRY = s.RY; }
+                    }
+                    catch { }
+                    System.Threading.Thread.Sleep(8);
+                }
+            }) { IsBackground = true, Name = "pad-live" };
+            t.Start();
+        }
     }
+    static bool liveStarted;
 
     DateTime nextScan;
 

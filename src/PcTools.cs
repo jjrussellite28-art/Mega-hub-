@@ -79,9 +79,13 @@ public static class PcTools
     public static void Start()
     {
         if (!OperatingSystem.IsWindows()) return;
-        timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        timer.Tick += (_, _) => Tick();
-        timer.Start();
+        // its own thread (not the window's): while Windows tracks a title-bar button press the window's timers stop,
+        // and the click's "let go" would never be sent, so the window looked frozen
+        var th = new System.Threading.Thread(() =>
+        {
+            while (true) { Tick(); System.Threading.Thread.Sleep(16); }
+        }) { IsBackground = true, Name = "pad-mouse" };
+        th.Start();
     }
 
     public static void ToggleMouse()
@@ -89,7 +93,8 @@ public static class PcTools
         MouseOn = !MouseOn; havePos = false;
         if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
-        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = right-click, hold LB = slow, hold RB = fast, right stick scrolls, X keyboard, Y closes the window). Click both sticks to turn off." : "Controller mouse OFF");
+        var say = Say; if (say == null) return;
+        Dispatcher.UIThread.Post(() => say(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = right-click, hold LB = slow, hold RB = fast, right stick scrolls, X keyboard, Y closes the window). Click both sticks to turn off." : "Controller mouse OFF"));
     }
 
     static double Curve(short v)
@@ -160,7 +165,7 @@ public static class PcTools
                 void Edge(ushort mask, ref bool was, Action act) { bool on = (b & mask) != 0; if (on && !was) act(); was = on; }
                 Edge(0x1000, ref pA, () => Tap(0x0D));                       // A = Enter
                 Edge(0x2000, ref pB, () => Tap(0x1B));                       // B = back out (Esc)
-                Edge(0x4000, ref pX, () => PadKeyboard.Toggle());            // X = open / close the pad keyboard
+                Edge(0x4000, ref pX, () => Dispatcher.UIThread.Post(() => PadKeyboard.Toggle()));            // X = open / close the pad keyboard
                 Edge(0x8000, ref yWas, () => Combo(0x12, 0x73));             // Y = close the window in front (Alt+F4)
                 Edge(0x0010, ref pS, () => Tap(0x5B));                       // Menu = Windows key
                 Edge(0x0020, ref pV, () => Combo(0x12, 0x09));               // View = switch window (Alt+Tab)
