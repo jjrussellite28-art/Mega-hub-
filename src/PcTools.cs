@@ -42,7 +42,12 @@ public static class PcTools
         try { GetWindowThreadProcessId(GetForegroundWindow(), out var pid); return pid == (uint)Environment.ProcessId; } catch { return false; }
     }
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
-    static bool yWas;
+    static bool yWas, pA, pB, pX, pU, pD, pL, pR, pS, pV;
+    public static bool NextDouble, NextDrag, Dragging;   // set by the pad keyboard: the next click is a double click / a click-and-hold
+    public static void Tap(byte vk) { keybd_event(vk, 0, vk is >= 0x21 and <= 0x28 or 0x2D or 0x2E ? 1u : 0u, UIntPtr.Zero); keybd_event(vk, 0, (vk is >= 0x21 and <= 0x28 or 0x2D or 0x2E ? 1u : 0u) | 2u, UIntPtr.Zero); }
+    public static void Combo(byte mod, byte vk) { keybd_event(mod, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); keybd_event(mod, 0, 2, UIntPtr.Zero); }
+    public static void Hold(byte vk, bool down) => keybd_event(vk, 0, down ? 0u : 2u, UIntPtr.Zero);
+    public static void Wheel(int clicks) => mouse_event(0x0800, 0, 0, clicks * 120, UIntPtr.Zero);
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
 
     public static bool MouseOn { get; private set; }
@@ -68,7 +73,7 @@ public static class PcTools
         MouseOn = !MouseOn; havePos = false;
         if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
-        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = right-click, hold LB = slow, right stick scrolls, Y closes the window in front). Click both sticks to turn off." : "Controller mouse OFF");
+        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = right-click, hold LB = slow, hold RB = fast, right stick scrolls, X keyboard, Y closes the window). Click both sticks to turn off." : "Controller mouse OFF");
     }
 
     static double Curve(short v)
@@ -109,21 +114,38 @@ public static class PcTools
             if (x != 0 || y != 0)
             {
                 // relative moves (like a real mouse) with the leftover fraction kept, so nothing is read back from Windows and nothing drifts
-                double k = (b & 0x0100) != 0 ? 0.25 : 1.0;   // hold the left bumper = slow, precise pointer for small buttons
+                double k = (b & 0x0100) != 0 ? 0.25 : (b & 0x0200) != 0 ? 2.2 : 1.0;   // hold the left bumper = slow, precise pointer for small buttons
                 px += x * 22 * k; py += y * 22 * k;
                 int dx = (int)Math.Truncate(px), dy = (int)Math.Truncate(py);
                 px -= dx; py -= dy;
                 if (dx != 0 || dy != 0) mouse_event(0x0001, dx, dy, 0, UIntPtr.Zero);
             }
             else { px = 0; py = 0; }
-            bool a = (b & 0x1000) != 0 || Gamepad.LiveRT > 100, r = (b & 0x2000) != 0 || Gamepad.LiveLT > 100;   // triggers are the mouse buttons: right trigger = left click, left trigger = right click (A and B work too)
-            if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
+            bool a = Gamepad.LiveRT > 100, r = Gamepad.LiveLT > 100;   // triggers are the mouse buttons: right trigger = left click, left trigger = right click
+            if (a != aWas)
+            {
+                if (a && NextDouble) { NextDouble = false; mouse_event(0x2, 0, 0, 0, UIntPtr.Zero); mouse_event(0x4, 0, 0, 0, UIntPtr.Zero); mouse_event(0x2, 0, 0, 0, UIntPtr.Zero); mouse_event(0x4, 0, 0, 0, UIntPtr.Zero); }
+                else if (a && Dragging) { Dragging = false; mouse_event(0x4, 0, 0, 0, UIntPtr.Zero); }               // second click lets go
+                else if (a && NextDrag) { NextDrag = false; Dragging = true; mouse_event(0x2, 0, 0, 0, UIntPtr.Zero); } // click and keep holding
+                else if (!a && Dragging) { }                                                                         // keep holding after the trigger is released
+                else mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
+            }
             if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
             aWas = a; bWas = r;
-            // Y closes the window in front (Alt+F4) when it is another program, so you never have to hit its small X; never inside Mega Hub +
-            bool yb = (b & 0x8000) != 0;
-            if (yb && !yWas && !OurWindowInFront()) { keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x73, 0, 0, UIntPtr.Zero); keybd_event(0x73, 0, 2, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); }
-            yWas = yb;
+            // Away from Mega Hub + every other pad button has exactly one job (inside Mega Hub + they keep their normal jobs)
+            if (!OurWindowInFront())
+            {
+                void Edge(ushort mask, ref bool was, Action act) { bool on = (b & mask) != 0; if (on && !was) act(); was = on; }
+                Edge(0x1000, ref pA, () => Tap(0x0D));                       // A = Enter
+                Edge(0x2000, ref pB, () => Tap(0x1B));                       // B = back out (Esc)
+                Edge(0x4000, ref pX, () => PadKeyboard.Toggle());            // X = open / close the pad keyboard
+                Edge(0x8000, ref yWas, () => Combo(0x12, 0x73));             // Y = close the window in front (Alt+F4)
+                Edge(0x0001, ref pU, () => Tap(0x26)); Edge(0x0002, ref pD, () => Tap(0x28));   // D-pad = arrow keys
+                Edge(0x0004, ref pL, () => Tap(0x25)); Edge(0x0008, ref pR, () => Tap(0x27));
+                Edge(0x0010, ref pS, () => Tap(0x5B));                       // Menu = Windows key
+                Edge(0x0020, ref pV, () => Combo(0x12, 0x09));               // View = switch window (Alt+Tab)
+            }
+            else { pA = pB = pX = yWas = pU = pD = pL = pR = pS = pV = (b & 0xF03F) != 0; }
             if (++ticks % 3 == 0)
             {
                 double sy = Curve(Gamepad.LiveRY);
