@@ -119,6 +119,8 @@ public class Gamepad
         else comboSince = null;
         ushort down = (ushort)(b & ~prev);
         prev = b;
+        // Pad mouse mode: the pad is only a mouse and a keyboard for Windows. Mega Hub + does not use it as a controller (no A / B / D-pad selecting), only the mouse hover and click count.
+        if (PcTools.MouseOn) { dpadHeld = null; stickDir = 0; return; }
         if ((down & 0x0004) != 0) press(Key.Left);   // dpad left
         if ((down & 0x0008) != 0) press(Key.Right);  // dpad right
         if ((down & 0x0001) != 0) press(Key.Up);
