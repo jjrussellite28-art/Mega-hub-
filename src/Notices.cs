@@ -28,6 +28,8 @@ public static class Notices
         });
     }
 
+    public static Action? OpenPage;   // set by the main window: opens the full notification page
+    public static void Raise() => Changed?.Invoke();
     public static void MarkRead() { Unread = 0; Changed?.Invoke(); }
 
     const string Bell = "\uEA8F";   // Segoe MDL2 "Ringer"
@@ -46,7 +48,8 @@ public static class Notices
         {
             bool on = Unread > 0;
             count.Text = Unread.ToString();
-            box.Background = on ? Ui.B("#CC1F6FE0") : Ui.B("#22FFFFFF");
+            box.Background = on ? Ui.B("#EE1F6FE0") : Ui.B("#22FFFFFF");
+            box.BoxShadow = on ? BoxShadows.Parse("0 0 16 0 #AA3D8BFF") : default;
             box.BorderBrush = Ui.B(on ? "#9CC8FF" : "#558BC4FF");
             list.Children.Clear();
             if (All.Count == 0) list.Children.Add(Ui.Text("No notifications.", 17, false, "#B9CDEA"));
@@ -64,7 +67,8 @@ public static class Notices
         void Open() { Upd(); pop.IsOpen = true; if (Unread > 0) { var d = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; d.Tick += (_, _) => { d.Stop(); MarkRead(); }; d.Start(); } }
         box.PointerEntered += (_, _) => Open();
         box.PointerExited += (_, _) => pop.IsOpen = false;
-        GameRowStyle.AddHeaderItem(box, () => { if (pop.IsOpen) pop.IsOpen = false; else Open(); });
+        GameRowStyle.AddHeaderItem(box, () => { pop.IsOpen = false; if (OpenPage != null) OpenPage(); else Open(); });
+        box.PointerPressed += (_, e) => { if (OpenPage != null) { pop.IsOpen = false; OpenPage(); e.Handled = true; } };
         Upd();
         return box;
     }

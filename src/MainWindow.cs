@@ -83,6 +83,7 @@ public class MainWindow : Window
             gw.Start();
         }
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
+        Notices.OpenPage = () => { Content = new NoticesView(st, ShowLook, hints); };
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
         if (couch && !string.IsNullOrEmpty(st.MainScreen)) { try { MainScreen.MakeMain(st, st.MainScreen); } catch { } }   // Couch mode: the chosen screen (like the TV) becomes the Windows main screen
         ApplyMode();
