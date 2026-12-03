@@ -328,7 +328,7 @@ public class MainWindow : Window
     void ShowYouTube() { OpenExtraTab(5); }
     void ShowMusic() { OpenExtraTab(6); }
 
-    MediaFlow NewFlow() => new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints));
+    MediaFlow NewFlow() => new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints), (u, back) => Content = new BrowserView(st, u, back, hints));
 
     void RunMediaKey(MediaFlow f, string k)
     {

@@ -11,9 +11,10 @@ public class MediaFlow
     readonly Action home;           // back to the Media tab
     readonly Action<string, string> play;   // play a direct link (link, name)
     readonly Action<string> web;            // open a page in the built-in browser
+    readonly Action<string, Action>? webThen;   // same, and Back returns to the screen you came from
 
-    public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string, string> play, Action<string> web)
-    { this.s = s; this.hints = hints; this.show = show; this.home = home; this.play = play; this.web = web; }
+    public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string, string> play, Action<string> web, Action<string, Action>? webThen = null)
+    { this.s = s; this.hints = hints; this.show = show; this.home = home; this.play = play; this.web = web; this.webThen = webThen; }
 
     public void Browse(string type)
     {
@@ -309,6 +310,38 @@ public class MediaFlow
         Avalonia.Threading.Dispatcher.UIThread.Post(() => play(url, name));
     }
 
+
+    // one screen per Debrid-style service: open the site inside Mega Hub +, find the key, paste it here. Same steps for every service.
+    void Guide(string name, string url, string where, Func<string, Task<string?>> check, Action<string> save)
+    {
+        PickView? g = null;
+        g = new PickView(s, "Connect " + name, "How to get your API key. Everything happens inside Mega Hub +.", false, Connections, it =>
+        {
+            switch (it.Tag as string)
+            {
+                case "open": if (webThen != null) webThen(url, () => Guide(name, url, where, check, save)); else web(url); break;
+                case "paste":
+                    g!.AskText("Paste your " + name + " API key, then Done", async x =>
+                    {
+                        x = x.Trim(); g.Say("Checking...");
+                        var u = await check(x);
+                        if (u == null) { g.Say(name + " did not accept that key. Check you copied all of it."); return; }
+                        save(x); s.Save(); g.Say("Connected as " + u + "."); Connections();
+                    });
+                    break;
+                default: g!.Say("Do the steps in order: 1 then 4."); break;
+            }
+        }, hints);
+        g.SetItems(new List<PickItem>
+        {
+            new("1.  Open " + new Uri(url).Host, "Press A. The page opens here in Mega Hub +", null, "open"),
+            new("2.  Log in if it asks", where, null, "info"),
+            new("3.  Copy the key", "Select it and press Ctrl+C. With the pad: X opens the keyboard, tap Ctrl then C", null, "info"),
+            new("4.  Paste it here", "Press A, then Ctrl+V (pad keyboard: Ctrl then V), then Done", null, "paste"),
+        });
+        show(g);
+    }
+
     // ---- Connections: your own accounts for the services below
     public void Connections()
     {
@@ -335,10 +368,10 @@ public class MediaFlow
         {
             switch (it.Tag as string)
             {
-                case "rd": v!.AskText("Paste your Real-Debrid API token, then Done", async x => { v.Say("Checking..."); var u = await Debrid.RdUser(x); if (u == null) { v.Say("Real-Debrid did not accept that token."); return; } s.RdToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
-                case "tb": v!.AskText("Paste your TorBox API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.TbUser(x); if (u == null) { v.Say("TorBox did not accept that key."); return; } s.TbToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
-                case "ad": v!.AskText("Paste your AllDebrid API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.AdUser(x); if (u == null) { v.Say("AllDebrid did not accept that key."); return; } s.AdToken = x; s.Save(); Fill(); v.Say("Connected as " + u + "."); }); break;
-                case "pm": v!.AskText("Paste your Premiumize API key, then Done", async x => { v.Say("Checking..."); var u = await Debrid.PmUser(x); if (u == null) { v.Say("Premiumize did not accept that key."); return; } s.PmToken = x; s.Save(); Fill(); v.Say("Connected."); }); break;
+                case "rd": Guide("Real-Debrid", "https://real-debrid.com/apitoken", "Your API key is shown on that page. Scroll down if you do not see it.", Debrid.RdUser, x => s.RdToken = x); break;
+                case "tb": Guide("TorBox", "https://torbox.app/settings", "Open Settings, then find API Token and copy it.", Debrid.TbUser, x => s.TbToken = x); break;
+                case "ad": Guide("AllDebrid", "https://alldebrid.com/apikeys/", "Make a new API key on that page (name it Mega Hub +) and copy it.", Debrid.AdUser, x => s.AdToken = x); break;
+                case "pm": Guide("Premiumize", "https://www.premiumize.me/account", "Your API key is on your account page. Copy it.", Debrid.PmUser, x => s.PmToken = x); break;
                 case "pp": v!.AskText("PikPak email, then Done", em => v.AskText("PikPak password, then Done", async pw => { v.Say("Signing in to PikPak..."); var u = await PikPak.Login(s, em.Trim(), pw); Fill(); v.Say(u == null ? "PikPak did not accept the sign-in. It is experimental and may be blocked." : "Connected as " + u + "."); })); break;
                 case "dav": v!.AskText("WebDAV address (https://...), then Done", a => v.AskText("Username (or leave empty), then Done", u => v.AskText("Password (or leave empty), then Done", p => { s.DavUrl = a.Trim(); s.DavUser = u; s.DavPass = p; s.Save(); Fill(); v.Say("Saved."); }))); break;
                 case "jf": v!.AskText("Jellyfin or Emby address (http://...:8096), then Done", a => v.AskText("Username, then Done", u => v.AskText("Password, then Done", async p => { v.Say("Signing in..."); var tok = await Jellyfin.Login(a.Trim(), u, p); if (tok == null) { v.Say("Could not sign in. Check the address, username and password."); return; } s.JfUrl = a.Trim().TrimEnd('/'); s.JfUser = tok.Value.userId; s.JfToken = tok.Value.token; s.Save(); Fill(); v.Say("Connected."); }))); break;
