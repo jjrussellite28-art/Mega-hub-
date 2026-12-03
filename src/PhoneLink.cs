@@ -18,6 +18,8 @@ public static class PhoneLink
 
     static string NewCode() => RandomNumberGenerator.GetInt32(0, 1000000).ToString("000000");
     public static void Regenerate() => Code = NewCode();
+    public static bool Running => listener != null;
+    public static void ForgetAll() { try { if (File.Exists(File_)) File.Delete(File_); } catch { } Regenerate(); }
     public static string PrettyCode => Code.Substring(0, 3) + " " + Code.Substring(3);
 
     static string File_ => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MegaHubPlus", "phones.json");

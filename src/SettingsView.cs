@@ -20,6 +20,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ("Accounts & Add-ons", "\uE710"),
         ("Startup & Modes", "\uE7F4"),
         ("Update & Help", "\uE90F"),
+        ("Phone", "\uE8EA"),
         ("Network & Power", "\uE701"),
         ("Developer options", "\uE90F"),   // only shown in developer mode
     };
@@ -32,6 +33,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         "Keys and sign-ins for friends, game info and extras. Keys stay on this PC.",
         "How Mega Hub + starts, Desktop or Shell mode, and who is using it.",
         "Update the app, get help, credits and uninstall.",
+        "Pair the Mega Mobile app on your phone or tablet (same home Wi-Fi).",
         "Wi-Fi, Bluetooth, Windows tools and power.",
         "Build details and logs for fixing problems.",
     };
@@ -102,11 +104,21 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 From(5, new[] { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" }, confirmUninstall);
                 break;
             case 6:
+                Head("PAIR YOUR PHONE");
+                res.Add(new Row("Code:  " + PhoneLink.PrettyCode, "Type this in the Mega Mobile app, then press Connect", null));
+                res.Add(new Row("This PC's address", PhoneLink.Address() + "   (only needed if the app can't find the PC by itself)", null));
+                res.Add(new Row("Phone link", PhoneLink.Running ? "Running. Phone and PC must be on the same home Wi-Fi." : "Not running", null));
+                res.Add(new Row("New code", "Make a fresh 6-digit code", () => { PhoneLink.Regenerate(); Build(); }));
+                Head("PAIRED PHONES");
+                res.Add(new Row("Paired phones", PhoneLink.PairedCount() + " paired", null));
+                res.Add(new Row("Forget all phones", "Clears every paired phone and makes a new code", () => Ask("Forget all phones?", "Every paired phone has to pair again with a new code.", "Yes, forget them", true, () => { PhoneLink.ForgetAll(); Build(); })));
+                notes.Add(("Get the app: github.com/jjrussellite28-art/Mega-Mobile (Releases, Beta, MegaMobile.apk). If Windows asks about the firewall the first time, press Allow on private networks.", "#CCFFFFFF"));
+                break;
+            case 7:
                 Head("CONNECTIONS");
                 res.Add(new Row("Wi-Fi", "Choose a network", () => GameRowStyle.OpenWifi?.Invoke()));
                 res.Add(new Row("Bluetooth", "Opens Windows Bluetooth settings", () => { try { Process.Start(new ProcessStartInfo("ms-settings:bluetooth") { UseShellExecute = true }); } catch { } }));
                 res.Add(new Row("Windows network settings", "VPN, airplane mode and more", () => { try { Process.Start(new ProcessStartInfo("ms-settings:network") { UseShellExecute = true }); } catch { } }));
-                res.Add(new Row("Phone app code:  " + PhoneLink.PrettyCode, PhoneLink.Address() + "  ·  " + PhoneLink.PairedCount() + " paired", () => { PhoneLink.Regenerate(); Build(); }));
                 Head("WINDOWS TOOLS");
                 From(5, new[] { "Windows Settings", "Task Manager", "Windows Security quick scan" });
                 Head("POWER");
