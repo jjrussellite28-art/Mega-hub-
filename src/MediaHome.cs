@@ -33,7 +33,7 @@ public class MediaHome : Grid, IKeyHandler
     int r = 2, c;
     int imgToken;
 
-    static readonly (string name, string glyph)[] Nav = { ("Search", "\uE721"), ("Home", "\uE80F"), ("Discover", "\uE8F1"), ("Live TV", "\uE7F4"), ("YouTube", "\uE714"), ("Web links", "\uE71B"), ("Official apps", "\uE8A7"), ("Add-ons", "\uE712"), ("Settings", "\uE713") };
+    static readonly (string name, string glyph)[] Nav = { ("Search", "\uE721"), ("Home", "\uE80F"), ("Discover", "\uE8F1"), ("Live TV", "\uE7F4"), ("YouTube", "\uE714"), ("Web links", "\uE71B"), ("Private browser", "\uE72E"), ("Official apps", "\uE8A7"), ("Add-ons", "\uE712"), ("Settings", "\uE713") };
     int rail = 1;
 
     public MediaHome(AppSettings s, Action back, Action<Meta> openTitle, Action<string> flow, Action more, Action youtube, HintBar hints)
@@ -211,6 +211,7 @@ public class MediaHome : Grid, IKeyHandler
                 case "Live TV": flow("iptv"); break;
                 case "YouTube": youtube(); break;
                 case "Web links": flow("weblinks"); break;
+                case "Private browser": flow("private"); break;
                 case "Official apps": flow("official"); break;
                 case "Add-ons": more(); break;
                 case "Settings": flow("connections"); break;

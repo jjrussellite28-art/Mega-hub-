@@ -362,7 +362,16 @@ public class MainWindow : Window
     {
         if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }
         else if (k.StartsWith("search:")) f.SearchTitles(k.Substring(7));
+        else if (k == "private") OpenPrivateBrowser();
         else if (k == "weblinks") f.WebLinks(); else if (k == "official") f.OfficialApps(); else if (k == "addons") f.AddonList(); else if (k == "tracker") f.Tracker(); else if (k == "iptv") f.LiveTv(); else if (k == "jellyfin") f.JellyfinHome(); else if (k == "dav") f.DavBrowse(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
+    }
+
+    // Private browser in the Media list: opens at once, or after the screen-lock combo when the lock is on
+    void OpenPrivateBrowser()
+    {
+        void Open() { Content = new BrowserView(st, "https://duckduckgo.com", ShowMedia, hints, "Private browser"); }
+        if (ScreenLock.Enabled(st) && !ScreenLock.IsOpen) Content = new LockView(st, hints, false, ok => { if (ok) Open(); else ShowMedia(); });
+        else Open();
     }
 
     // Media home: featured title and rows. "More" opens the older grid with every connection, your files and streaming sites.

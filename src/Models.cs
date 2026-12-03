@@ -117,6 +117,10 @@ public class AppSettings
     public string? Background { get; set; }
     public int BgFps { get; set; } = 24;
     public string MainScreen { get; set; } = "";        // Couch mode: this screen becomes the Windows main screen ("" = leave Windows as it is)
+    public bool BrowserBlockAds { get; set; } = true;       // private browser safety switches (all on by default)
+    public bool BrowserBlockPopups { get; set; } = true;
+    public bool BrowserBlockDownloads { get; set; } = true;
+    public bool BrowserHttpsOnly { get; set; } = true;
     public string SunshinePath { get; set; } = "";       // sunshine.exe the person picked when it is installed somewhere unusual
     public string ScreenMode { get; set; } = "";         // "couch" or "pc" once the Screens page was used ("" = not set up, old behaviour)
     public string CouchScreen { get; set; } = "";        // Windows name of the screen Mega Hub + uses in Couch mode ("" = automatic)

@@ -75,11 +75,12 @@ class WebViewHost : NativeControlHost
             if (priv)
             {
                 w.Settings.IsPasswordAutosaveEnabled = false; w.Settings.IsGeneralAutofillEnabled = false;
+                BrowserSafety.Apply(w);
                 try { await w.Profile.ClearBrowsingDataAsync(); } catch { }
             }
             w.SourceChanged += (_, _) => { Url = w.Source; Changed?.Invoke(w.Source); };
-            w.NewWindowRequested += (_, e) => { e.Handled = true; if (Scope != null && !Scope(e.Uri)) { Blocked?.Invoke(e.Uri); return; } w.Navigate(e.Uri); };   // stay in this one view
-            w.NavigationStarting += (_, e) => { if (Scope != null && !Scope(e.Uri)) { e.Cancel = true; Blocked?.Invoke(e.Uri); } };
+            w.NewWindowRequested += (_, e) => { e.Handled = true; if (priv && BrowserSafety.Popups && !e.IsUserInitiated) return; if (Scope != null && !Scope(e.Uri)) { Blocked?.Invoke(e.Uri); return; } w.Navigate(e.Uri); };   // stay in this one view
+            w.NavigationStarting += (_, e) => { if (priv && BrowserSafety.NotSecure(e.Uri)) { e.Cancel = true; Failed?.Invoke("Blocked: that page is not secure (http). Only https pages open."); return; } if (Scope != null && !Scope(e.Uri)) { e.Cancel = true; Blocked?.Invoke(e.Uri); } };
             ctl.AcceleratorKeyPressed += (_, e) => { if (Accel != null && e.KeyEventKind is CoreWebView2KeyEventKind.KeyDown or CoreWebView2KeyEventKind.SystemKeyDown) Accel(e.VirtualKey, e.KeyEventKind == CoreWebView2KeyEventKind.SystemKeyDown); };
             Ready?.Invoke(w);
             if (start.Length > 0) w.Navigate(start);
@@ -134,7 +135,7 @@ public class BrowserView : Grid, IKeyHandler
 
     public BrowserView(AppSettings s, string url, Action close, HintBar hints, string label = "Browser", Func<string, bool>? scope = null, Action? home = null)
     {
-        this.close = close; this.home = home; scoped = scope != null;
+        this.close = close; this.home = home; scoped = scope != null; BrowserSafety.S = s;
         Background = Ui.B("#07111E");
         RowDefinitions = new RowDefinitions("Auto,Auto,*");
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(18, 10) };
