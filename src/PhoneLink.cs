@@ -97,6 +97,7 @@ public static class PhoneLink
                 int status = 404; string json = "{\"error\":\"not found\"}";
                 if (method == "GET" && path == "/hello") { status = 200; json = JsonSerializer.Serialize(new { app = "MegaHubPlus", pc = Environment.MachineName, version = BuildInfo.Version }); }
                 else if (method == "POST" && path == "/pair") (status, json) = Pair(body);
+                else if (path.StartsWith("/screens")) (status, json) = await ScreensCall(method, path, body, Header(req, "X-Token"));
                 var payload = Encoding.UTF8.GetBytes(json);
                 var head = "HTTP/1.1 " + status + (status == 200 ? " OK" : " Error") + "\r\nContent-Type: application/json\r\nContent-Length: " + payload.Length + "\r\nConnection: close\r\n\r\n";
                 await s.WriteAsync(Encoding.ASCII.GetBytes(head));
@@ -128,5 +129,50 @@ public static class PhoneLink
         Regenerate();   // a code works once
         Avalonia.Threading.Dispatcher.UIThread.Post(() => Notices.Add("Phone paired", device + " is now connected to this PC."));
         return (200, JsonSerializer.Serialize(new { token, pc = Environment.MachineName }));
+    }
+
+    static string Header(string req, string name)
+    {
+        foreach (var line in req.Split("\r\n")) if (line.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase)) return line.Substring(name.Length + 1).Trim();
+        return "";
+    }
+
+    static bool Authed(string token)
+    {
+        if (token.Length < 10) return false;
+        try { var list = File.Exists(File_) ? JsonSerializer.Deserialize<List<string>>(File.ReadAllText(File_)) : null; return list != null && list.Contains(token); } catch { return false; }
+    }
+
+    // Screens tab on the phone: needs the token from pairing
+    static async Task<(int, string)> ScreensCall(string method, string path, string body, string token)
+    {
+        if (!Authed(token)) return (401, "{\"error\":\"Not paired\"}");
+        var st = ScreenPlan.St; if (st == null) return (503, "{\"error\":\"Mega Hub + is starting\"}");
+        return await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            try
+            {
+                if (method == "GET" && path == "/screens")
+                {
+                    var l = ScreenPlan.Screens(); int here = ScreenPlan.HereIndex();
+                    return (200, JsonSerializer.Serialize(new
+                    {
+                        mode = ScreenPlan.Mode(st), locked = st.ScreensLocked, pending = ScreenPlan.Pending,
+                        screens = l.Select(i => new { n = i.N, name = i.Name, w = i.W, h = i.H, primary = i.Primary, role = ScreenPlan.Role(st, i), here = i.N == here }),
+                    }));
+                }
+                if (method != "POST") return (404, "{\"error\":\"not found\"}");
+                (bool ok, string msg) r;
+                using var d = JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+                if (path == "/screens/mode") r = ScreenPlan.Switch(st, d.RootElement.GetProperty("mode").GetString() ?? "");
+                else if (path == "/screens/identify") { ScreenPlan.Identify(); r = (true, "ok"); }
+                else if (path == "/screens/bring") r = ScreenPlan.Bring(st, d.RootElement.GetProperty("n").GetInt32());
+                else if (path == "/screens/keep") { ScreenPlan.Keep(); r = (true, "ok"); }
+                else if (path == "/screens/undo") { ScreenPlan.Undo(); r = (true, "ok"); }
+                else return (404, "{\"error\":\"not found\"}");
+                return (r.ok ? 200 : 409, JsonSerializer.Serialize(r.ok ? new { ok = true, msg = r.msg } : (object)new { error = r.msg }));
+            }
+            catch (Exception e) { AppLog.Write("phone screens: " + e.Message); return (500, "{\"error\":\"Something went wrong on the PC\"}"); }
+        });
     }
 }

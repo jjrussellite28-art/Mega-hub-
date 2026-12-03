@@ -22,6 +22,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ("Update & Help", "\uE90F"),
         ("Phone", "\uE8EA"),
         ("Network & Power", "\uE701"),
+        ("Screens", "\uE7F4"),
         ("Developer options", "\uE90F"),   // only shown in developer mode
     };
     (string name, string icon)[] Cats => s.DevMode ? CatsAll : CatsAll.Take(CatsAll.Length - 1).ToArray();
@@ -35,6 +36,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         "Update the app, get help, credits and uninstall.",
         "Pair the Mega Mobile app on your phone or tablet (same home Wi-Fi).",
         "Wi-Fi, Bluetooth, Windows tools and power.",
+        "Which screen Couch mode and PC mode use. Found automatically and saved for each mode.",
         "Build details and logs for fixing problems.",
     };
 
@@ -59,7 +61,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         {
             case 0:
                 Head("SCREENS");
-                From(0, new[] { "Home layout", "Wallpaper", "Game picture edges", "Main screen (Couch mode)", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
+                From(0, new[] { "Home layout", "Wallpaper", "Game picture edges", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
                 Head("COLOURS");
                 From(0, new[] { "Colour theme", "Top bar icons", "Top banner" });
                 Head("GRAPHICS");
@@ -95,7 +97,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("MODES");
                 From(1, new[] { "Desktop mode (normal Windows)", "Shell mode (replaces desktop)", "Sign out now to start Shell mode", "Yes, make it my shell", "Cancel" }, true);
                 Head("LOCKDOWN AND DISPLAYS");
-                From(5, new[] { "Shell mode: lock Windows key and Alt+Tab", "Second screen helper", "Windows desktop" });
+                From(5, new[] { "Shell mode: lock Windows key and Alt+Tab", "Windows desktop" });
                 Head("PROFILES");
                 From(5, new[] { "Profile", "New profile", "Link profile to the signed-in Steam account", "Delete this profile" });
                 break;
@@ -124,6 +126,34 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 From(5, new[] { "Windows Settings", "Task Manager", "Windows Security quick scan" });
                 Head("POWER");
                 From(5, new[] { "Lock", "Sleep", "Restart", "Shut down", "Sign out" });
+                break;
+            case 8:
+                {
+                    var sl = ScreenPlan.Screens();
+                    var names = new List<string> { "Automatic" }; names.AddRange(sl.Select(x => x.N + "  " + x.Name + "  (" + x.W + "x" + x.H + ")" + (x.Primary ? "  main" : "")));
+                    int IdxOf(string dev) => Math.Max(0, sl.FindIndex(x => x.Dev == dev) + 1);
+                    Head("MODE");
+                    res.Add(Pick("Mode now", new[] { "Couch mode  (full screen, controller first)", "PC mode  (normal window)" }, ScreenPlan.Mode(s) == "couch" ? 0 : 1, i =>
+                    {
+                        var r2 = ScreenPlan.Switch(s, i == 0 ? "couch" : "pc"); status.Text = r2.msg; Build();
+                    }));
+                    Head("SCREENS");
+                    res.Add(Pick("Couch mode shows on", names.ToArray(), IdxOf(s.CouchScreen), i => { status.Text = ScreenPlan.Choose(s, "couch", i).msg; Build(); }));
+                    res.Add(Pick("PC mode shows on", names.ToArray(), IdxOf(s.PcScreen), i => { status.Text = ScreenPlan.Choose(s, "pc", i).msg; Build(); }));
+                    res.Add(new Row("Identify screens", "Shows a big number on every screen for 3 seconds", () => ScreenPlan.Identify()));
+                    res.Add(Pick("Bring Mega Hub + to screen", names.Skip(1).ToArray(), Math.Max(0, ScreenPlan.HereIndex() - 1), i => { status.Text = ScreenPlan.Bring(s, i + 1).msg; Build(); }));
+                    Head("WINDOWS MAIN SCREEN");
+                    From(0, new[] { "Main screen (Couch mode)" });
+                    Head("EXTRAS");
+                    From(5, new[] { "Second screen helper" });
+                    Head("PROTECTION");
+                    res.Add(new Row("Lock screens and modes", s.ScreensLocked ? "On: nothing here can be changed" : "Off", () =>
+                    {
+                        if (s.ScreensLocked) Ask("Unlock screens?", "Then the modes and screens can be changed again, here and from the phone.", "Unlock", false, () => { s.ScreensLocked = false; s.Save(); Build(); });
+                        else Ask("Lock screens and modes?", "Locked: the mode and the screens cannot be changed on this PC or from the phone until you unlock them here.", "Lock", false, () => { s.ScreensLocked = true; s.Save(); Build(); });
+                    }));
+                    notes.Add(("Screens are found automatically. If you change a setting, Mega Hub + asks you to keep it within 15 seconds, otherwise it goes back by itself.", "#9DB8E8"));
+                }
                 break;
             default:
                 Head("DEVELOPER");

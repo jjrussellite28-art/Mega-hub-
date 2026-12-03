@@ -117,6 +117,10 @@ public class AppSettings
     public string? Background { get; set; }
     public int BgFps { get; set; } = 24;
     public string MainScreen { get; set; } = "";        // Couch mode: this screen becomes the Windows main screen ("" = leave Windows as it is)
+    public string ScreenMode { get; set; } = "";         // "couch" or "pc" once the Screens page was used ("" = not set up, old behaviour)
+    public string CouchScreen { get; set; } = "";        // Windows name of the screen Mega Hub + uses in Couch mode ("" = automatic)
+    public string PcScreen { get; set; } = "";           // same for PC mode
+    public bool ScreensLocked { get; set; }              // modes and screens can only be changed after unlocking
     public string SavedLayout { get; set; } = "";        // the screen layout before Couch mode changed it, so PC mode can put it back
     public int KbKeyColour { get; set; }    // pad keyboard look (index into the lists in PadKeyboard)
     public int KbGlow { get; set; } = 1;
