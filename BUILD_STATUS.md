@@ -462,3 +462,8 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 ## Pictures panel on the game page (built, untested)
 - Game page "Pictures" button: Search wallpapers / Search posters (SteamGridDB, needs your key), Other name (type any name with the on-screen keyboard, for games the database does not recognise), My wallpaper file / My poster file (Windows file picker, mouse or keyboard), Back to automatic. Picks are saved per game and win over the automatic pictures; automatic = best 16:9 wallpaper + the store poster.
 - Not done: listing IGDB pictures to choose from (IGDB art is only used automatically).
+
+## Screens (built, untested)
+- Settings > Screens: auto-detected screens, Couch/PC mode, screen per mode, Identify, Bring here, keep-or-undo (15 s), lock switch. Old duplicate rows moved here.
+- Mega Mobile: Screens tab (mode, screens, identify, bring here, keep/undo).
+- Not done: PIN (lock asks to confirm instead), Hz/refresh shown.

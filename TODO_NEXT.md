@@ -26,3 +26,7 @@
 10. VR page (notes 80/82).
 11. Mobile app with Remote tab (note 86, 86b).
 12. Small leftovers: more key fields hidden, Bluetooth pairing in-app, Media screens, notification bell.
+
+## Next up
+1. New setup assistant: Games part, then Media part (Debrify style), then a short tour (controller mouse/keyboard) and free explore. Show a picture first.
+2. Code check and cleanup pass (remove unused code, keep it neat).
