@@ -80,9 +80,9 @@ public static class RemotePlay
                 await using var fs = File.Create(file);
                 await resp.Content.CopyToAsync(fs);
             }
-            if (file.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) Process.Start(new ProcessStartInfo("msiexec.exe", "/i \"" + file + "\"") { UseShellExecute = true });
+            if (file.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) Process.Start(new ProcessStartInfo("msiexec.exe", "/i \"" + file + "\" /passive /norestart") { UseShellExecute = true });
             else Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
-            return "Sunshine " + tag + " installer is open. Press Yes when Windows asks.";
+            return "Sunshine " + tag + " is installing by itself. Press Yes if Windows asks, then wait a minute.";
         }
         catch (Exception ex) { AppLog.Write("sunshine: " + ex.Message); return "Could not get Sunshine: " + ex.Message; }
     }
@@ -182,8 +182,8 @@ public static class RemotePlay
                 await using var fs = File.Create(file);
                 await resp.Content.CopyToAsync(fs);
             }
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
-            return "Greenlight " + tag + " installer is open. Follow it, then press Open Xbox.";
+            Process.Start(new ProcessStartInfo(file, "/S") { UseShellExecute = true });
+            return "Greenlight " + tag + " is installing by itself. Wait a minute, then press the Xbox button again.";
         }
         catch (Exception ex) { AppLog.Write("greenlight: " + ex.Message); return "Could not get Greenlight: " + ex.Message; }
     }
