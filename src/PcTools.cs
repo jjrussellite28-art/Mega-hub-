@@ -68,7 +68,7 @@ public static class PcTools
         MouseOn = !MouseOn; havePos = false;
         if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
-        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, hold LT = slow, right stick scrolls, A click, B right-click, Y closes the window in front). Click both sticks to turn off." : "Controller mouse OFF");
+        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = right-click, hold LB = slow, right stick scrolls, Y closes the window in front). Click both sticks to turn off." : "Controller mouse OFF");
     }
 
     static double Curve(short v)
@@ -109,14 +109,14 @@ public static class PcTools
             if (x != 0 || y != 0)
             {
                 // relative moves (like a real mouse) with the leftover fraction kept, so nothing is read back from Windows and nothing drifts
-                double k = Gamepad.LiveLT > 100 ? 0.25 : 1.0;   // hold the left trigger = slow, precise pointer for small buttons
+                double k = (b & 0x0100) != 0 ? 0.25 : 1.0;   // hold the left bumper = slow, precise pointer for small buttons
                 px += x * 22 * k; py += y * 22 * k;
                 int dx = (int)Math.Truncate(px), dy = (int)Math.Truncate(py);
                 px -= dx; py -= dy;
                 if (dx != 0 || dy != 0) mouse_event(0x0001, dx, dy, 0, UIntPtr.Zero);
             }
             else { px = 0; py = 0; }
-            bool a = (b & 0x1000) != 0, r = (b & 0x2000) != 0;
+            bool a = (b & 0x1000) != 0 || Gamepad.LiveRT > 100, r = (b & 0x2000) != 0 || Gamepad.LiveLT > 100;   // triggers are the mouse buttons: right trigger = left click, left trigger = right click (A and B work too)
             if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
             if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
             aWas = a; bWas = r;
