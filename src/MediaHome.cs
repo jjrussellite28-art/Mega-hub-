@@ -7,46 +7,32 @@ using Avalonia.Threading;
 
 namespace MegaHubPlus;
 
-// Media home: a big featured title, then Movies and TV shows rows. Real titles come from your catalogue (Cinemeta, or TMDB with your own key).
-// Rows of controls: 0 header (Home, Discover, IPTV, YouTube, More, Search), 1 the featured "Open" button, 2 Movies, 3 TV shows.
+// Media home: your streaming apps as big tiles (Debrify and Stremio first, up to six). Each one opens as its own app, full screen. Guide brings you back.
+// Rows of controls: 0 the side menu, 1 the app tiles (the last one is "Add an app").
 public class MediaHome : Grid, IKeyHandler
 {
     readonly AppSettings s;
-    readonly Action back, more, youtube;
-    readonly Action<Meta> openTitle;
-    readonly Action<string> flow;
+    readonly Action back, youtube, addApp;
+    readonly Action<string> flow, launch;
     readonly HintBar hints;
-    readonly SearchPanel adder = new();
-
-    readonly Image backdrop = new() { Stretch = Stretch.UniformToFill };
-    readonly TextBlock heroKind = Ui.Text("", 15, true, "#9CCBFF");
-    readonly TextBlock heroTitle = Ui.Text("", 52, true);
-    readonly TextBlock heroNote = Ui.Text("", 18, false, "#D2E3F5");
-    readonly Border openBtn;
     readonly List<Border> navBtns = new();
-    readonly List<Border>[] shelf = { new(), new() };
-    readonly List<Meta>[] metas = { new(), new() };
-    readonly StackPanel[] shelfRows = { new() { Orientation = Orientation.Horizontal, Spacing = 14 }, new() { Orientation = Orientation.Horizontal, Spacing = 14 } };
-    readonly ScrollViewer[] scrollers = new ScrollViewer[2];
-    readonly TextBlock[] shelfNote = { Ui.Text("Loading...", 16, false, "#AAFFFFFF"), Ui.Text("Loading...", 16, false, "#AAFFFFFF") };
-    Meta? feature;
-    int r = 2, c;
-    int imgToken;
+    readonly List<Border> tiles = new();
+    readonly List<ShelfFound?> found = new();
+    readonly List<TextBlock> status = new();
+    readonly StackPanel row = new() { Orientation = Orientation.Horizontal, Spacing = 22, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+    readonly TextBlock notice = Ui.Text("", 16, false, "#FFD0A0");
+    int r, c, rail;
 
-    static readonly (string name, string glyph)[] Nav = { ("Search", "\uE721"), ("Home", "\uE80F"), ("Discover", "\uE8F1"), ("Live TV", "\uE7F4"), ("YouTube", "\uE714"), ("Web links", "\uE71B"), ("Private browser", "\uE72E"), ("Official apps", "\uE8A7"), ("Add-ons", "\uE712"), ("Settings", "\uE713") };
-    int rail = 1;
+    static readonly (string name, string glyph)[] Nav = { ("Home", ""), ("Live TV", ""), ("YouTube", ""), ("Web links", ""), ("Private browser", ""), ("Official apps", ""), ("Easynews", ""), ("Settings", "") };
 
-    public MediaHome(AppSettings s, Action back, Action<Meta> openTitle, Action<string> flow, Action more, Action youtube, HintBar hints)
+    public MediaHome(AppSettings s, Action back, Action<string> flow, Action youtube, HintBar hints, Action<string> launch, Action addApp)
     {
-        this.s = s; this.back = back; this.openTitle = openTitle; this.flow = flow; this.more = more; this.youtube = youtube; this.hints = hints;
+        this.s = s; this.back = back; this.flow = flow; this.youtube = youtube; this.hints = hints; this.launch = launch; this.addApp = addApp;
         Background = Ui.B("#07111E");
-        Children.Add(backdrop);
-        Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative), GradientStops = new GradientStops { new GradientStop(Color.Parse("#F207111E"), 0), new GradientStop(Color.Parse("#B007111E"), 0.45), new GradientStop(Color.Parse("#2207111E"), 1) } } });
-        Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = new GradientStops { new GradientStop(Color.Parse("#00000000"), 0.45), new GradientStop(Color.Parse("#F007111E"), 1) } } });
+        Children.Add(GameRowStyle.Atmosphere(null));
+        AppShelf.Seed(s);
 
-        var page = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("*") };
-
-        // side tab rail (like Debrify): logo on top, the sections down the side, clock at the bottom
+        var page = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         var railBox = new Border { Width = 230, Background = Ui.B("#E60A1626"), BorderBrush = Ui.B("#22FFFFFF"), BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(14, 24, 14, 24) };
         var railCol = new DockPanel { LastChildFill = false };
         var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(6, 0, 0, 26), Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand) };
@@ -58,11 +44,11 @@ public class MediaHome : Grid, IKeyHandler
         for (int i = 0; i < Nav.Length; i++)
         {
             int idx = i;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
             var g = PlusParts.Glyph(Nav[i].glyph, 18); g.Width = 24; g.TextAlignment = TextAlignment.Center;
-            row.Children.Add(g);
-            row.Children.Add(Ui.Text(Nav[i].name, 17, true));
-            var b = new Border { Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Child = row, Cursor = new Cursor(StandardCursorType.Hand) };
+            line.Children.Add(g);
+            line.Children.Add(Ui.Text(Nav[i].name, 17, true));
+            var b = new Border { Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Child = line, Cursor = new Cursor(StandardCursorType.Hand) };
             b.PointerPressed += (_, e) => { r = 0; c = idx; rail = idx; Paint(); Activate(); e.Handled = true; };
             navBtns.Add(b); nav.Children.Add(b);
         }
@@ -71,108 +57,77 @@ public class MediaHome : Grid, IKeyHandler
         DockPanel.SetDock(clock, Dock.Bottom); railCol.Children.Add(clock);
         railBox.Child = railCol;
         page.Children.Add(railBox);
-        adder.Box.Watermark = "Search movies and shows, then choose Done";
-        adder.Margin = new Thickness(0, 10, 0, 0);
-        adder.Closed = () => { var q = (adder.Box.Text ?? "").Trim(); adder.Box.Text = ""; SetHints(); if (q.Length > 0) flow("search:" + q); };
 
-        var main = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(44, 22, 56, 36) };
+        var main = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(44, 26, 56, 40) };
         Grid.SetColumn(main, 1); page.Children.Add(main);
-        main.Children.Add(adder);
-
-        // featured title, left
-        var hero = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 700, Margin = new Thickness(0, 0, 0, 22) };
-        heroTitle.TextWrapping = TextWrapping.Wrap; heroNote.TextWrapping = TextWrapping.Wrap; heroNote.MaxLines = 3; heroNote.TextTrimming = TextTrimming.CharacterEllipsis;
-        heroNote.Margin = new Thickness(0, 10, 0, 0);
-        openBtn = new Border { Margin = new Thickness(0, 18, 0, 0), Padding = new Thickness(28, 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Left, Cursor = new Cursor(StandardCursorType.Hand), Child = Ui.Text("▶  Open", 18, true) };
-        openBtn.PointerPressed += (_, e) => { r = 1; c = 0; Paint(); Activate(); e.Handled = true; };
-        hero.Children.Add(heroKind); hero.Children.Add(heroTitle); hero.Children.Add(heroNote); hero.Children.Add(openBtn);
-        Grid.SetRow(hero, 1); main.Children.Add(hero);
-
-        // the two rows
-        var shelves = new StackPanel { Spacing = 6 };
-        for (int k = 0; k < 2; k++)
-        {
-            shelves.Children.Add(Ui.Text(k == 0 ? "Movies" : "TV shows", 18, true));
-            shelfNote[k].Margin = new Thickness(0, 4, 0, 0);
-            var inner = new StackPanel();
-            inner.Children.Add(shelfRows[k]); inner.Children.Add(shelfNote[k]);
-            scrollers[k] = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = inner, MinHeight = 160 };
-            shelves.Children.Add(scrollers[k]);
-        }
-        Grid.SetRow(shelves, 2); main.Children.Add(shelves);
+        var head = new StackPanel();
+        head.Children.Add(Ui.Text("Your apps", 30, true));
+        head.Children.Add(Ui.Text("Pick one. It opens full screen. Press Guide to come back here.", 15, false, "#AAFFFFFF"));
+        main.Children.Add(head);
+        var scroll = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = row };
+        Grid.SetRow(scroll, 1); main.Children.Add(scroll);
+        Grid.SetRow(notice, 2); notice.TextWrapping = TextWrapping.Wrap; main.Children.Add(notice);
         Children.Add(page);
 
-        SetHeroEmpty("Media", "Loading titles...");
-        SetHints();
+        BuildTiles();
+        hints.Set(("A", "Enter", "Open"), ("X", "X", "Update"), ("Y", "Y", "Remove"), ("B", "Esc", "Back to Tabs"));
+        r = 1; c = 0;
         Paint();
-        _ = Load();
     }
 
-    void SetHints() => hints.Set(("A", "Enter", "Open"), ("B", "Esc", "Back to Tabs"), ("▲▼◀▶", "↑↓←→", "Move (left = tabs)"));
+    // 1 to 2 apps: biggest. 3 to 4: medium. 5 to 6: smallest.
+    (double w, double h, double icon) Size() => s.Shelf.Count <= 2 ? (340, 470, 210) : s.Shelf.Count <= 4 ? (264, 370, 150) : (205, 290, 104);
 
-    Task<List<Meta>> Fetch(string type) => s.UseTmdbCatalog && !string.IsNullOrEmpty(s.TmdbKey) ? Tmdb.Catalog(s.TmdbKey!, type, "") : StremioAddons.Catalog(type, "");
-
-    async Task Load()
+    void BuildTiles()
     {
-        List<Meta>[] got;
-        try { got = await Task.WhenAll(Fetch("movie"), Fetch("series")); } catch { got = new[] { new List<Meta>(), new List<Meta>() }; }
-        Dispatcher.UIThread.Post(() =>
+        row.Children.Clear(); tiles.Clear(); found.Clear(); status.Clear();
+        var (w, h, icon) = Size();
+        for (int i = 0; i < s.Shelf.Count; i++)
         {
-            for (int k = 0; k < 2; k++)
-            {
-                metas[k] = got[k].Take(14).ToList();
-                BuildShelf(k);
-            }
-            var first = metas[0].Concat(metas[1]).FirstOrDefault();
-            if (first != null) SetFeature(first);
-            else SetHeroEmpty("Media", "Could not load titles. Check your internet connection, or open Discover or More.");
-            Paint();
-        });
-    }
-
-    void BuildShelf(int k)
-    {
-        shelfRows[k].Children.Clear(); shelf[k].Clear();
-        shelfNote[k].IsVisible = metas[k].Count == 0;
-        if (metas[k].Count == 0) shelfNote[k].Text = "Nothing to show. Check your internet connection.";
-        for (int i = 0; i < metas[k].Count; i++)
+            int idx = i; var e = s.Shelf[i];
+            var art = new Grid { Width = icon, Height = icon, HorizontalAlignment = HorizontalAlignment.Center };
+            art.Children.Add(new Border { CornerRadius = new CornerRadius(icon / 6), Background = Ui.Grad("#2E7BD6", "#1E3E7A"), Child = new TextBlock { Text = e.Name.Length > 0 ? e.Name.Substring(0, 1).ToUpperInvariant() : "?", FontSize = icon / 2.4, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+            var pic = new Image { Stretch = Stretch.Uniform };
+            art.Children.Add(pic);
+            var name = Ui.Text(e.Name, Math.Max(18, icon / 7), true); name.HorizontalAlignment = HorizontalAlignment.Center; name.TextTrimming = TextTrimming.CharacterEllipsis; name.MaxWidth = w - 24;
+            var st = Ui.Text("Checking...", Math.Max(13, icon / 11), false, "#BBFFFFFF"); st.HorizontalAlignment = HorizontalAlignment.Center;
+            var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 14 };
+            col.Children.Add(art); col.Children.Add(name); col.Children.Add(st);
+            var tile = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(2), Child = col, Cursor = new Cursor(StandardCursorType.Hand) };
+            tile.PointerEntered += (_, _) => { r = 1; c = idx; Paint(); };
+            tile.PointerPressed += (_, ev) => { r = 1; c = idx; Paint(); Activate(); ev.Handled = true; };
+            tiles.Add(tile); found.Add(null); status.Add(st); row.Children.Add(tile);
+            _ = Resolve(i, pic);
+        }
+        if (s.Shelf.Count < AppShelf.Max)
         {
-            int idx = i, kk = k; var m = metas[k][i];
-            var art = new Grid();
-            var img = new Image { Stretch = Stretch.UniformToFill };
-            var url = m.Background ?? m.Poster;
-            // the centred name is only for titles that have no picture at all
-            if (url == null) art.Children.Add(new TextBlock { Text = m.Name, Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center });
-            art.Children.Add(img);
-            if (url != null) _ = PickView.LoadImage(url, img, 480);
-            var shade = new Border { VerticalAlignment = VerticalAlignment.Bottom, Padding = new Thickness(10, 14, 10, 8), Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = new GradientStops { new GradientStop(Color.Parse("#00000000"), 0), new GradientStop(Color.Parse("#E0000000"), 1) } }, Child = Ui.Text(m.Name + (string.IsNullOrEmpty(m.Year) ? "" : "  ·  " + m.Year), 14, true) };
-            ((TextBlock)shade.Child).TextTrimming = TextTrimming.CharacterEllipsis;
-            if (url != null) art.Children.Add(shade);
-            var card = new Border { Width = 260, Height = 146, CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(2), ClipToBounds = true, Background = Ui.B("#152A43"), Child = art, Cursor = new Cursor(StandardCursorType.Hand) };
-            card.PointerEntered += (_, _) => { r = 2 + kk; c = idx; Paint(); };
-            card.PointerPressed += (_, e) => { r = 2 + kk; c = idx; Paint(); Activate(); e.Handled = true; };
-            shelf[k].Add(card); shelfRows[k].Children.Add(card);
+            var plus = new Border { Width = 150, Height = h, CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(2), Cursor = new Cursor(StandardCursorType.Hand) };
+            var pc = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 10 };
+            pc.Children.Add(Ui.Text("+", 56, true)); pc.Children.Add(Ui.Text("Add an app", 16, true));
+            foreach (var x in pc.Children.OfType<TextBlock>()) x.HorizontalAlignment = HorizontalAlignment.Center;
+            plus.Child = pc;
+            int pidx = tiles.Count;
+            plus.PointerEntered += (_, _) => { r = 1; c = pidx; Paint(); };
+            plus.PointerPressed += (_, ev) => { r = 1; c = pidx; Paint(); Activate(); ev.Handled = true; };
+            tiles.Add(plus);
+            row.Children.Add(plus);
         }
     }
 
-    void SetHeroEmpty(string title, string note)
+    // is it installed? then its own icon and "Installed", otherwise "Not installed"
+    async Task Resolve(int i, Image pic)
     {
-        feature = null; heroKind.Text = ""; heroTitle.Text = title; heroNote.Text = note; openBtn.IsVisible = false; backdrop.Source = null;
-    }
-
-    void SetFeature(Meta m)
-    {
-        feature = m;
-        heroKind.Text = (m.Type == "series" ? "TV SHOW" : "MOVIE") + (string.IsNullOrEmpty(m.Year) ? "" : "  ·  " + m.Year);
-        heroTitle.Text = m.Name; heroTitle.FontSize = m.Name.Length > 28 ? 40 : 52;
-        heroNote.Text = string.IsNullOrWhiteSpace(m.Description) ? "Press Open to see sources and details." : m.Description;
-        openBtn.IsVisible = true;
-        int my = ++imgToken;
-        var url = m.Background ?? m.Poster;
-        if (url == null) { backdrop.Source = null; return; }
-        var tmp = new Image();
-        _ = PickView.LoadImage(url, tmp, 1280);
-        tmp.PropertyChanged += (_, e) => { if (e.Property == Image.SourceProperty && my == imgToken) backdrop.Source = tmp.Source; };
+        var e = s.Shelf[i];
+        var f = await Task.Run(() => AppShelf.Find(e));
+        var bmp = f == null ? null : await Task.Run(() => AppShelf.Icon(f.Path));
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (i >= found.Count || i >= status.Count || s.Shelf.Count <= i || s.Shelf[i] != e) return;
+            found[i] = f;
+            if (bmp != null) pic.Source = bmp;
+            status[i].Text = f == null ? "Not installed" : "Installed";
+            status[i].Foreground = Ui.B(f == null ? "#FFD0A0" : "#8FE3A6");
+        });
     }
 
     void Paint()
@@ -183,67 +138,71 @@ public class MediaHome : Grid, IKeyHandler
             navBtns[i].Background = on ? Ui.Grad("#F0265888", "#F0193956") : Ui.B(here ? "#55265888" : "#00000000");
             navBtns[i].BorderBrush = Ui.B(on ? "#79BDFF" : here ? "#5579BDFF" : "#00FFFFFF");
         }
-        bool oh = r == 1;
-        openBtn.Background = oh ? Ui.Grad("#FF2E7BD6", "#FF1E4E9A") : Ui.B("#CC1B3350");
-        openBtn.BorderBrush = Ui.B(oh ? "#BFE0FF" : "#55A1BBDF");
-        for (int k = 0; k < 2; k++)
-            for (int i = 0; i < shelf[k].Count; i++)
-            {
-                bool on = r == 2 + k && c == i;
-                shelf[k][i].BorderBrush = Ui.B(on ? "#79BDFF" : "#33FFFFFF");
-                shelf[k][i].Opacity = on ? 1 : 0.85;
-                shelf[k][i].BoxShadow = on ? BoxShadows.Parse("0 0 18 2 #409AFF88") : default;
-                if (on) { shelf[k][i].BringIntoView(); if (i < metas[k].Count && feature != metas[k][i]) SetFeature(metas[k][i]); }
-            }
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            bool on = r == 1 && c == i;
+            tiles[i].Background = on ? Ui.Grad("#F0265888", "#F0193956") : Ui.B("#CC101C30");
+            tiles[i].BorderBrush = Ui.B(on ? "#79BDFF" : "#33FFFFFF");
+            tiles[i].BoxShadow = on ? BoxShadows.Parse("0 0 22 3 #409AFF88") : default;
+            if (on) tiles[i].BringIntoView();
+        }
     }
 
-    int CountIn(int row) => row == 0 ? Nav.Length : row == 1 ? (openBtn.IsVisible ? 1 : 0) : shelf[row - 2].Count;
+    async Task Install(int i, bool update)
+    {
+        var e = s.Shelf[i];
+        notice.Text = (update ? "Checking " : "Getting ") + e.Name + "...";
+        var msg = await AppShelf.InstallOrUpdate(e, found[i]);
+        Dispatcher.UIThread.Post(() => notice.Text = msg);
+    }
 
     void Activate()
     {
+        notice.Text = "";
         if (r == 0)
         {
             switch (Nav[c].name)
             {
-                case "Search": adder.Box.Text = ""; adder.Show(); hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel")); break;
-                case "Home": r = 2; c = 0; Paint(); break;
-                case "Discover": flow("movie"); break;
+                case "Home": r = 1; c = 0; Paint(); break;
                 case "Live TV": flow("iptv"); break;
                 case "YouTube": youtube(); break;
                 case "Web links": flow("weblinks"); break;
                 case "Private browser": flow("private"); break;
                 case "Official apps": flow("official"); break;
-                case "Add-ons": more(); break;
+                case "Easynews": flow("easynews"); break;
                 case "Settings": flow("connections"); break;
             }
-
+            return;
         }
-        else if (r == 1) { if (feature != null) openTitle(feature); }
-        else if (c < metas[r - 2].Count) openTitle(metas[r - 2][c]);
+        if (c >= s.Shelf.Count) { addApp(); return; }
+        var f = AppShelf.Find(s.Shelf[c]);   // looked up again, in case it was just installed
+        found[c] = f;
+        if (f == null) _ = Install(c, false);
+        else launch(f.Path);
     }
 
     public void OnKey(Key key)
     {
-        if (adder.IsOpen) { adder.OnKey(key); return; }
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         if (key == Key.Enter || key == Key.Space) { Activate(); return; }
+        if (r == 1 && key == Key.X && c < s.Shelf.Count) { _ = Install(c, found[c] != null); return; }
+        if (r == 1 && key == Key.Y && c < s.Shelf.Count)
+        {
+            var gone = s.Shelf[c].Name; s.Shelf.RemoveAt(c); s.Save();
+            BuildTiles(); c = Math.Min(c, tiles.Count - 1); Paint();
+            notice.Text = gone + " removed. Add it back with Add an app.";
+            return;
+        }
         if (r == 0)
         {
             if (key == Key.Down) c = Math.Min(Nav.Length - 1, c + 1);
             else if (key == Key.Up) c = Math.Max(0, c - 1);
-            else if (key == Key.Right) { rail = c; r = openBtn.IsVisible ? 1 : (CountIn(2) > 0 ? 2 : 3); c = 0; }
+            else if (key == Key.Right) { rail = c; r = 1; c = 0; }
             else return;
             if (r == 0) rail = c;
         }
-        else if (key == Key.Left) { if (c > 0 && r >= 2) c--; else { r = 0; c = rail; } }
-        else if (key == Key.Right) { if (c < CountIn(r) - 1) c++; }
-        else if (key == Key.Down || key == Key.Up)
-        {
-            int d = key == Key.Down ? 1 : -1, n = r + d;
-            while (n >= 1 && n <= 3 && CountIn(n) == 0) n += d;
-            if (n < 1 || n > 3) return;
-            r = n; c = Math.Clamp(r == 1 ? 0 : c, 0, Math.Max(0, CountIn(r) - 1));
-        }
+        else if (key == Key.Left) { if (c > 0) c--; else { r = 0; c = rail; } }
+        else if (key == Key.Right) { if (c < tiles.Count - 1) c++; }
         else return;
         Paint();
     }

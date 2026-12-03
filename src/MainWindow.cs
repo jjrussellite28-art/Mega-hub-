@@ -374,17 +374,50 @@ public class MainWindow : Window
         else Open();
     }
 
-    // Media home: featured title and rows. "More" opens the older grid with every connection, your files and streaming sites.
+    // Media home: your apps as tiles (Debrify, Stremio and up to four more).
     void ShowMedia()
     {
         var f = NewFlow();
-        Content = new MediaHome(st, ShowTabsScreen, m => f.OpenTitle(m, ShowMedia), k => RunMediaKey(f, k), ShowMediaMore, ShowYouTube, hints);
+        Content = new MediaHome(st, ShowTabsScreen, k => RunMediaKey(f, k), ShowYouTube, hints, LaunchShelf, ShowShelfPicker);
     }
 
-    void ShowMediaMore()
+    // starts an app from Media home, fills the screen with it and comes back when it is closed (Guide also brings this app back)
+    void LaunchShelf(string path)
     {
-        var f = NewFlow();
-        Content = new MediaView(st, ShowMedia, u => { if (u.StartsWith("file:")) PlayMedia(u, Uri.UnescapeDataString(System.IO.Path.GetFileNameWithoutExtension(new Uri(u).LocalPath))); else Content = new BrowserView(st, u, ShowMediaMore, hints); }, hints, k => RunMediaKey(f, k));
+        Topmost = false; WindowState = WindowState.Minimized;
+        void ComeBack(bool keepTop)
+        {
+            WindowState = st.ShellMode ? WindowState.FullScreen : WindowState.Normal; Topmost = true; Activate();
+            DispatcherTimer.RunOnce(() => Topmost = st.ShellMode, TimeSpan.FromMilliseconds(keepTop ? 700 : 300));
+        }
+        _ = Task.Run(async () =>
+        {
+            var (started, proc) = await AppShelf.StartAndFit(path);
+            if (!started) { Dispatcher.UIThread.Post(() => ComeBack(false)); return; }
+            if (proc == null) return;
+            try { await proc.WaitForExitAsync(); } catch { }
+            Dispatcher.UIThread.Post(() => ComeBack(true));
+        });
+    }
+
+    // "Add an app": Debrify and Stremio (if taken off) first, then everything in your Start menu
+    void ShowShelfPicker()
+    {
+        PickView? v = null;
+        v = new PickView(st, "Add an app", "Pick a program to put on Media home.", false, ShowMedia, it =>
+        {
+            var e = (ShelfEntry)it.Tag!;
+            if (st.Shelf.Count < AppShelf.Max && !st.Shelf.Any(x => x.Id == e.Id && x.Path == e.Path)) { st.Shelf.Add(e); st.Save(); }
+            ShowMedia();
+        }, hints);
+        Content = v;
+        _ = Task.Run(() =>
+        {
+            var items = new List<PickItem>();
+            foreach (var b in AppShelf.BuiltIns.Where(b => !st.Shelf.Any(x => x.Id == b.Id))) items.Add(new PickItem(b.Name + " (official)", "Downloaded and updated from here", null, b));
+            foreach (var a in AppLibrary.Load().Where(a => !a.Target.StartsWith("megahub:") && !string.IsNullOrEmpty(a.Target))) items.Add(new PickItem(a.Name, a.Note, null, new ShelfEntry { Id = "custom", Name = a.Name, Path = a.Target }));
+            Dispatcher.UIThread.Post(() => v!.SetItems(items, "No apps found."));
+        });
     }
 
     // the logo: always the very first page (first tab, first item), never the last tab you were on
