@@ -48,9 +48,9 @@ public static class Notices
         {
             bool on = Unread > 0;
             count.Text = Unread.ToString();
-            box.Background = on ? Ui.B("#EE1F6FE0") : Ui.B("#22FFFFFF");
+            box.Background = on ? Ui.B("#FF1F6FE0") : Ui.B("#F2000000");   // black until something new arrives, then bright blue
             box.BoxShadow = on ? BoxShadows.Parse("0 0 16 0 #AA3D8BFF") : default;
-            box.BorderBrush = Ui.B(on ? "#9CC8FF" : "#558BC4FF");
+            box.BorderBrush = Ui.B(on ? "#BFE0FF" : "#33FFFFFF");
             list.Children.Clear();
             if (All.Count == 0) list.Children.Add(Ui.Text("No notifications.", 17, false, "#B9CDEA"));
             foreach (var n in All.Take(6))
