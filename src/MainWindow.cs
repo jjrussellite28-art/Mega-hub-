@@ -323,8 +323,15 @@ public class MainWindow : Window
             case 5: Content = new BrowserView(st, "https://www.youtube.com", ShowTabsScreen, hints, "YouTube", YtScope.Allows, ShowLook); return true;   // the official site only, whole window
             case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
             case 7: Content = new BrowserView(st, "https://www.google.com", ShowTabsScreen, hints); return true;
+            case 8: ShowRemote(); return true;
         }
         return false;
+    }
+
+    void ShowRemote()
+    {
+        RemotePlay.OpenWeb = u => Content = new BrowserView(st, u, ShowRemote, hints);
+        Content = RemoteView.Create(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowRemote, hints), () => { Content = new SettingsView(st, ShowRemote, ApplyMode, ShowSetup, 6); hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); }, hints);
     }
 
     void ShowYouTube() { OpenExtraTab(5); }

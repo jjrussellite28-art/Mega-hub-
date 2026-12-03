@@ -19,6 +19,7 @@ public class CreditsView : Grid, IKeyHandler, ITopAware
         ("Silk.NET (MIT)", "Controller input through SDL."),
         ("Microsoft Edge WebView2", "The web engine of the built-in browser. Free to use and redistribute under Microsoft's WebView2 licence terms."),
         ("QRCoder (MIT)", "Makes the QR codes (github.com/codebude/QRCoder)."),
+        ("Greenlight (MIT)", "Xbox home streaming client by unknownskl (github.com/unknownskl/greenlight). Runs as its own program, unchanged. Mega Hub + only downloads it from its official page when you press the button. Cloud gaming is not used."),
         ("Sunshine and Moonlight (GPL-3)", "Game Stream: Sunshine (github.com/LizardByte/Sunshine) streams this PC; Moonlight (moonlight-stream.org) is the app on your other device. Both run as their own programs, unchanged. Mega Hub + only downloads Sunshine from its official page when you ask."),
         ("mpv (GPL)", "The video player in the Media tab. mpv.io. Source: github.com/mpv-player/mpv. It runs as its own program, unchanged."),
         ("yt-dlp (Unlicense) and QuickJS-ng (MIT)", "Finds YouTube videos and music for the YouTube and Music tabs. yt-dlp: github.com/yt-dlp/yt-dlp. YouTube is a trademark of Google; this app is not affiliated with it."),

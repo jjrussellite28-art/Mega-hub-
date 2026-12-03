@@ -110,10 +110,45 @@ public static class RemotePlay
     {
         try { var p = PsPath(); if (p == null) { if (OpenWeb != null) OpenWeb("https://www.playstation.com/remote-play/"); else Process.Start(new ProcessStartInfo("https://www.playstation.com/remote-play/") { UseShellExecute = true }); return false; } Process.Start(new ProcessStartInfo(p) { UseShellExecute = true }); return true; } catch { return false; }
     }
-    public static void OpenXbox()
+    // Xbox (your own console, at home): Greenlight, a free MIT-licensed open-source client by unknownskl. Only its home streaming is used, never cloud gaming.
+    static string? GlPath()
     {
-        try { Process.Start(new ProcessStartInfo("xbox:") { UseShellExecute = true }); }
-        catch { try { Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?productid=9MV0B5HZVK9Z") { UseShellExecute = true }); } catch { } }
+        foreach (var root in new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) })
+            foreach (var d in new[] { "greenlight", "Greenlight" })
+            {
+                var p = Path.Combine(root, d, "Greenlight.exe");
+                if (File.Exists(p)) return p;
+            }
+        return null;
+    }
+    public static bool GlInstalled => GlPath() != null;
+    public static string GlStatus() { var p = GlPath(); if (p == null) return "Not installed"; try { return "Installed " + FileVersionInfo.GetVersionInfo(p).ProductVersion; } catch { return "Installed"; } }
+    public static bool OpenGl() { try { var p = GlPath(); if (p == null) return false; Process.Start(new ProcessStartInfo(p) { UseShellExecute = true }); return true; } catch { return false; } }
+    public static async Task<string> GlInstallOrUpdate()
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/unknownskl/greenlight/releases/latest"));
+            var tag = doc.RootElement.GetProperty("tag_name").GetString() ?? "";
+            string? url = null, name = null;
+            foreach (var a in doc.RootElement.GetProperty("assets").EnumerateArray())
+            {
+                var n = a.GetProperty("name").GetString() ?? "";
+                if (n.StartsWith("Greenlight-Setup", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { url = a.GetProperty("browser_download_url").GetString(); name = n; break; }
+            }
+            if (url == null || name == null) return "Could not find the Greenlight installer on its page.";
+            var dir = Path.Combine(Path.GetTempPath(), "MegaHubPlus"); Directory.CreateDirectory(dir);
+            var file = Path.Combine(dir, name);
+            using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+            {
+                resp.EnsureSuccessStatusCode();
+                await using var fs = File.Create(file);
+                await resp.Content.CopyToAsync(fs);
+            }
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+            return "Greenlight " + tag + " installer is open. Follow it, then press Open Xbox.";
+        }
+        catch (Exception ex) { AppLog.Write("greenlight: " + ex.Message); return "Could not get Greenlight: " + ex.Message; }
     }
 
     // Windows' own "Cast" panel (Win+K) lists TVs and screens that can show this PC
