@@ -321,6 +321,7 @@ public class MainWindow : Window
             case 4: Content = new NewsView(st, ShowTabsScreen, hints); return true;
             case 5: Content = new BrowserView(st, "https://www.youtube.com", ShowTabsScreen, hints, "YouTube", YtScope.Allows, ShowLook); return true;   // the official site only, whole window
             case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
+            case 7: Content = new BrowserView(st, "https://www.google.com", ShowTabsScreen, hints); return true;
         }
         return false;
     }
@@ -334,7 +335,7 @@ public class MainWindow : Window
     {
         if (k.StartsWith("play:")) { var u = k.Substring(5); var r = st.MediaRecent.FirstOrDefault(x => x.Url == u); PlayMedia(u, r?.Name ?? "Now playing"); }
         else if (k.StartsWith("search:")) f.SearchTitles(k.Substring(7));
-        else if (k == "browser") Content = new BrowserView(st, "https://www.google.com", ShowMedia, hints); else if (k == "addons") f.AddonList(); else if (k == "tracker") f.Tracker(); else if (k == "iptv") f.LiveTv(); else if (k == "jellyfin") f.JellyfinHome(); else if (k == "dav") f.DavBrowse(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
+        else if (k == "addons") f.AddonList(); else if (k == "tracker") f.Tracker(); else if (k == "iptv") f.LiveTv(); else if (k == "jellyfin") f.JellyfinHome(); else if (k == "dav") f.DavBrowse(); else if (k == "trakt") f.TraktHome(); else if (k == "connections") f.Connections(); else if (k == "easynews") f.EasynewsSearch(); else f.Browse(k);
     }
 
     // Media home: featured title and rows. "More" opens the older grid with every connection, your files and streaming sites.

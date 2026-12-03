@@ -26,6 +26,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
         ("News", "Read headlines from your connected news feed.", ""),
         ("YouTube", "Watch inside Mega Hub +: the official YouTube website, or Guest Browse with no account.", ""),
         ("Music", "Open the music player and browse background music.", ""),
+        ("Browser", "Browse the web inside Mega Hub +. Nothing is saved: logins and history are wiped when you leave.", "\uE774"),
     };
 
     // what is shown: Home and Apps first, then the tabs. Real is the old tab number; -1 = Home (front page), -2 = Apps.
@@ -33,7 +34,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
     {
         ("Home", "\uE80F", -1),
         ("Games", Tabs[0].glyph, 0), ("Media", Tabs[1].glyph, 1), ("Store", Tabs[2].glyph, 2), ("Friends", Tabs[3].glyph, 3),
-        ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6),
+        ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6), ("Browser", Tabs[7].glyph, 7),
     };
     readonly Action? openApps;
     readonly Action? openHome;
