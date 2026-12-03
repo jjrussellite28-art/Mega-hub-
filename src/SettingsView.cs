@@ -104,15 +104,10 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 From(5, new[] { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" }, confirmUninstall);
                 break;
             case 6:
-                Head("PAIR YOUR PHONE");
-                res.Add(new Row("Code:  " + PhoneLink.PrettyCode, "Type this in the Mega Mobile app, then press Connect", null));
-                res.Add(new Row("This PC's address", PhoneLink.Address() + "   (only needed if the app can't find the PC by itself)", null));
-                res.Add(new Row("Phone link", PhoneLink.Running ? "Running. Phone and PC must be on the same home Wi-Fi." : "Not running", null));
-                res.Add(new Row("New code", "Make a fresh 6-digit code", () => { PhoneLink.Regenerate(); Build(); }));
-                Head("PAIRED PHONES");
-                res.Add(new Row("Paired phones", PhoneLink.PairedCount() + " paired", null));
-                res.Add(new Row("Forget all phones", "Clears every paired phone and makes a new code", () => Ask("Forget all phones?", "Every paired phone has to pair again with a new code.", "Yes, forget them", true, () => { PhoneLink.ForgetAll(); Build(); })));
-                notes.Add(("Get the app: github.com/jjrussellite28-art/Mega-Mobile (Releases, Beta, MegaMobile.apk). If Windows asks about the firewall the first time, press Allow on private networks.", "#CCFFFFFF"));
+                Head("YOUR PHONE");
+                res.Add(new Row("Pair a phone", "Shows your code", ShowCode));
+                res.Add(new Row("Paired phones", PhoneLink.PairedCount() + " paired", () => Ask("Paired phones", PhoneLink.PairedCount() + " paired. Forget them all? Each phone then pairs again with a new code.", "Forget all", true, () => { PhoneLink.ForgetAll(); Build(); })));
+                res.Add(new Row("Get the app", "Where to download it", () => Ask("Get Mega Mobile", "On your phone open github.com/jjrussellite28-art/Mega-Mobile, then Releases, Beta, MegaMobile.apk. If Windows asks about the firewall the first time, press Allow on private networks.", "OK", false, () => { })));
                 break;
             case 7:
                 Head("CONNECTIONS");
@@ -592,11 +587,12 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             }
             var dlgBox = new StackPanel { Spacing = 14, MaxWidth = 620 };
             dlgBox.Children.Add(Ui.Text(d.title, 26, true));
+            if (dlgBig != null) { var big = Ui.Text(dlgBig, 72, true, "#69B8FF"); big.HorizontalAlignment = HorizontalAlignment.Center; dlgBox.Children.Add(big); }
             var msg = Ui.Text(d.msg, 16, false, d.danger ? "#FFB0B0" : "#E4EFFF");
             msg.TextWrapping = TextWrapping.Wrap; dlgBox.Children.Add(msg);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 8, 0, 0) };
             btns.Children.Add(Btn(d.yes, dlgSel == 0, d.danger, () => { dlg = null; yes(); }));
-            btns.Children.Add(Btn("Cancel", dlgSel == 1, false, no));
+            btns.Children.Add(Btn(dlgNo ?? "Cancel", dlgSel == 1, false, no));
             dlgBox.Children.Add(btns);
             dlgBox.Children.Add(Ui.Text("Left / Right to choose, A to confirm, B to cancel", 13, false, "#99FFFFFF"));
             var dim = new Border { Background = Ui.B("#B0050B16"), Child = new Border { Background = Ui.B("#F00C1830"), BorderBrush = Ui.B("#4A6FB5"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(32, 26), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Child = dlgBox } };
@@ -726,8 +722,15 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         Build();
     }
 
-    void Ask(string title, string msg, string yes, bool danger, Action act) { dlg = (title, msg, yes, danger, act); dlgSel = 1; status.Text = ""; Build(); }
-    void CloseAsk() { dlg = null; confirmShell = false; confirmUninstall = false; Build(); }
+    string? dlgBig, dlgNo;   // optional big text and own "Cancel" label for the popup
+    void Ask(string title, string msg, string yes, bool danger, Action act) { dlg = (title, msg, yes, danger, act); dlgSel = 1; dlgBig = null; dlgNo = null; status.Text = ""; Build(); }
+    // the phone code in a pop-up of its own: big code, New code, Close
+    void ShowCode()
+    {
+        Ask("Pair a phone", "Type this code in the Mega Mobile app, then press Connect.\n\nThis PC: " + PhoneLink.Address() + "  (only needed if the app can't find the PC by itself)", "New code", false, () => { PhoneLink.Regenerate(); ShowCode(); });
+        dlgBig = PhoneLink.PrettyCode; dlgNo = "Close"; Build();
+    }
+    void CloseAsk() { dlg = null; dlgBig = null; dlgNo = null; confirmShell = false; confirmUninstall = false; Build(); }
 
     void EnableShell()
     {
