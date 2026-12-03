@@ -33,7 +33,8 @@ public class MediaHome : Grid, IKeyHandler
     int r = 2, c;
     int imgToken;
 
-    static readonly (string name, string glyph)[] Nav = { ("Home", ""), ("Discover", ""), ("IPTV", ""), ("YouTube", ""), ("More", ""), ("Search", "") };
+    static readonly (string name, string glyph)[] Nav = { ("Search", "\uE721"), ("Home", "\uE80F"), ("Discover", "\uE774"), ("Live TV", "\uE7F4"), ("YouTube", "\uE714"), ("Add-ons", "\uE712"), ("Settings", "\uE713") };
+    int rail = 1;
 
     public MediaHome(AppSettings s, Action back, Action<Meta> openTitle, Action<string> flow, Action more, Action youtube, HintBar hints)
     {
@@ -43,38 +44,40 @@ public class MediaHome : Grid, IKeyHandler
         Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative), GradientStops = new GradientStops { new GradientStop(Color.Parse("#F207111E"), 0), new GradientStop(Color.Parse("#B007111E"), 0.45), new GradientStop(Color.Parse("#2207111E"), 1) } } });
         Children.Add(new Border { Background = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative), GradientStops = new GradientStops { new GradientStop(Color.Parse("#00000000"), 0.45), new GradientStop(Color.Parse("#F007111E"), 1) } } });
 
-        var page = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(64, 26, 64, 40) };
+        var page = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("*") };
 
-        // header: logo (opens Tabs), the five sections, search
-        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
-        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand) };
-        brand.Children.Add(GameRowStyle.Mark()); brand.Children.Add(Ui.Text("Mega Hub +", 22, true));
+        // side tab rail (like Debrify): logo on top, the sections down the side, clock at the bottom
+        var railBox = new Border { Width = 230, Background = Ui.B("#E60A1626"), BorderBrush = Ui.B("#22FFFFFF"), BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(14, 24, 14, 24) };
+        var railCol = new DockPanel { LastChildFill = false };
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Margin = new Thickness(6, 0, 0, 26), Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand) };
+        brand.Children.Add(GameRowStyle.Mark()); brand.Children.Add(Ui.Text("Mega Hub +", 20, true));
         brand.PointerPressed += (_, e) => { back(); e.Handled = true; };
-        top.Children.Add(brand);
-        var nav = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(brand, Dock.Top); railCol.Children.Add(brand);
+        var nav = new StackPanel { Spacing = 6 };
+        DockPanel.SetDock(nav, Dock.Top);
         for (int i = 0; i < Nav.Length; i++)
         {
             int idx = i;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            row.Children.Add(PlusParts.Glyph(Nav[i].glyph, 16));
-            row.Children.Add(Ui.Text(Nav[i].name, 16, true));
-            var b = new Border { Padding = new Thickness(16, 9), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Child = row, Cursor = new Cursor(StandardCursorType.Hand) };
-            b.PointerPressed += (_, e) => { r = 0; c = idx; Paint(); Activate(); e.Handled = true; };
-            navBtns.Add(b);
-            if (i == Nav.Length - 1) continue;
-            nav.Children.Add(b);
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+            var g = PlusParts.Glyph(Nav[i].glyph, 18); g.Width = 24; g.TextAlignment = TextAlignment.Center;
+            row.Children.Add(g);
+            row.Children.Add(Ui.Text(Nav[i].name, 17, true));
+            var b = new Border { Padding = new Thickness(14, 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Child = row, Cursor = new Cursor(StandardCursorType.Hand) };
+            b.PointerPressed += (_, e) => { r = 0; c = idx; rail = idx; Paint(); Activate(); e.Handled = true; };
+            navBtns.Add(b); nav.Children.Add(b);
         }
-        Grid.SetColumn(nav, 1); top.Children.Add(nav);
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
-        right.Children.Add(navBtns[Nav.Length - 1]);
-        var clock = Ui.Clock(); clock.FontSize = 20; right.Children.Add(clock);
-        Grid.SetColumn(right, 2); top.Children.Add(right);
-        var topCol = new StackPanel(); topCol.Children.Add(top);
+        railCol.Children.Add(nav);
+        var clock = Ui.Clock(); clock.FontSize = 20; clock.Margin = new Thickness(8, 0, 0, 0);
+        DockPanel.SetDock(clock, Dock.Bottom); railCol.Children.Add(clock);
+        railBox.Child = railCol;
+        page.Children.Add(railBox);
         adder.Box.Watermark = "Search movies and shows, then choose Done";
         adder.Margin = new Thickness(0, 10, 0, 0);
         adder.Closed = () => { var q = (adder.Box.Text ?? "").Trim(); adder.Box.Text = ""; SetHints(); if (q.Length > 0) flow("search:" + q); };
-        topCol.Children.Add(adder);
-        page.Children.Add(topCol);
+
+        var main = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), Margin = new Thickness(44, 22, 56, 36) };
+        Grid.SetColumn(main, 1); page.Children.Add(main);
+        main.Children.Add(adder);
 
         // featured title, left
         var hero = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 700, Margin = new Thickness(0, 0, 0, 22) };
@@ -83,7 +86,7 @@ public class MediaHome : Grid, IKeyHandler
         openBtn = new Border { Margin = new Thickness(0, 18, 0, 0), Padding = new Thickness(28, 12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Left, Cursor = new Cursor(StandardCursorType.Hand), Child = Ui.Text("▶  Open", 18, true) };
         openBtn.PointerPressed += (_, e) => { r = 1; c = 0; Paint(); Activate(); e.Handled = true; };
         hero.Children.Add(heroKind); hero.Children.Add(heroTitle); hero.Children.Add(heroNote); hero.Children.Add(openBtn);
-        Grid.SetRow(hero, 1); page.Children.Add(hero);
+        Grid.SetRow(hero, 1); main.Children.Add(hero);
 
         // the two rows
         var shelves = new StackPanel { Spacing = 6 };
@@ -96,7 +99,7 @@ public class MediaHome : Grid, IKeyHandler
             scrollers[k] = new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = inner, MinHeight = 160 };
             shelves.Children.Add(scrollers[k]);
         }
-        Grid.SetRow(shelves, 2); page.Children.Add(shelves);
+        Grid.SetRow(shelves, 2); main.Children.Add(shelves);
         Children.Add(page);
 
         SetHeroEmpty("Media", "Loading titles...");
@@ -105,7 +108,7 @@ public class MediaHome : Grid, IKeyHandler
         _ = Load();
     }
 
-    void SetHints() => hints.Set(("A", "Enter", "Open"), ("B", "Esc", "Back to Tabs"), ("▲▼◀▶", "↑↓←→", "Move"));
+    void SetHints() => hints.Set(("A", "Enter", "Open"), ("B", "Esc", "Back to Tabs"), ("▲▼◀▶", "↑↓←→", "Move (left = tabs)"));
 
     Task<List<Meta>> Fetch(string type) => s.UseTmdbCatalog && !string.IsNullOrEmpty(s.TmdbKey) ? Tmdb.Catalog(s.TmdbKey!, type, "") : StremioAddons.Catalog(type, "");
 
@@ -176,9 +179,9 @@ public class MediaHome : Grid, IKeyHandler
     {
         for (int i = 0; i < navBtns.Count; i++)
         {
-            bool on = r == 0 && c == i;
-            navBtns[i].Background = on ? Ui.Grad("#F0265888", "#F0193956") : Ui.B("#99101C30");
-            navBtns[i].BorderBrush = Ui.B(on ? "#79BDFF" : "#44FFFFFF");
+            bool on = r == 0 && c == i, here = r != 0 && rail == i;
+            navBtns[i].Background = on ? Ui.Grad("#F0265888", "#F0193956") : Ui.B(here ? "#55265888" : "#00000000");
+            navBtns[i].BorderBrush = Ui.B(on ? "#79BDFF" : here ? "#5579BDFF" : "#00FFFFFF");
         }
         bool oh = r == 1;
         openBtn.Background = oh ? Ui.Grad("#FF2E7BD6", "#FF1E4E9A") : Ui.B("#CC1B3350");
@@ -202,13 +205,15 @@ public class MediaHome : Grid, IKeyHandler
         {
             switch (Nav[c].name)
             {
-                case "Home": break;
-                case "Discover": flow("movie"); break;
-                case "IPTV": flow("iptv"); break;
-                case "YouTube": youtube(); break;
-                case "More": more(); break;
                 case "Search": adder.Box.Text = ""; adder.Show(); hints.Set(("A", "Enter", "Type"), ("B", "Esc", "Cancel")); break;
+                case "Home": r = 2; c = 0; Paint(); break;
+                case "Discover": flow("movie"); break;
+                case "Live TV": flow("iptv"); break;
+                case "YouTube": youtube(); break;
+                case "Add-ons": more(); break;
+                case "Settings": flow("connections"); break;
             }
+
         }
         else if (r == 1) { if (feature != null) openTitle(feature); }
         else if (c < metas[r - 2].Count) openTitle(metas[r - 2][c]);
@@ -219,13 +224,21 @@ public class MediaHome : Grid, IKeyHandler
         if (adder.IsOpen) { adder.OnKey(key); return; }
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         if (key == Key.Enter || key == Key.Space) { Activate(); return; }
-        if (key == Key.Right) { if (c < CountIn(r) - 1) c++; }
-        else if (key == Key.Left) { if (c > 0) c--; }
+        if (r == 0)
+        {
+            if (key == Key.Down) c = Math.Min(Nav.Length - 1, c + 1);
+            else if (key == Key.Up) c = Math.Max(0, c - 1);
+            else if (key == Key.Right) { rail = c; r = openBtn.IsVisible ? 1 : (CountIn(2) > 0 ? 2 : 3); c = 0; }
+            else return;
+            if (r == 0) rail = c;
+        }
+        else if (key == Key.Left) { if (c > 0 && r >= 2) c--; else { r = 0; c = rail; } }
+        else if (key == Key.Right) { if (c < CountIn(r) - 1) c++; }
         else if (key == Key.Down || key == Key.Up)
         {
             int d = key == Key.Down ? 1 : -1, n = r + d;
-            while (n >= 0 && n <= 3 && CountIn(n) == 0) n += d;
-            if (n < 0 || n > 3) return;
+            while (n >= 1 && n <= 3 && CountIn(n) == 0) n += d;
+            if (n < 1 || n > 3) return;
             r = n; c = Math.Clamp(r == 1 ? 0 : c, 0, Math.Max(0, CountIn(r) - 1));
         }
         else return;
