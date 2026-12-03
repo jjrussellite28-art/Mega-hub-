@@ -440,6 +440,7 @@ public class MediaFlow
                 default: v!.Say("Coming later."); break;
             }
         }, hints, null, "Disconnect");
+        v.Big = true;
         v.OnY = () => { var k = v!.Current?.Tag as string; if (k is "rd" or "tb" or "ad" or "pm") { if (!s.OffServices.Remove(k)) s.OffServices.Add(k); s.Save(); Fill(); } };
         v.SetCustomHints(("A", "Enter", "Connect"), ("Y", "Y", "Switch on/off"), ("X", "X", "Disconnect"), ("B", "Esc", "Back"));
         v.OnX = () =>

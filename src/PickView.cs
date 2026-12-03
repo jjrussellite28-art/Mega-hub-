@@ -30,8 +30,9 @@ public class PickView : Grid, IKeyHandler, ITopAware
     List<PickItem> items = new();
     int sel;
     public bool Landscape;
-    double W => posters ? (Landscape ? 280 : 170) : 520;
-    double H => posters ? (Landscape ? 232 : 300) : 72;
+    public bool Big;   // service tiles: bigger squares with a round badge, like Debrify's service cards
+    double W => posters ? (Landscape ? 280 : 170) : Big ? 370 : 520;
+    double H => posters ? (Landscape ? 232 : 300) : Big ? 176 : 72;
     const double Gap = 14;
 
     public PickView(AppSettings s, string titleText, string subText, bool posters, Action back, Action<PickItem> choose, HintBar hints, Func<string, Task>? onSearch = null, string? extraHint = null)
@@ -104,6 +105,19 @@ public class PickView : Grid, IKeyHandler, ITopAware
                 {
                     var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; sp.Children.Add(name); sp.Children.Add(note);
                     inner = sp;
+                    if (Big)
+                    {
+                        string[] cols = { "#2E7BD6", "#8E5BD9", "#D9822B", "#2FA37A", "#C94F7C", "#4FA3C9" };
+                        var raw = it.Name.TrimStart('✔', '○', ' ');
+                        var letter = new TextBlock { Text = raw.Length > 0 ? raw.Substring(0, 1).ToUpperInvariant() : "?", Foreground = Brushes.White, FontSize = 22, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                        var badge = new Border { Width = 46, Height = 46, CornerRadius = new CornerRadius(23), Background = Ui.B(cols[Math.Abs(raw.GetHashCode()) % cols.Length]), Child = letter, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
+                        bool ok = it.Note.StartsWith("Connected") || it.Note.StartsWith("Installed");
+                        var pill = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 3), Background = Ui.B(ok ? "#3329C46B" : "#33FFFFFF"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0), Child = Ui.Text(ok ? "CONNECTED" : "NOT CONNECTED", 11, true, ok ? "#6BE3A0" : "#BBFFFFFF") };
+                        note.TextWrapping = TextWrapping.Wrap; note.TextTrimming = TextTrimming.None; note.MaxLines = 2;
+                        var big = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                        big.Children.Add(badge); big.Children.Add(name); big.Children.Add(note); big.Children.Add(pill);
+                        inner = big;
+                    }
                 }
                 var card = new Border { Width = W, Height = H, Margin = new Thickness(0, 0, Gap, Gap), Padding = new Thickness(posters ? 6 : 16, posters ? 6 : 0), CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(3), Child = inner, Cursor = new Cursor(StandardCursorType.Hand) };
                 card.PointerPressed += (_, e) => { sel = idx; Paint(); choose(items[idx]); e.Handled = true; };
