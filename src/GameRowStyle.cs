@@ -198,6 +198,7 @@ internal static class GameRowStyle
                 outer.Margin = new Thickness(0);
                 outer.OpacityMask = FadeX(); inner.OpacityMask = FadeY(0.23);
             }
+            bg.IsVisible = bg.Source != null;   // the big blur layer is only drawn when it is really used (it made maximizing the window stall)
             Opacity = visible && bmp != null ? 0.94 : 0;
         }
     }
