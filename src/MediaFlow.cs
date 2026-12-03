@@ -357,16 +357,16 @@ public class MediaFlow
             string St(bool on) => on ? "Connected" : "Not connected. Press A to connect";
             v!.SetItems(new List<PickItem>
             {
-                new("Real-Debrid", St(!string.IsNullOrEmpty(s.RdToken)), null, "rd"),
-                new("TorBox", St(!string.IsNullOrEmpty(s.TbToken)), null, "tb"),
+                new((string.IsNullOrEmpty(s.RdToken) ? "○  " : "✔  ") + "Real-Debrid", St(!string.IsNullOrEmpty(s.RdToken)), null, "rd"),
+                new((string.IsNullOrEmpty(s.TbToken) ? "○  " : "✔  ") + "TorBox", St(!string.IsNullOrEmpty(s.TbToken)), null, "tb"),
                 new("Easynews", Easynews.Ready(s) ? "Connected" : "Not connected. Press A to connect (username, then password)", null, "en"),
-                new("AllDebrid", St(!string.IsNullOrEmpty(s.AdToken)), null, "ad"),
-                new("Premiumize", St(!string.IsNullOrEmpty(s.PmToken)) + " (cached files only)", null, "pm"),
+                new((string.IsNullOrEmpty(s.AdToken) ? "○  " : "✔  ") + "AllDebrid", St(!string.IsNullOrEmpty(s.AdToken)), null, "ad"),
+                new((string.IsNullOrEmpty(s.PmToken) ? "○  " : "✔  ") + "Premiumize", St(!string.IsNullOrEmpty(s.PmToken)) + " (cached files only)", null, "pm"),
                 new("PikPak (experimental)", string.IsNullOrEmpty(s.PpToken) ? "Not connected. Press A (email, then password)" : "Connected as " + s.PpUser, null, "pp"),
                 new("WebDAV", string.IsNullOrEmpty(s.DavUrl) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "dav"),
                 new("Jellyfin and Emby", string.IsNullOrEmpty(s.JfToken) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "jf"),
                 new("Live TV (IPTV)", string.IsNullOrEmpty(s.IptvUrl) ? "Not set. Press A and paste your M3U playlist link" : "Playlist saved. Open Live TV from the Media tab", null, "iptv"),
-                new("TMDB (studios and networks)", string.IsNullOrEmpty(s.TmdbKey) ? "Not set. Press A and paste your own free TMDB API key" : "Connected", null, "tmdb"),
+                new((string.IsNullOrEmpty(s.TmdbKey) ? "○  " : "✔  ") + "TMDB (studios and networks)", string.IsNullOrEmpty(s.TmdbKey) ? "Not set. Press A and paste your own free TMDB API key" : "Connected", null, "tmdb"),
                 new("Trakt", "Open Trakt in the Media tab", null, "later"),
             });
         }
