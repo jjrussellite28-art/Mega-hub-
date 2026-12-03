@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 
 namespace MegaHubPlus;
@@ -86,8 +87,11 @@ public class MediaHome : Grid, IKeyHandler
         {
             int idx = i; var e = s.Shelf[i];
             var art = new Grid { Width = icon, Height = icon, HorizontalAlignment = HorizontalAlignment.Center };
-            art.Children.Add(new Border { CornerRadius = new CornerRadius(icon / 6), Background = Ui.Grad("#2E7BD6", "#1E3E7A"), Child = new TextBlock { Text = e.Name.Length > 0 ? e.Name.Substring(0, 1).ToUpperInvariant() : "?", FontSize = icon / 2.4, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
-            var pic = new Image { Stretch = Stretch.Uniform };
+            var letter = new TextBlock { Text = e.Name.Length > 0 ? e.Name.Substring(0, 1).ToUpperInvariant() : "?", FontSize = icon / 2.4, FontWeight = FontWeight.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var plate = new Border { CornerRadius = new CornerRadius(icon / 6), Background = Ui.Grad("#2E7BD6", "#1E3E7A"), Child = letter };
+            art.Children.Add(plate);
+            var pic = new Image { Stretch = Stretch.Uniform, Margin = new Thickness(icon * 0.12) };
+            RenderOptions.SetBitmapInterpolationMode(pic, BitmapInterpolationMode.HighQuality);
             art.Children.Add(pic);
             var name = Ui.Text(e.Name, Math.Max(18, icon / 7), true); name.HorizontalAlignment = HorizontalAlignment.Center; name.TextTrimming = TextTrimming.CharacterEllipsis; name.MaxWidth = w - 24;
             var st = Ui.Text("Checking...", Math.Max(13, icon / 11), false, "#BBFFFFFF"); st.HorizontalAlignment = HorizontalAlignment.Center;
@@ -97,7 +101,7 @@ public class MediaHome : Grid, IKeyHandler
             tile.PointerEntered += (_, _) => { r = 1; c = idx; Paint(); };
             tile.PointerPressed += (_, ev) => { r = 1; c = idx; Paint(); Activate(); ev.Handled = true; };
             tiles.Add(tile); found.Add(null); status.Add(st); row.Children.Add(tile);
-            _ = Resolve(i, pic);
+            _ = Resolve(i, pic, plate, letter);
         }
         if (s.Shelf.Count < AppShelf.Max)
         {
@@ -115,7 +119,7 @@ public class MediaHome : Grid, IKeyHandler
     }
 
     // is it installed? then its own icon and "Installed", otherwise "Not installed"
-    async Task Resolve(int i, Image pic)
+    async Task Resolve(int i, Image pic, Border plate, TextBlock letter)
     {
         var e = s.Shelf[i];
         var f = await Task.Run(() => AppShelf.Find(e));
@@ -124,7 +128,7 @@ public class MediaHome : Grid, IKeyHandler
         {
             if (i >= found.Count || i >= status.Count || s.Shelf.Count <= i || s.Shelf[i] != e) return;
             found[i] = f;
-            if (bmp != null) pic.Source = bmp;
+            if (bmp != null) { pic.Source = bmp; letter.IsVisible = false; plate.Background = Ui.B("#F2101B30"); plate.BorderBrush = Ui.B("#33FFFFFF"); plate.BorderThickness = new Thickness(1); }
             status[i].Text = f == null ? "Not installed" : "Installed";
             status[i].Foreground = Ui.B(f == null ? "#FFD0A0" : "#8FE3A6");
         });
