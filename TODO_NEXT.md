@@ -1,3 +1,6 @@
+1g. Remote play, phone first (user wants it inside Mega Mobile, no separate Moonlight app). PC side DONE and installed: Settings > Phone > Remote play (install/update Sunshine, open PIN page), not yet tested by user.
+    Phone side PLAN: in Mega Mobile CI, clone moonlight-stream/moonlight-android (GPL-3, ndkBuild, submodules), copy its java/jni/res into the Flutter android/app module, merge manifest, add its dependencies (bouncycastle, jcodec, okhttp, jmdns), then a MethodChannel 'Play on PC' button starts Moonlight's own pairing/stream activities inside our APK. Do it on a branch first so the green APK is never broken. Add credits for Moonlight + Sunshine. iPhone later (App Store vs GPL needs checking).
+    After that: console remote (Xbox/PlayStation), then PC to TV.
 # Next up (ordered). When one is done or talked about, it is moved out and the list moves up. Start from item 1 every time.
 0. (user 2026-12-02) Home like Couch Hub (note 116): Favorites first, top tabs with LB/RB, game logos, blue notification bell with sound. Then the list below.
 
