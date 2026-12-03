@@ -28,7 +28,8 @@
 12. Small leftovers: more key fields hidden, Bluetooth pairing in-app, Media screens, notification bell.
 
 ## Next up
-1. (user 2026-12-03, picture home2.png approved) Media menu redo: Home becomes an app shelf with 6 tiles. Debrify and Stremio first, with the installed app's own Windows icon, big (1-2 apps biggest, 3-4 medium, 5-6 smallest). Tap = download or open full screen around the app, Guide/B = back, X = update from the official page. Settings > Apps adds/removes/reorders up to 4 more. Menu becomes: Home, Live TV (own IPTV + HTTPS switch), YouTube, Web links, Private browser, Official apps, Easynews, Settings. Search, Discover and Add-ons are removed. Nothing of their code is copied or shipped. Then: Easynews tab, Paste a link, My Library.
+1. Easynews tab polish (existing Easynews search now has its own menu entry), then Paste a link and My Library.
+(DONE 2026-12-03, UNTESTED, green build 9ec7ec7: Media Home app shelf with Debrify/Stremio, own icons, full-screen launch, Download/Update, Add an app, Y remove; menu trimmed. Not done: Settings > Apps page, borderless full screen (it maximizes the window).)
 2. (research, last) Where to watch via TMDB (own key, credit JustWatch on screen); check if provider pages play in the browser view (DRM untested).
 3. Playback page in Settings, TV channels, own IPTV guide/favorites/recently watched (asked, unanswered).
 1. New setup assistant: Games part, then Media part (Debrify style), then a short tour (controller mouse/keyboard) and free explore. Show a picture first.
