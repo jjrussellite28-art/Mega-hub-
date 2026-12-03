@@ -123,6 +123,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 break;
             default:
                 Head("DEVELOPER");
+                res.Add(new Row("Builds", "Watch the newest GitHub build", () => openBuilds?.Invoke()));
                 From(6, new[] { "Built from commit", "Installed on", "Web engine (browser)", "Memory in use", "Send report to GitHub", "Copy log", "Open logs folder", "Open settings folder" });
                 break;
         }
@@ -148,7 +149,8 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     readonly Action? openPadTest;
     readonly Action? openCodes;
     readonly Action? toggleDesktop;
-    readonly Action? openCredits;
+    readonly Action? openCredits, openBuilds;
+    int devTaps; DateTime devLast = DateTime.MinValue;   // press Build number 10 times to switch developer mode on
     readonly TextBlock status = Ui.Text("", 15, true, "#F5C542");
     readonly Border statusBox = new() { IsVisible = false, CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 10), Margin = new Thickness(0, 8, 0, 0), Background = Ui.B("#E60B1A33"), BorderBrush = Ui.B("#F5C542"), BorderThickness = new Thickness(1) };
     ScrollViewer? curScroll;
@@ -224,13 +226,13 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
     bool inRight;
     List<Row> rows = new();
 
-    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null, Action? toggleDesktop = null, Action? openCredits = null)
+    public SettingsView(AppSettings s, Action back, Action applyMode, Action? runSetup = null, int startCat = 0, Action? openPadTest = null, Action? openCodes = null, Action? toggleDesktop = null, Action? openCredits = null, Action? openBuilds = null)
     {
         this.runSetup = runSetup;
         this.openPadTest = openPadTest;
         this.openCodes = openCodes;
         this.toggleDesktop = toggleDesktop;
-        this.openCredits = openCredits;
+        this.openCredits = openCredits; this.openBuilds = openBuilds;
         cat = startCat;
         statusBox.Child = status;
         status.TextWrapping = TextWrapping.Wrap;
@@ -364,7 +366,14 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 notes.Add(("Add-ons: only ones signed by the owner will load. Plugins (Weather, News and more) will be listed here too.", "#CCFFFFFF"));
                 break;
             case 6:
-                r.Add(new("Build number", BuildInfo.Version, null));
+                r.Add(new("Build number", BuildInfo.Version, () =>
+                {
+                    if (s.DevMode) { status.Text = "You are already a developer."; return; }
+                    if ((DateTime.Now - devLast).TotalSeconds > 3) devTaps = 0;
+                    devLast = DateTime.Now; devTaps++;
+                    if (devTaps >= 10) { s.DevMode = true; s.Save(); devTaps = 0; status.Text = "You are now a developer."; Build(); }
+                    else if (devTaps >= 6) status.Text = (10 - devTaps) + (10 - devTaps == 1 ? " more press" : " more presses") + " to become a developer.";
+                }));
                 if (s.DevMode) r.Add(new("Built from commit", BuildInfo.Commit, null));
                 if (s.DevMode) r.Add(new("Installed on", BuildInfo.Installed, null));
                 if (s.DevMode) r.Add(new("Web engine (browser)", BuildInfo.WebEngine(), null));

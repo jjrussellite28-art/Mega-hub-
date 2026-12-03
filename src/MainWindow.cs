@@ -393,7 +393,7 @@ public class MainWindow : Window
 
     void ShowSettings()
     {
-        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop, () => { Content = new CreditsView(st, ShowSettings, hints); });
+        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop, () => { Content = new CreditsView(st, ShowSettings, hints); }, () => { Content = new BuildsView(st, ShowSettings, hints); });
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"));
     }
 

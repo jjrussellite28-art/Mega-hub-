@@ -75,7 +75,7 @@ public class AppSettings
     public bool AutoPlay { get; set; }
     public string? SteamKey { get; set; }
     public string? SteamId64 { get; set; }
-    public bool DevMode { get; set; } = true;
+    public bool DevMode { get; set; } = false;
     public string? PpUser { get; set; }
     public string? PpToken { get; set; }
     public string? PpRefresh { get; set; }
