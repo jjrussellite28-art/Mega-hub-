@@ -30,7 +30,25 @@ public static class RemotePlay
         try { var p = ExePath(); return p == null ? "" : FileVersionInfo.GetVersionInfo(p).ProductVersion ?? ""; } catch { return ""; }
     }
 
-    public static string StatusText() => Installed ? "Installed" + (Version() is { Length: > 0 } v ? " " + v : "") : "Not installed";
+    public static bool UpdateAvailable;
+
+    public static string StatusText() => Installed ? "Installed" + (Version() is { Length: > 0 } v ? " " + v : "") + (UpdateAvailable ? " - update available" : "") : "Not installed";
+
+    // asks GitHub once when Mega Hub + starts; if Sunshine is installed and a newer one exists, a notice goes on the bell
+    public static async void CheckForUpdate()
+    {
+        try
+        {
+            if (!Installed || Version().Length == 0) return;
+            using var doc = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/" + Repo + "/releases/latest"));
+            var tag = (doc.RootElement.GetProperty("tag_name").GetString() ?? "").TrimStart('v');
+            var mine = Version().Split('+')[0].TrimStart('v');
+            if (tag.Length == 0 || tag.StartsWith(mine, StringComparison.OrdinalIgnoreCase) || mine.StartsWith(tag, StringComparison.OrdinalIgnoreCase)) return;
+            UpdateAvailable = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => Notices.Add("Sunshine update available", "Version " + tag + " is out. Settings > Phone > Remote play > Streaming server > Update Sunshine."));
+        }
+        catch { }
+    }
 
     // downloads the newest installer from the official Sunshine page and starts it; Windows then asks you to press Yes (only you can)
     public static async Task<string> InstallOrUpdate()
