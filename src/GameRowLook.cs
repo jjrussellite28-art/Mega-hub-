@@ -201,7 +201,11 @@ public class GameRowLook : LookBase, ITopAware
             if (Games.Length > 0) reveal.Select(Games[Sel], true); else PaintSelection(null);
         };
         DetachedFromVisualTree += (_, _) => { reveal?.Dispose(); reveal = null; };
-        SizeChanged += (_, _) => { ResizeCards(); reveal?.Repaint(); };
+        // resizing or maximizing fires SizeChanged many times: repaint the heavy picture layers only once, after the window has settled
+        var settle = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        settle.Tick += (_, _) => { settle.Stop(); reveal?.Repaint(); };
+        SizeChanged += (_, _) => { ResizeCards(); settle.Stop(); settle.Start(); };
+        DetachedFromVisualTree += (_, _) => settle.Stop();
     }
 
     void SetFocus(bool on)

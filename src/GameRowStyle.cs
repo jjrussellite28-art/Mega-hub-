@@ -112,7 +112,15 @@ internal static class GameRowStyle
     public static bool SoftEdges;
 
     // average colour of the top or bottom rows of a picture (for the borders)
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Avalonia.Media.Imaging.Bitmap, object> edgeCache = new();
     static Color Edge(Avalonia.Media.Imaging.Bitmap b, bool top)
+    {
+        if (edgeCache.TryGetValue(b, out var hit) && hit is (Color t0, Color b0)) return top ? t0 : b0;
+        var res = (EdgeRaw(b, true), EdgeRaw(b, false));
+        try { edgeCache.Add(b, res); } catch { }
+        return top ? res.Item1 : res.Item2;
+    }
+    static Color EdgeRaw(Avalonia.Media.Imaging.Bitmap b, bool top)
     {
         var fallback = Color.Parse("#0B1830");
         try
