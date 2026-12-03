@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Text.Json;
 
+namespace MegaHubPlus;
+
 // Remote play (PC to phone / TV) uses Sunshine, a free GPL-3.0 streaming server by LizardByte (github.com/LizardByte/Sunshine).
 // Mega Hub + finds it, installs it and keeps it up to date with one button. Nothing is sent anywhere except the download from GitHub.
 public static class RemotePlay
