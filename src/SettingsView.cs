@@ -11,6 +11,8 @@ namespace MegaHubPlus;
 public class SettingsView : Grid, IKeyHandler, ITopAware
 {
     record Row(string Label, string Value, Action? Act);
+    public Action<bool>? OpenLock;   // set by MainWindow: opens the lock screen (true = make a new combo)
+    public void Rebuild() => Build();
 
     static readonly (string name, string icon)[] CatsAll =
     {
@@ -147,11 +149,20 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                     Head("EXTRAS");
                     From(5, new[] { "Second screen helper" });
                     Head("PROTECTION");
-                    res.Add(new Row("Lock screens and modes", s.ScreensLocked ? "On: nothing here can be changed" : "Off", () =>
+                    string lockNow = !ScreenLock.Enabled(s) ? "Off" : ScreenLock.IsOpen ? "On, unlocked for now" : "On, locked";
+                    res.Add(new Row("Screen lock", lockNow, () =>
                     {
-                        if (s.ScreensLocked) Ask("Unlock screens?", "Then the modes and screens can be changed again, here and from the phone.", "Unlock", false, () => { s.ScreensLocked = false; s.Save(); Build(); });
-                        else Ask("Lock screens and modes?", "Locked: the mode and the screens cannot be changed on this PC or from the phone until you unlock them here.", "Lock", false, () => { s.ScreensLocked = true; s.Save(); Build(); });
+                        if (!ScreenLock.Enabled(s)) { OpenLock?.Invoke(true); return; }
+                        if (ScreenLock.Blocked(s)) { OpenLock?.Invoke(false); return; }
+                        Ask("Screen lock", "Lock it again now, or leave it open until the time runs out?", "Lock now", false, () => { ScreenLock.Close(); Build(); });
                     }));
+                    if (ScreenLock.Enabled(s) && !ScreenLock.Blocked(s))
+                    {
+                        res.Add(new Row("Change combo", "Make a new button combo and keyword", () => OpenLock?.Invoke(true)));
+                        res.Add(Pick("Stays unlocked for", ScreenLock.Times.Select(ScreenLock.TimeName).ToArray(), Math.Max(0, Array.IndexOf(ScreenLock.Times, s.LockMinutes)), i => { s.LockMinutes = ScreenLock.Times[i]; s.Save(); Build(); }));
+                        res.Add(Pick("The lock covers", new[] { "Screens and modes only", "All of Settings (kids mode)" }, s.LockScope, i => { s.LockScope = i; s.Save(); Build(); }));
+                        res.Add(new Row("Turn the lock off", "Removes the combo and keyword", () => Ask("Turn the lock off?", "The combo and keyword are deleted. Anyone can change the screens again.", "Turn off", true, () => { ScreenLock.Reset(s); Build(); })));
+                    }
                     notes.Add(("Screens are found automatically. If you change a setting, Mega Hub + asks you to keep it within 15 seconds, otherwise it goes back by itself.", "#9DB8E8"));
                 }
                 break;

@@ -157,7 +157,7 @@ public static class PhoneLink
                     var l = ScreenPlan.Screens(); int here = ScreenPlan.HereIndex();
                     return (200, JsonSerializer.Serialize(new
                     {
-                        mode = ScreenPlan.Mode(st), locked = st.ScreensLocked, pending = ScreenPlan.Pending,
+                        mode = ScreenPlan.Mode(st), locked = ScreenLock.Blocked(st), pending = ScreenPlan.Pending,
                         screens = l.Select(i => new { n = i.N, name = i.Name, w = i.W, h = i.H, primary = i.Primary, role = ScreenPlan.Role(st, i), here = i.N == here }),
                     }));
                 }
@@ -167,6 +167,7 @@ public static class PhoneLink
                 if (path == "/screens/mode") r = ScreenPlan.Switch(st, d.RootElement.GetProperty("mode").GetString() ?? "");
                 else if (path == "/screens/identify") { ScreenPlan.Identify(); r = (true, "ok"); }
                 else if (path == "/screens/bring") r = ScreenPlan.Bring(st, d.RootElement.GetProperty("n").GetInt32());
+                else if (path == "/screens/resetlock") { ScreenLock.Reset(st); r = (true, "The lock is off."); }
                 else if (path == "/screens/keep") { ScreenPlan.Keep(); r = (true, "ok"); }
                 else if (path == "/screens/undo") { ScreenPlan.Undo(); r = (true, "ok"); }
                 else return (404, "{\"error\":\"not found\"}");

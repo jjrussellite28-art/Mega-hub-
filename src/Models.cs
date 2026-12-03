@@ -120,7 +120,12 @@ public class AppSettings
     public string ScreenMode { get; set; } = "";         // "couch" or "pc" once the Screens page was used ("" = not set up, old behaviour)
     public string CouchScreen { get; set; } = "";        // Windows name of the screen Mega Hub + uses in Couch mode ("" = automatic)
     public string PcScreen { get; set; } = "";           // same for PC mode
-    public bool ScreensLocked { get; set; }              // modes and screens can only be changed after unlocking
+    public bool ScreensLocked { get; set; }              // the lock is on
+    public string LockCombo { get; set; } = "";          // salt:hash of the button combo (never the buttons themselves)
+    public string LockKeyword { get; set; } = "";        // salt:hash of the person's own keyword (a way back in)
+    public int LockLen { get; set; }                     // how many buttons the combo has
+    public int LockMinutes { get; set; } = 15;           // stays unlocked this long (0 = until the app closes)
+    public int LockScope { get; set; }                   // 0 = screens and modes only, 1 = all of Settings
     public string SavedLayout { get; set; } = "";        // the screen layout before Couch mode changed it, so PC mode can put it back
     public int KbKeyColour { get; set; }    // pad keyboard look (index into the lists in PadKeyboard)
     public int KbGlow { get; set; } = 1;

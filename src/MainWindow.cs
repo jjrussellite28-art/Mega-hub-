@@ -427,7 +427,9 @@ public class MainWindow : Window
 
     void ShowSettings()
     {
+        if (ScreenLock.SettingsBlocked(st)) { Content = new LockView(st, hints, false, ok => { if (ok) ShowSettings(); else ShowLook(); }); return; }   // lock covers all of Settings
         Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, RemotePlay.AskNow ? 6 : 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop, () => { Content = new CreditsView(st, ShowSettings, hints); }, () => { Content = new BuildsView(st, ShowSettings, hints); });
+        if (Content is SettingsView sv0) sv0.OpenLock = make => { var back = Content; Content = new LockView(st, hints, make, _ => { Content = back; if (back is SettingsView sv1) sv1.Rebuild(); hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); }); };
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"));
     }
 

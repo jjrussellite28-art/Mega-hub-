@@ -121,7 +121,7 @@ public static class ScreenPlan
     public static (bool ok, string msg) Switch(AppSettings st, string mode)
     {
         if (Main == null) return (false, "Mega Hub + is not ready yet.");
-        if (st.ScreensLocked) return (false, "Screens are locked. Unlock them in Settings > Screens on the PC.");
+        if (ScreenLock.Blocked(st)) return (false, "Screens are locked. On the PC open Settings > Screens > Screen lock.");
         if (mode != "couch" && mode != "pc") return (false, "Unknown mode.");
         if (Pending) return (false, "Answer the Keep question on the PC first.");
         if (Mode(st) == mode && !string.IsNullOrEmpty(st.ScreenMode)) return (true, "Already in that mode.");
@@ -134,7 +134,7 @@ public static class ScreenPlan
     // the screen for a mode (n = number in the list, 0 = automatic)
     public static (bool ok, string msg) Choose(AppSettings st, string mode, int n)
     {
-        if (st.ScreensLocked) return (false, "Screens are locked.");
+        if (ScreenLock.Blocked(st)) return (false, "Screens are locked. On the PC open Settings > Screens > Screen lock.");
         var l = Screens();
         var dev = n <= 0 || n > l.Count ? "" : l[n - 1].Dev;
         if (mode == "couch") st.CouchScreen = dev; else st.PcScreen = dev;
