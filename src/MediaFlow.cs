@@ -312,6 +312,12 @@ public class MediaFlow
 
 
     // one screen per Debrid-style service: open the site inside Mega Hub +, find the key, paste it here. Same steps for every service.
+    static async Task<string?> TmdbCheck(string key)
+    {
+        try { using var h = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(20) }; var r = await h.GetAsync("https://api.themoviedb.org/3/configuration?api_key=" + Uri.EscapeDataString(key)); return r.IsSuccessStatusCode ? "your TMDB account" : null; }
+        catch { return null; }
+    }
+
     void Guide(string name, string url, string where, Func<string, Task<string?>> check, Action<string> save)
     {
         PickView? g = null;
@@ -376,7 +382,7 @@ public class MediaFlow
                 case "dav": v!.AskText("WebDAV address (https://...), then Done", a => v.AskText("Username (or leave empty), then Done", u => v.AskText("Password (or leave empty), then Done", p => { s.DavUrl = a.Trim(); s.DavUser = u; s.DavPass = p; s.Save(); Fill(); v.Say("Saved."); }))); break;
                 case "jf": v!.AskText("Jellyfin or Emby address (http://...:8096), then Done", a => v.AskText("Username, then Done", u => v.AskText("Password, then Done", async p => { v.Say("Signing in..."); var tok = await Jellyfin.Login(a.Trim(), u, p); if (tok == null) { v.Say("Could not sign in. Check the address, username and password."); return; } s.JfUrl = a.Trim().TrimEnd('/'); s.JfUser = tok.Value.userId; s.JfToken = tok.Value.token; s.Save(); Fill(); v.Say("Connected."); }))); break;
                 case "iptv": v!.AskText("Paste your M3U playlist link, then Done", x => { s.IptvUrl = x.Trim(); s.Save(); Fill(); v.Say("Saved."); }); break;
-                case "tmdb": v!.AskText("Paste your TMDB API key (v3), then Done", x => { s.TmdbKey = x.Trim(); s.Save(); Fill(); v.Say("Saved. It is used for studios and networks on title pages."); }); break;
+                case "tmdb": Guide("TMDB", "https://www.themoviedb.org/settings/api", "Sign up free first (Mega Hub + browser works), then on that page copy the API Key (v3 auth).", TmdbCheck, x => s.TmdbKey = x); break;
                 case "en":
                     v!.AskText("Easynews username, then Done", u => v.AskText("Easynews password, then Done", p => { s.EasynewsUser = u; s.EasynewsPass = p; s.Save(); Fill(); v.Say("Saved. It is checked when you search."); }));
                     break;

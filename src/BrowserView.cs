@@ -29,6 +29,7 @@ class WebViewHost : NativeControlHost
     public Action<uint, bool>? Accel;
     public Action<CoreWebView2>? Ready;
     readonly string folder, args;
+    bool priv;
 
     public WebViewHost(string url, string folder = "webview", string args = "") { start = url; Url = url; this.folder = folder; this.args = args; }
 
@@ -46,6 +47,7 @@ class WebViewHost : NativeControlHost
     protected override void DestroyNativeControlCore(IPlatformHandle control)
     {
         var top = VisualRoot as Window;
+        try { if (priv) _ = ctl?.CoreWebView2?.Profile.ClearBrowsingDataAsync(); } catch { }
         try { ctl?.Close(); } catch { }
         ctl = null;
         if (child != IntPtr.Zero) DestroyWindow(child);
@@ -68,6 +70,13 @@ class WebViewHost : NativeControlHost
             ctl.IsVisible = true;
             var w = ctl.CoreWebView2;
             w.Settings.AreDevToolsEnabled = false;
+            // the plain browser keeps nothing: no saved passwords or form data, and cookies, logins, history and cache are wiped every time it opens and closes
+            priv = folder == "webview" && Scope == null;
+            if (priv)
+            {
+                w.Settings.IsPasswordAutosaveEnabled = false; w.Settings.IsGeneralAutofillEnabled = false;
+                try { await w.Profile.ClearBrowsingDataAsync(); } catch { }
+            }
             w.SourceChanged += (_, _) => { Url = w.Source; Changed?.Invoke(w.Source); };
             w.NewWindowRequested += (_, e) => { e.Handled = true; if (Scope != null && !Scope(e.Uri)) { Blocked?.Invoke(e.Uri); return; } w.Navigate(e.Uri); };   // stay in this one view
             w.NavigationStarting += (_, e) => { if (Scope != null && !Scope(e.Uri)) { e.Cancel = true; Blocked?.Invoke(e.Uri); } };
