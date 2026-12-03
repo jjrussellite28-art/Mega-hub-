@@ -28,7 +28,9 @@
 12. Small leftovers: more key fields hidden, Bluetooth pairing in-app, Media screens, notification bell.
 
 ## Next up
-1. Easynews tab polish (existing Easynews search now has its own menu entry), then Paste a link and My Library.
+1. (user 2026-12-03) RESEARCH FIRST: AI video upscaling for Stremio and Debrify on the PC (user wants it like the Nvidia Shield Pro). Check his graphics card, then options: driver upscaling (RTX Video Super Resolution), a whole-window tool, mpv shaders if their players allow. Say plainly what works and what does not.
+1a. (user 2026-12-03) Game Mods button on the game detail screen (single-player games only, link to the mod page, install files you download with backup and one-button undo, anti-cheat warning). Ask where the button goes first.
+2. Easynews tab polish (existing Easynews search now has its own menu entry), then Paste a link and My Library.
 (DONE 2026-12-03, UNTESTED, green build 9ec7ec7: Media Home app shelf with Debrify/Stremio, own icons, full-screen launch, Download/Update, Add an app, Y remove; menu trimmed. Not done: Settings > Apps page, borderless full screen (it maximizes the window).)
 2. (research, last) Where to watch via TMDB (own key, credit JustWatch on screen); check if provider pages play in the browser view (DRM untested).
 3. Playback page in Settings, TV channels, own IPTV guide/favorites/recently watched (asked, unanswered).
