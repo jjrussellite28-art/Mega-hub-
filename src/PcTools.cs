@@ -111,6 +111,12 @@ public static class PcTools
             // inside Mega Hub + the pointer stays on its screen; over a Windows prompt or another program it moves freely, so you can click Allow with the pad
             if (OurWindowInFront()) LockPointer(); else ReleasePointer();
             Stick(out double x, out double y);
+            // the D-pad does what the left stick does: it moves the pointer (steady speed; LB slow, RB fast still apply)
+            if (x == 0 && y == 0)
+            {
+                if ((b & 0x0004) != 0) x -= 0.45; if ((b & 0x0008) != 0) x += 0.45;
+                if ((b & 0x0001) != 0) y -= 0.45; if ((b & 0x0002) != 0) y += 0.45;
+            }
             if (x != 0 || y != 0)
             {
                 // relative moves (like a real mouse) with the leftover fraction kept, so nothing is read back from Windows and nothing drifts
@@ -140,8 +146,6 @@ public static class PcTools
                 Edge(0x2000, ref pB, () => Tap(0x1B));                       // B = back out (Esc)
                 Edge(0x4000, ref pX, () => PadKeyboard.Toggle());            // X = open / close the pad keyboard
                 Edge(0x8000, ref yWas, () => Combo(0x12, 0x73));             // Y = close the window in front (Alt+F4)
-                Edge(0x0001, ref pU, () => Tap(0x26)); Edge(0x0002, ref pD, () => Tap(0x28));   // D-pad = arrow keys
-                Edge(0x0004, ref pL, () => Tap(0x25)); Edge(0x0008, ref pR, () => Tap(0x27));
                 Edge(0x0010, ref pS, () => Tap(0x5B));                       // Menu = Windows key
                 Edge(0x0020, ref pV, () => Combo(0x12, 0x09));               // View = switch window (Alt+Tab)
             }
