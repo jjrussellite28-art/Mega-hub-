@@ -19,10 +19,26 @@ public static class PcTools
     [DllImport("user32.dll")] static extern bool ClipCursor(IntPtr r);
     static bool clipped;
 
-    // keeps the pointer inside the Mega Hub + window (so it cannot wander onto the second monitor)
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cb; public RECT mon, work; public uint flags; }
+    [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
+    static RECT lastClip;
+
+    // keeps the pointer inside the Mega Hub + window only when it fills a whole screen (couch / full-screen), so it cannot wander onto the second monitor.
+    // A normal window is never fenced: the title bar buttons (minimize, maximize, close) need the pointer to move freely.
     static void LockPointer()
     {
-        try { if (GetWindowRect(GetForegroundWindow(), out var r)) { ClipCursor(ref r); clipped = true; } } catch { }
+        try
+        {
+            var h = GetForegroundWindow();
+            if (!GetWindowRect(h, out var r)) return;
+            var mi = new MONITORINFO { cb = Marshal.SizeOf<MONITORINFO>() };
+            bool full = GetMonitorInfo(MonitorFromWindow(h, 2), ref mi) && r.R - r.L >= mi.mon.R - mi.mon.L - 16 && r.B - r.T >= mi.mon.B - mi.mon.T - 16;
+            if (!full) { ReleasePointer(); return; }
+            if (clipped && r.L == lastClip.L && r.T == lastClip.T && r.R == lastClip.R && r.B == lastClip.B) return;   // only when it changed
+            ClipCursor(ref r); clipped = true; lastClip = r;
+        }
+        catch { }
     }
     // when the controller mouse is switched on, the pointer jumps to the middle of the Mega Hub + window so you can see it
     static void CenterPointer()
