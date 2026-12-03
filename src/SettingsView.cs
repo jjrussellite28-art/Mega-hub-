@@ -67,7 +67,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("COLOURS");
                 From(0, new[] { "Colour theme", "Top bar icons", "Top banner" });
                 Head("GRAPHICS");
-                From(5, new[] { "Graphics card for video", "NVIDIA app / graphics driver" });
+                From(5, new[] { "Graphics card for video", "NVIDIA app / graphics driver", "Game upscaling" });
                 Head("SOUND");
                 From(0, new[] { "Menu sounds" });
                 Head("MUSIC");
@@ -475,6 +475,18 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                         Process.Start(new ProcessStartInfo(File.Exists(exe) ? exe : "https://www.nvidia.com/en-us/software/nvidia-app/") { UseShellExecute = true });
                     }
                     catch (Exception ex) { status.Text = "Could not open it: " + ex.Message; Build(); }
+                }));
+                r.Add(new("Game upscaling", "Opens NVIDIA's Image Scaling page. Magpie and DLSS Swapper can be added on the Media home shelf.", () =>
+                {
+                    try
+                    {
+                        var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "Control Panel Client", "nvcplui.exe");
+                        var app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVIDIA app", "CEF", "NVIDIA app.exe");
+                        Process.Start(new ProcessStartInfo(File.Exists(app) ? app : File.Exists(exe) ? exe : "https://www.nvidia.com/en-us/software/nvidia-app/") { UseShellExecute = true });
+                        status.Text = "Opened NVIDIA. Image Scaling is under Graphics / Global settings.";
+                    }
+                    catch (Exception ex) { status.Text = "Could not open it: " + ex.Message; }
+                    Build();
                 }));
                 r.Add(new("Windows Settings", "Wi-Fi, Bluetooth, display...", () => RunPower("ms-settings:", null, false)));
                 r.Add(new("Task Manager", "See what is running", () => RunPower("taskmgr.exe", null, false)));

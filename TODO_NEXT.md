@@ -28,7 +28,7 @@
 12. Small leftovers: more key fields hidden, Bluetooth pairing in-app, Media screens, notification bell.
 
 ## Next up
-1. (user 2026-12-03) RESEARCH FIRST: AI video upscaling for Stremio and Debrify on the PC (user wants it like the Nvidia Shield Pro). Check his graphics card, then options: driver upscaling (RTX Video Super Resolution), a whole-window tool, mpv shaders if their players allow. Say plainly what works and what does not.
+1. (user 2026-12-03) DROPPED for video: AI video upscaling (Debrify's player cannot do it; user said throw it out). GAMES upscaling (user said yes to both, wants it inside our app, no websites): (a) Settings row that opens the NVIDIA panel at Image Scaling (driver has no public toggle), (b) optional shelf apps Magpie and DLSS Swapper (user installs from official release), (c) DLSS via Game Mods button. Ask where it goes in Settings, show a picture first, build only after "build".
 1a. (user 2026-12-03) Game Mods button on the game detail screen (single-player games only, link to the mod page, install files you download with backup and one-button undo, anti-cheat warning). Ask where the button goes first.
 2. Easynews tab polish (existing Easynews search now has its own menu entry), then Paste a link and My Library.
 (DONE 2026-12-03, UNTESTED, green build 9ec7ec7: Media Home app shelf with Debrify/Stremio, own icons, full-screen launch, Download/Update, Add an app, Y remove; menu trimmed. Not done: Settings > Apps page, borderless full screen (it maximizes the window).)

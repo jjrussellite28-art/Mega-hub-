@@ -21,6 +21,8 @@ public static class AppShelf
         new() { Id = "debrify", Name = "Debrify" },
         new() { Id = "stremio", Name = "Stremio" },
         new() { Id = "stremio-community", Name = "Stremio Community" },   // optional, made by other people; not on the shelf until you add it
+        new() { Id = "magpie", Name = "Magpie" },                          // optional: scales any game window up
+        new() { Id = "dlss-swapper", Name = "DLSS Swapper" },              // optional: updates the DLSS file inside games
     };
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern uint PrivateExtractIcons(string file, int index, int cx, int cy, IntPtr[] icons, uint[] ids, uint n, uint flags);
@@ -184,6 +186,16 @@ public static class AppShelf
             {
                 Process.Start(new ProcessStartInfo("https://github.com/Zaarrg/stremio-community-v5/releases") { UseShellExecute = true });
                 return "Opened the Stremio Community releases page in your browser. It is made by other people, not Stremio. Pick the x64 installer, install it, then come back here.";
+            }
+            if (e.Id == "magpie")
+            {
+                Process.Start(new ProcessStartInfo("https://github.com/Blinue/Magpie/releases") { UseShellExecute = true });
+                return "Opened the Magpie releases page in your browser. It is made by other people. Download the latest version, install it, then come back here.";
+            }
+            if (e.Id == "dlss-swapper")
+            {
+                Process.Start(new ProcessStartInfo("https://github.com/beeradmoore/dlss-swapper/releases") { UseShellExecute = true });
+                return "Opened the DLSS Swapper releases page in your browser. It is made by other people. Download the latest version, install it, then come back here.";
             }
             if (e.Id == "debrify")
             {
