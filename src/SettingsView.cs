@@ -113,6 +113,9 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("REMOTE PLAY (STREAM THIS PC)");
                 res.Add(new Row("Streaming server (Sunshine)", RemotePlay.StatusText(), () => Ask("Streaming server", "Sunshine is the free streaming server (GPL-3.0, by LizardByte). Press the button to download the newest version from its official page and install or update it. Windows will ask you to press Yes.", RemotePlay.Installed ? "Update Sunshine" : "Install Sunshine", false, async () => { status.Text = "Getting Sunshine..."; var m = await RemotePlay.InstallOrUpdate(); status.Text = m; })));
                 res.Add(new Row("Pair a streaming device", "Opens the PIN page on this PC", () => { if (!RemotePlay.Installed) { status.Text = "Install the streaming server first."; return; } RemotePlay.OpenPairPage(); }));
+                Head("NEW HERE?");
+                res.Add(new Row("HOW TO ADD THIS  (step by step)", "Tap to read", () => Ask("How to play your PC on your phone",
+                    "1. On this PC press Install Sunshine above and press Yes when Windows asks. The first time, Sunshine's page asks you to make its own username and password. Make them yourself.\n\n2. On your phone get the Moonlight app (Mega Mobile when it has it built in, or the official Moonlight from Google Play, the App Store or moonlight-stream.org).\n\n3. Open it on the same Wi-Fi and pick this PC. It shows a PIN.\n\n4. Here press Pair a streaming device and type the PIN in the page that opens.\n\n5. Pick Desktop or a game on your phone and play.", "Got it", false, () => { })));
                 break;
             case 7:
                 Head("CONNECTIONS");
