@@ -116,6 +116,11 @@ public class AppSettings
     public int BgFps { get; set; } = 24;
     public string MainScreen { get; set; } = "";        // Couch mode: this screen becomes the Windows main screen ("" = leave Windows as it is)
     public string SavedLayout { get; set; } = "";        // the screen layout before Couch mode changed it, so PC mode can put it back
+    public int KbKeyColour { get; set; }    // pad keyboard look (index into the lists in PadKeyboard)
+    public int KbGlow { get; set; } = 1;
+    public int KbFont { get; set; }
+    public int KbLabels { get; set; }
+    public int KbSize { get; set; } = 1;
     public bool SoftEdges { get; set; } = false;   // game pictures: false = black borders (default), true = blurred sides
     public int KillKeys { get; set; }
     public bool SoundsOff { get; set; }

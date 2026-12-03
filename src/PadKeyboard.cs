@@ -23,17 +23,25 @@ public class PadKeyboard : Window
         cur = new PadKeyboard(); cur.Show();
     }
 
+    // the look, chosen in Settings › Controller › Pad keyboard look
+    public static readonly (string name, string hex)[] KeyColours = { ("Deep navy", "#1B2A47"), ("Black", "#14161C"), ("Slate", "#2B3342"), ("Purple", "#2E2250"), ("Forest", "#17372A"), ("Crimson", "#4A1B25") };
+    public static readonly (string name, string hex)[] Glows = { ("Off", ""), ("Blue", "#69B8FF"), ("Green", "#3DDC84"), ("Red", "#FF4D5E"), ("Purple", "#B07CFF"), ("Amber", "#FFC24A"), ("White", "#FFFFFF") };
+    public static readonly (string name, string font)[] Fonts = { ("Segoe UI (default)", "Segoe UI"), ("Bahnschrift (sporty)", "Bahnschrift"), ("Consolas (code)", "Consolas"), ("Segoe UI Black (bold)", "Segoe UI Black"), ("Comic Sans (fun)", "Comic Sans MS") };
+    public static readonly string[] LabelStyles = { "Small letters (q w e)", "Capital letters (Q W E)" };
+    public static readonly (string name, double k)[] Sizes = { ("Small", 0.85), ("Normal", 1.0), ("Big", 1.2) };
+    static AppSettings L = new();
     bool shift, ctrl;
     readonly List<(Border b, string lower, string upper)> letters = new();
     Border? shiftKey, ctrlKey;
 
     PadKeyboard()
     {
+        L = AppSettings.Load();
         Title = "Mega Hub + keyboard";
         SystemDecorations = SystemDecorations.None;
         Topmost = true; ShowActivated = false; ShowInTaskbar = false; CanResize = false;
         Background = Ui.B("#F00C1830");
-        Width = 920;
+        Width = 920 * Sizes[Math.Clamp(L.KbSize, 0, Sizes.Length - 1)].k;
         WindowStartupLocation = WindowStartupLocation.Manual;
         var col = new StackPanel { Spacing = 4, Margin = new Thickness(16, 12) };
         var head = new Grid();
@@ -55,7 +63,8 @@ public class PadKeyboard : Window
             col.Children.Add(Row(line.ToArray()));
         }
         col.Children.Add(Row(Key("Space", 7, () => PcTools.Tap(0x20)), Key("←", 1, () => PcTools.Tap(0x25)), Key("↑", 1, () => PcTools.Tap(0x26)), Key("↓", 1, () => PcTools.Tap(0x28)), Key("→", 1, () => PcTools.Tap(0x27)), Key("Esc", 1.8, () => PcTools.Tap(0x1B))));
-        Content = new Border { BorderBrush = Ui.B("#4A6FB5"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(14), Child = col };
+        var glow = Glows[Math.Clamp(L.KbGlow, 0, Glows.Length - 1)].hex;
+        Content = new Border { BorderBrush = Ui.B(glow == "" ? "#4A6FB5" : glow), BorderThickness = new Thickness(glow == "" ? 2 : 3), CornerRadius = new CornerRadius(14), Child = col };
         SizeToContent = SizeToContent.Height;
         Opened += (_, _) =>
         {
@@ -77,17 +86,20 @@ public class PadKeyboard : Window
             }
             catch { }
         };
+        Refresh();
         Closed += (_, _) => { if (cur == this) cur = null; if (shift) PcTools.Hold(0x10, false); };
     }
 
     static StackPanel Row(params Control[] items) { var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center }; foreach (var i in items) r.Children.Add(i); return r; }
 
-    static Border Q(string t, Action a) => Btn(t, 100, "#17335F", a, 15);
-    Border Key(string t, double w, Action a) { var b = Btn(t, 62 * w, "#1B2A47", a, 20); if (t.Length == 1 && char.IsLetter(t[0])) letters.Add((b, t, t.ToUpperInvariant())); return b; }
-    static Border Btn(string t, double w, string bg, Action a, double fs)
+    Border Q(string t, Action a) => Btn(t, 100, "#17335F", a, 15);
+    Border Key(string t, double w, Action a) { var b = Btn(t, 62 * w, KeyColours[Math.Clamp(L.KbKeyColour, 0, KeyColours.Length - 1)].hex, a, 20); if (t.Length == 1 && char.IsLetter(t[0])) letters.Add((b, t, t.ToUpperInvariant())); return b; }
+    Border Btn(string t, double w, string bg, Action a, double fs)
     {
-        var b = new Border { Width = w, Height = 46, CornerRadius = new CornerRadius(9), Background = Ui.B(bg), BorderBrush = Ui.B("#3A4D70"), BorderThickness = new Thickness(2),
-            Child = new TextBlock { Text = t, FontSize = fs, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+        var gl = Glows[Math.Clamp(L.KbGlow, 0, Glows.Length - 1)].hex;
+        var z = Sizes[Math.Clamp(L.KbSize, 0, Sizes.Length - 1)].k;
+        var b = new Border { Width = w * z, Height = 46 * z, CornerRadius = new CornerRadius(9), Background = Ui.B(bg), BorderBrush = Ui.B(gl == "" ? "#3A4D70" : gl), BorderThickness = new Thickness(2),
+            Child = new TextBlock { Text = t, FontFamily = new FontFamily(Fonts[Math.Clamp(L.KbFont, 0, Fonts.Length - 1)].font), FontSize = fs * z, FontWeight = FontWeight.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
         b.PointerPressed += (_, e) => { a(); e.Handled = true; };
         return b;
     }
@@ -107,7 +119,7 @@ public class PadKeyboard : Window
 
     void Refresh()
     {
-        foreach (var (b, lo, up) in letters) ((TextBlock)b.Child!).Text = shift ? up : lo;
+        foreach (var (b, lo, up) in letters) ((TextBlock)b.Child!).Text = (shift || L.KbLabels == 1) ? up : lo;
         if (shiftKey != null) shiftKey.Background = Ui.B(shift ? "#2A5FB8" : "#1B2A47");
         if (ctrlKey != null) ctrlKey.Background = Ui.B(ctrl ? "#2A5FB8" : "#1B2A47");
     }
