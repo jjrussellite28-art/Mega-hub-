@@ -104,10 +104,11 @@ public static class RemotePlay
         }
         return null;
     }
+    public static Action<string>? OpenWeb;   // MainWindow: opens a page inside Mega Hub +
     public static bool PsInstalled => PsPath() != null;
     public static bool OpenPs()
     {
-        try { var p = PsPath(); if (p == null) { Process.Start(new ProcessStartInfo("https://www.playstation.com/remote-play/") { UseShellExecute = true }); return false; } Process.Start(new ProcessStartInfo(p) { UseShellExecute = true }); return true; } catch { return false; }
+        try { var p = PsPath(); if (p == null) { if (OpenWeb != null) OpenWeb("https://www.playstation.com/remote-play/"); else Process.Start(new ProcessStartInfo("https://www.playstation.com/remote-play/") { UseShellExecute = true }); return false; } Process.Start(new ProcessStartInfo(p) { UseShellExecute = true }); return true; } catch { return false; }
     }
     public static void OpenXbox()
     {
