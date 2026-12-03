@@ -88,7 +88,7 @@ public class MainWindow : Window
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
         if (couch && !string.IsNullOrEmpty(st.MainScreen)) { try { MainScreen.MakeMain(st, st.MainScreen); } catch { } }   // Couch mode: the chosen screen (like the TV) becomes the Windows main screen
         ApplyMode();
-        ScreenPlan.Main = this; ScreenPlan.St = st;
+        ScreenPlan.Main = this; ScreenPlan.St = st; RemotePlay.Chosen = st.SunshinePath;
         ScreenPlan.ShowKeep = (k, u) => { keepPrev = Content; Content = new ScreenKeepView(hints, k, u); };
         ScreenPlan.HideKeep = () => { if (Content is ScreenKeepView) { Content = keepPrev; hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); } };
         DispatcherTimer.RunOnce(() => ScreenPlan.Reapply(st), TimeSpan.FromMilliseconds(900));

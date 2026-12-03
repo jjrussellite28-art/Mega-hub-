@@ -6,11 +6,20 @@ public static class RemoteView
     public static PickView Create(AppSettings s, Action back, Action<string> web, Action howTo, HintBar hints)
     {
         PickView? v = null;
+        List<string>? cands = null;
         void Fill()
         {
+            if (cands != null)
+            {
+                var l = cands.Select(c => new PickItem(System.IO.Path.GetDirectoryName(c) ?? c, "Use this one", null, "cand|" + c)).ToList();
+                l.Add(new PickItem("Type the folder instead", "The folder that has sunshine.exe in it", null, "typeit"));
+                l.Add(new PickItem("Back", "", null, "candback"));
+                v!.SetItems(l); return;
+            }
             v!.SetItems(new List<PickItem>
             {
                 new("Streaming server (Sunshine)", RemotePlay.StatusText() + (RemotePlay.Installed ? ".  A updates it" : ".  A installs it"), null, "sun"),
+                new("My Sunshine is already installed", RemotePlay.Installed ? "Found: " + (System.IO.Path.GetDirectoryName(RemotePlay.ExePathPublic()) ?? "") : "A looks for it, or lets you pick it", null, "findsun"),
                 new("Pair a device (phone or TV)", RemotePlay.Installed ? "Opens the PIN page on this PC" : "Install the streaming server first", null, "pair"),
                 new("Xbox (your console at home)", RemotePlay.GlStatus() + (RemotePlay.GlInstalled ? ".  A opens it" : ".  A installs it (free, MIT)"), null, "xbox"),
                 new("Update Xbox streaming (Greenlight)", "Gets the newest version from its official page", null, "xboxup"),
@@ -22,8 +31,17 @@ public static class RemoteView
         }
         v = new PickView(s, "Remote", "Play this PC or your consoles somewhere else. Everything starts here.", false, back, it =>
         {
-            switch (it.Tag as string)
+            var tg = it.Tag as string ?? "";
+            if (tg.StartsWith("cand|")) { RemotePlay.Choose(s, tg.Substring(5)); cands = null; v!.Say("Using your Sunshine. A updates it from here."); Fill(); return; }
+            switch (tg)
             {
+                case "findsun":
+                    if (RemotePlay.Installed) { v!.Say("Already found and in use: " + RemotePlay.ExePathPublic()); break; }
+                    v!.Say("Looking for Sunshine on this PC...");
+                    _ = Task.Run(() => { var f = RemotePlay.FindCandidates(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (f.Count == 0) { v.Say("Did not find it. Type the folder it is in."); v.AskText("Folder with sunshine.exe, then Done", t => TypeFolder(t)); } else { cands = f; v.Say("Pick yours."); Fill(); } }); });
+                    break;
+                case "typeit": v!.AskText("Folder with sunshine.exe, then Done", t => TypeFolder(t)); break;
+                case "candback": cands = null; Fill(); break;
                 case "sun":
                     v!.Say("Getting Sunshine...");
                     _ = Task.Run(async () => { var m = await RemotePlay.InstallOrUpdate(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { v.Say(m); Fill(); }); });
@@ -47,6 +65,12 @@ public static class RemoteView
                 case "how": howTo(); break;
             }
         }, hints);
+        void TypeFolder(string t)
+        {
+            var exe = System.IO.Path.Combine((t ?? "").Trim().Trim('"'), "sunshine.exe");
+            if (System.IO.File.Exists(exe)) { RemotePlay.Choose(s, exe); cands = null; v!.Say("Using your Sunshine. A updates it from here."); Fill(); }
+            else v!.Say("There is no sunshine.exe in that folder.");
+        }
         v.SetCustomHints(("A", "Enter", "Do it"), ("B", "Esc", "Back"));
         Fill();
         return v;
