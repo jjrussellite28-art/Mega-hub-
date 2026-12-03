@@ -26,7 +26,7 @@ public class MainWindow : Window
         DiscordRpc.Start(st);
         TextInput += OnText;
         base.Content = root;
-        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) Cursor = new Cursor(StandardCursorType.None); Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
+        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) Cursor = new Cursor(StandardCursorType.None); Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (k == Key.S && (Content is ConsoleRowLook || Content is GameRowLook || Content is LibraryLook || Content is PosterLook)) { ShowOptions(); return; } if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
         {
@@ -376,6 +376,12 @@ public class MainWindow : Window
 
     // the logo: always the very first page (first tab, first item), never the last tab you were on
     void ShowFrontPage() { ConsoleRowLook.LastTab = 0; ConsoleRowLook.LastSel = 0; ShowLook(); }
+
+    void ShowOptions()
+    {
+        var prev = Content;
+        Content = new OptionsPanel(st, hints, () => { Content = prev; hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); }, ShowSettings, ShowWifi);
+    }
 
     void ShowWifi() { Content = new WifiView(st, ShowLook, hints); }
     void ShowMyHome() { Content = new AppsView(st, ShowTabsScreen, hints, ShowBrowser, true, ShowAppPicker); }
