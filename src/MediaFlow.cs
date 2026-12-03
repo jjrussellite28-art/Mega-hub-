@@ -157,8 +157,9 @@ public class MediaFlow
             var l = new List<PickItem>();
             if (!Trakt.Ready(s))
             {
-                l.Add(new PickItem("Set Client ID", string.IsNullOrEmpty(s.TraktClientId) ? "From trakt.tv/oauth/applications" : "Saved", null, "id"));
-                l.Add(new PickItem("Set Client Secret", string.IsNullOrEmpty(s.TraktSecret) ? "From the same page" : "Saved", null, "secret"));
+                l.Add(new PickItem("1.  Open trakt.tv to make your app", "Press A. Log in, press New Application, name it Mega Hub +, redirect uri urn:ietf:wg:oauth:2.0:oob", null, "open"));
+                l.Add(new PickItem("2.  Set Client ID", string.IsNullOrEmpty(s.TraktClientId) ? "From trakt.tv/oauth/applications" : "Saved", null, "id"));
+                l.Add(new PickItem("3.  Set Client Secret", string.IsNullOrEmpty(s.TraktSecret) ? "From the same page" : "Saved", null, "secret"));
             }
             else if (!Trakt.SignedIn(s)) l.Add(new PickItem("Sign in", "Shows a code to type on trakt.tv/activate", null, "signin"));
             else
@@ -174,6 +175,7 @@ public class MediaFlow
         {
             switch (it.Tag as string)
             {
+                case "open": if (webThen != null) webThen("https://trakt.tv/oauth/applications", TraktHome); else web("https://trakt.tv/oauth/applications"); break;
                 case "id": v!.AskText("Paste your Client ID, then Done", x => { s.TraktClientId = x; s.Save(); Refresh(); }); break;
                 case "secret": v!.AskText("Paste your Client Secret, then Done", x => { s.TraktSecret = x; s.Save(); Refresh(); }); break;
                 case "reset": s.TraktClientId = null; s.TraktSecret = null; s.Save(); Refresh(); break;
@@ -296,13 +298,16 @@ public class MediaFlow
         });
     }
 
+    bool On(string k, string? tok) => !string.IsNullOrEmpty(tok) && !s.OffServices.Contains(k);
+    string Sw(string k, string? tok) => string.IsNullOrEmpty(tok) ? "Not connected. Press A to connect" : (s.OffServices.Contains(k) ? "Connected  ·  ○ OFF (Y turns on)" : "Connected  ·  ● ON (Y turns off)");
+
     async Task ResolveTorrent(PickView v, StreamItem st, string type, string id, string name)
     {
         string? url = null; string note;
-        if (!string.IsNullOrEmpty(s.RdToken)) { v.Say("Asking Real-Debrid..."); (url, note) = await Debrid.RdResolve(s.RdToken!, st.InfoHash!, st.FileIdx); }
-        else if (!string.IsNullOrEmpty(s.TbToken)) { v.Say("Asking TorBox..."); (url, note) = await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx); }
-        else if (!string.IsNullOrEmpty(s.AdToken)) { v.Say("Asking AllDebrid..."); (url, note) = await Debrid.AdResolve(s.AdToken!, st.InfoHash!, st.FileIdx); }
-        else if (!string.IsNullOrEmpty(s.PmToken)) { v.Say("Asking Premiumize..."); (url, note) = await Debrid.PmResolve(s.PmToken!, st.InfoHash!, st.FileIdx); }
+        if (On("rd", s.RdToken)) { v.Say("Asking Real-Debrid..."); (url, note) = await Debrid.RdResolve(s.RdToken!, st.InfoHash!, st.FileIdx); }
+        else if (On("tb", s.TbToken)) { v.Say("Asking TorBox..."); (url, note) = await Debrid.TbResolve(s.TbToken!, st.InfoHash!, st.FileIdx); }
+        else if (On("ad", s.AdToken)) { v.Say("Asking AllDebrid..."); (url, note) = await Debrid.AdResolve(s.AdToken!, st.InfoHash!, st.FileIdx); }
+        else if (On("pm", s.PmToken)) { v.Say("Asking Premiumize..."); (url, note) = await Debrid.PmResolve(s.PmToken!, st.InfoHash!, st.FileIdx); }
         else if (!string.IsNullOrEmpty(s.PpToken)) { v.Say("Asking PikPak..."); (url, note) = await PikPak.Resolve(s, st.InfoHash!); }
         else { v.Say("This one is a torrent. Connect a debrid service in Media > Connections to play it."); return; }
         if (url == null) { v.Say(note); return; }
@@ -403,11 +408,11 @@ public class MediaFlow
             string St(bool on) => on ? "Connected" : "Not connected. Press A to connect";
             v!.SetItems(new List<PickItem>
             {
-                new((string.IsNullOrEmpty(s.RdToken) ? "○  " : "✔  ") + "Real-Debrid", St(!string.IsNullOrEmpty(s.RdToken)), null, "rd"),
-                new((string.IsNullOrEmpty(s.TbToken) ? "○  " : "✔  ") + "TorBox", St(!string.IsNullOrEmpty(s.TbToken)), null, "tb"),
+                new((string.IsNullOrEmpty(s.RdToken) ? "○  " : "✔  ") + "Real-Debrid", Sw("rd", s.RdToken), null, "rd"),
+                new((string.IsNullOrEmpty(s.TbToken) ? "○  " : "✔  ") + "TorBox", Sw("tb", s.TbToken), null, "tb"),
                 new("Easynews", Easynews.Ready(s) ? "Connected" : "Not connected. Press A to connect (username, then password)", null, "en"),
-                new((string.IsNullOrEmpty(s.AdToken) ? "○  " : "✔  ") + "AllDebrid", St(!string.IsNullOrEmpty(s.AdToken)), null, "ad"),
-                new((string.IsNullOrEmpty(s.PmToken) ? "○  " : "✔  ") + "Premiumize", St(!string.IsNullOrEmpty(s.PmToken)) + " (cached files only)", null, "pm"),
+                new((string.IsNullOrEmpty(s.AdToken) ? "○  " : "✔  ") + "AllDebrid", Sw("ad", s.AdToken), null, "ad"),
+                new((string.IsNullOrEmpty(s.PmToken) ? "○  " : "✔  ") + "Premiumize", Sw("pm", s.PmToken) + "  (cached only)", null, "pm"),
                 new("PikPak (experimental)", string.IsNullOrEmpty(s.PpToken) ? "Not connected. Press A (email, then password)" : "Connected as " + s.PpUser, null, "pp"),
                 new("WebDAV", string.IsNullOrEmpty(s.DavUrl) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "dav"),
                 new("Jellyfin and Emby", string.IsNullOrEmpty(s.JfToken) ? "Not connected. Press A (address, username, password)" : "Connected. Open it from the Media tab", null, "jf"),
@@ -435,6 +440,8 @@ public class MediaFlow
                 default: v!.Say("Coming later."); break;
             }
         }, hints, null, "Disconnect");
+        v.OnY = () => { var k = v!.Current?.Tag as string; if (k is "rd" or "tb" or "ad" or "pm") { if (!s.OffServices.Remove(k)) s.OffServices.Add(k); s.Save(); Fill(); } };
+        v.SetCustomHints(("A", "Enter", "Connect"), ("Y", "Y", "Switch on/off"), ("X", "X", "Disconnect"), ("B", "Esc", "Back"));
         v.OnX = () =>
         {
             switch (v!.Current?.Tag as string) { case "rd": s.RdToken = null; break; case "tb": s.TbToken = null; break; case "ad": s.AdToken = null; break; case "pp": s.PpToken = null; s.PpRefresh = null; s.PpUser = null; break; case "pm": s.PmToken = null; break; case "dav": s.DavUrl = null; s.DavUser = null; s.DavPass = null; break; case "jf": s.JfUrl = null; s.JfToken = null; s.JfUser = null; break; case "iptv": s.IptvUrl = null; break; case "tmdb": s.TmdbKey = null; break; case "en": s.EasynewsUser = null; s.EasynewsPass = null; break; }
