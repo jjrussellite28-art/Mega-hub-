@@ -4,7 +4,7 @@
 1. (IN PROGRESS 2026-12-03: Settings › Look & Screens › "Main screen (Couch mode)" built: Couch mode makes the chosen screen the Windows main screen, PC mode restores; pad mouse now works over Windows prompts; needs test on PC) screen picker + a proper shell mode so the user can run Mega Hub + on the main TV for daily testing (notes 98, 103b): pick which screen it uses, name/identify screens, everything stays on that screen, safe way out, correct sign-in/start-up. Picture first.
 1b. BUGS:  after the test round: game does not start (note 97), three-monitor shell mode (note 98, 103b: pick one screen, everything stays on it, shell mode locked with emergency exit only), tabs must work the same everywhere (note 93), Guide bar dim window not full screen (note 95), settings message/prompt layout (note 96). Test round: points 8 to 12 still to test (points 2-7 done; feedback notes 91-98)..
 2. Posters (note 87): bigger, sharper, five sizes, store badge, default = background + poster only.
-3. Button look (note 78): button pictures follow the plugged-in pad (Xbox, PlayStation, Nintendo, keyboard), recolourable, LED option. Picture first.
+3. Button look (note 78) + pad keyboard look (user 2026-12-03): settings to change the keyboard's key colours, LED / glow colour, symbols and font, same as the button pictures; button pictures follow the plugged-in pad (Xbox, PlayStation, Nintendo, keyboard), recolourable, LED option. Picture first.
 4. Games screen: banner hidden = games jump to the top (note 88).
 5. Mega Hub + neon banner title (note 89). Picture first.
 6. Game detail screen redesign (notes 85, 85b-d): Play only, info panel, picture strip, source badge.
