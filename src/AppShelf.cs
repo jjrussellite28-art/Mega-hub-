@@ -26,6 +26,40 @@ public static class AppShelf
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+    [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
+    const int GwlStyle = -16; const int Frame = 0x00C00000 | 0x00040000;   // title bar + sizing border
+
+    // borderless and covering the whole screen, taskbar included. Returns true when it had to change something.
+    static bool Cover(IntPtr h)
+    {
+        var mi = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+        if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref mi)) return false;
+        var style = GetWindowLong(h, GwlStyle);
+        GetWindowRect(h, out var r);
+        var m = mi.Monitor;
+        if ((style & Frame) == 0 && r.L == m.L && r.T == m.T && r.R == m.R && r.B == m.B) return false;
+        ShowWindow(h, 1);   // out of "maximized" first, or Windows keeps the taskbar
+        SetWindowLong(h, GwlStyle, style & ~Frame);
+        SetWindowPos(h, new IntPtr(-1), m.L, m.T, m.R - m.L, m.B - m.T, 0x0020 | 0x0040);   // frame changed + show, on top
+        return true;
+    }
+
+    // in Shell mode the app is kept full screen: if it changes its own window, it is put back
+    public static async Task Hold(Process p)
+    {
+        while (!p.HasExited)
+        {
+            await Task.Delay(1000);
+            try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) Cover(p.MainWindowHandle); } catch { }
+        }
+    }
 
     // first run: Debrify and Stremio are on the shelf
     public static void Seed(AppSettings s)
@@ -122,7 +156,7 @@ public static class AppShelf
                 {
                     p.Refresh();
                     if (p.MainWindowHandle == IntPtr.Zero) continue;
-                    ShowWindow(p.MainWindowHandle, 3);   // maximize
+                    Cover(p.MainWindowHandle);
                     SetForegroundWindow(p.MainWindowHandle);
                     return (true, p);
                 }

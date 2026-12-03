@@ -395,7 +395,7 @@ public class MainWindow : Window
             var (started, proc) = await AppShelf.StartAndFit(path);
             if (!started) { Dispatcher.UIThread.Post(() => ComeBack(false)); return; }
             if (proc == null) return;
-            try { await proc.WaitForExitAsync(); } catch { }
+            try { if (st.ShellMode) await AppShelf.Hold(proc); else await proc.WaitForExitAsync(); } catch { }
             Dispatcher.UIThread.Post(() => ComeBack(true));
         });
     }
