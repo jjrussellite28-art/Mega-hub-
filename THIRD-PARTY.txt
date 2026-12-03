@@ -41,3 +41,8 @@ LIBRARIES
 Mega Hub + is not affiliated with or endorsed by any of the above.
 
 TAKE-DOWN PROMISE: if you are the creator of Stremio, Trakt, an add-on, or any other part used here and you do not want it used this way, contact the owner on GitHub (jjrussellite28-art) and it will be removed right away.
+
+- Greenlight (MIT, github.com/unknownskl/greenlight): Xbox home streaming client. Downloaded from its official releases when you press the Xbox button; run unchanged. Not affiliated with Microsoft or Xbox. Cloud gaming is not used.
+- chiaki-ng (AGPL-3.0, github.com/chiaki-ng/chiaki-ng): PlayStation home streaming client. Downloaded from its official releases when you press the PlayStation button; run unchanged in its own folder. Source is on its page. Not affiliated with Sony or PlayStation.
+- Sunshine (GPL-3.0, github.com/LizardByte/Sunshine) and Moonlight (GPL-3.0, moonlight-stream.org): game streaming; downloaded from their official pages and run unchanged.
+- "Xbox", "PlayStation", "Debrify", "Stremio" and other names belong to their owners; no endorsement is implied.
