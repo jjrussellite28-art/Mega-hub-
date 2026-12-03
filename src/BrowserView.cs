@@ -128,6 +128,7 @@ public class BrowserView : Grid, IKeyHandler
     readonly StackPanel addr = new() { IsVisible = false };
     readonly TextBox box = new() { FontSize = 18, Watermark = "Type a web address or what to search for, then Enter", Margin = new Thickness(0, 6, 0, 0) };
     OskPanel? osk;
+    public Func<string, bool>? OnText;
     readonly Action? home;
     readonly bool scoped;
 
@@ -169,6 +170,26 @@ public class BrowserView : Grid, IKeyHandler
                     if (shown) return; shown = true;
                     _ = w.ExecuteScriptAsync("(function(){var d=document.createElement('div');d.textContent='Leave: Alt+1  or  Start (≡) on the controller';d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:2147483647;background:rgba(10,20,40,.92);color:#fff;font:600 16px Segoe UI,Arial;padding:10px 16px;border-radius:10px;border:1px solid #6EBCFF;transition:opacity .6s';document.body.appendChild(d);setTimeout(function(){d.style.opacity=0},4000);setTimeout(function(){d.remove()},4800)})()");
                 };
+            };
+        }
+        if (!scoped)
+        {
+            // optional: read the page text (only to find your own key on a "get your key" page; nothing else is kept or sent)
+            web.Ready = w => w.NavigationCompleted += (_, _) =>
+            {
+                if (OnText == null) return;
+                foreach (var delay in new[] { 1500, 5000 })
+                    _ = Task.Run(async () =>
+                    {
+                        await Task.Delay(delay);
+                        try
+                        {
+                            string? txt = null;
+                            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () => { var j = await w.ExecuteScriptAsync("document.body ? document.body.innerText : ''"); txt = System.Text.Json.JsonSerializer.Deserialize<string>(j); });
+                            if (txt != null && OnText != null && OnText(txt)) OnText = null;
+                        }
+                        catch { }
+                    });
             };
         }
         Grid.SetRow(web, 2); Children.Add(web);

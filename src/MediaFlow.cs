@@ -11,6 +11,7 @@ public class MediaFlow
     readonly Action home;           // back to the Media tab
     readonly Action<string, string> play;   // play a direct link (link, name)
     readonly Action<string> web;            // open a page in the built-in browser
+    public Action<string, Action, Func<string, bool>>? WebScan;   // opens a page and reads its text until the key is found
     readonly Action<string, Action>? webThen;   // same, and Back returns to the screen you came from
 
     public MediaFlow(AppSettings s, HintBar hints, Action<Control> show, Action home, Action<string, string> play, Action<string> web, Action<string, Action>? webThen = null)
@@ -318,14 +319,36 @@ public class MediaFlow
         catch { return null; }
     }
 
-    void Guide(string name, string url, string where, Func<string, Task<string?>> check, Action<string> save)
+    void Guide(string name, string url, string where, Func<string, Task<string?>> check, Action<string> save, string? pattern = null)
     {
         PickView? g = null;
         g = new PickView(s, "Connect " + name, "How to get your API key. Everything happens inside Mega Hub +.", false, Connections, it =>
         {
             switch (it.Tag as string)
             {
-                case "open": if (webThen != null) webThen(url, () => Guide(name, url, where, check, save)); else web(url); break;
+                case "auto" when WebScan != null && pattern != null:
+                    {
+                        bool done = false;
+                        WebScan(url, () => Guide(name, url, where, check, save, pattern), txt =>
+                        {
+                            if (done) return true;
+                            var mm = System.Text.RegularExpressions.Regex.Match(txt, pattern);
+                            if (!mm.Success) return false;
+                            done = true; var key = mm.Value;
+                            _ = Task.Run(async () =>
+                            {
+                                var u = await check(key);
+                                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                                {
+                                    if (u == null) { done = false; return; }
+                                    save(key); s.Save(); Notices.Add(name + " connected", "Connected as " + u + ". Your key was found on the page and saved on this PC only."); Connections();
+                                });
+                            });
+                            return true;
+                        });
+                        break;
+                    }
+                case "open": if (webThen != null) webThen(url, () => Guide(name, url, where, check, save, pattern)); else web(url); break;
                 case "paste":
                     g!.AskText("Paste your " + name + " API key, then Done", async x =>
                     {
@@ -338,12 +361,35 @@ public class MediaFlow
                 default: g!.Say("Do the steps in order: 1 then 4."); break;
             }
         }, hints);
+        var steps = new List<PickItem>();
+        if (pattern != null && WebScan != null) steps.Add(new("AUTO  Connect for me", "Press A and log in on the page. Your key is found and saved by itself", null, "auto"));
+        steps.Add(new((pattern != null && WebScan != null ? "OR  " : "1.  ") + "Open " + new Uri(url).Host + (pattern != null ? " yourself" : ""), "Press A. The page opens here in Mega Hub +", null, "open"));
+        steps.Add(new("2.  Log in if it asks", where, null, "info"));
+        steps.Add(new("3.  Copy the key", "Select it and press Ctrl+C. With the pad: X opens the keyboard, tap Ctrl then C", null, "info"));
+        steps.Add(new("4.  Paste it here", "Press A, then Ctrl+V (pad keyboard: Ctrl then V), then Done", null, "paste"));
+        g.SetItems(steps);
+        show(g);
+    }
+
+    // Easynews has no key: sign up on their site, then type your own username and password here
+    void EasyGuide()
+    {
+        PickView? g = null;
+        g = new PickView(s, "Connect Easynews", "Easynews is a paid service. Sign up on their site, then enter your login here.", false, Connections, it =>
+        {
+            switch (it.Tag as string)
+            {
+                case "open": if (webThen != null) webThen("https://www.easynews.com", EasyGuide); else web("https://www.easynews.com"); break;
+                case "enter":
+                    g!.AskText("Easynews username, then Done", u => g.AskText("Easynews password, then Done", p => { s.EasynewsUser = u; s.EasynewsPass = p; s.Save(); Notices.Add("Easynews saved", "It is checked when you search."); Connections(); }));
+                    break;
+                default: g!.Say("Do the steps in order."); break;
+            }
+        }, hints);
         g.SetItems(new List<PickItem>
         {
-            new("1.  Open " + new Uri(url).Host, "Press A. The page opens here in Mega Hub +", null, "open"),
-            new("2.  Log in if it asks", where, null, "info"),
-            new("3.  Copy the key", "Select it and press Ctrl+C. With the pad: X opens the keyboard, tap Ctrl then C", null, "info"),
-            new("4.  Paste it here", "Press A, then Ctrl+V (pad keyboard: Ctrl then V), then Done", null, "paste"),
+            new("1.  Open easynews.com", "Press A. Sign up or log in on their site (this browser forgets everything when you leave)", null, "open"),
+            new("2.  Enter your login here", "Press A: username, then password. It stays on this PC only", null, "enter"),
         });
         show(g);
     }
@@ -374,8 +420,8 @@ public class MediaFlow
         {
             switch (it.Tag as string)
             {
-                case "rd": Guide("Real-Debrid", "https://real-debrid.com/apitoken", "Your API key is shown on that page. Scroll down if you do not see it.", Debrid.RdUser, x => s.RdToken = x); break;
-                case "tb": Guide("TorBox", "https://torbox.app/settings", "Open Settings, then find API Token and copy it.", Debrid.TbUser, x => s.TbToken = x); break;
+                case "rd": Guide("Real-Debrid", "https://real-debrid.com/apitoken", "Your API key is shown on that page. Scroll down if you do not see it.", Debrid.RdUser, x => s.RdToken = x, "\\b[A-Z0-9]{52}\\b"); break;
+                case "tb": Guide("TorBox", "https://torbox.app/settings", "Open Settings, then find API Token and copy it.", Debrid.TbUser, x => s.TbToken = x, "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b"); break;
                 case "ad": Guide("AllDebrid", "https://alldebrid.com/apikeys/", "Make a new API key on that page (name it Mega Hub +) and copy it.", Debrid.AdUser, x => s.AdToken = x); break;
                 case "pm": Guide("Premiumize", "https://www.premiumize.me/account", "Your API key is on your account page. Copy it.", Debrid.PmUser, x => s.PmToken = x); break;
                 case "pp": v!.AskText("PikPak email, then Done", em => v.AskText("PikPak password, then Done", async pw => { v.Say("Signing in to PikPak..."); var u = await PikPak.Login(s, em.Trim(), pw); Fill(); v.Say(u == null ? "PikPak did not accept the sign-in. It is experimental and may be blocked." : "Connected as " + u + "."); })); break;
@@ -384,7 +430,7 @@ public class MediaFlow
                 case "iptv": v!.AskText("Paste your M3U playlist link, then Done", x => { s.IptvUrl = x.Trim(); s.Save(); Fill(); v.Say("Saved."); }); break;
                 case "tmdb": Guide("TMDB", "https://www.themoviedb.org/settings/api", "Sign up free first (Mega Hub + browser works), then on that page copy the API Key (v3 auth).", TmdbCheck, x => s.TmdbKey = x); break;
                 case "en":
-                    v!.AskText("Easynews username, then Done", u => v.AskText("Easynews password, then Done", p => { s.EasynewsUser = u; s.EasynewsPass = p; s.Save(); Fill(); v.Say("Saved. It is checked when you search."); }));
+                    EasyGuide();
                     break;
                 default: v!.Say("Coming later."); break;
             }

@@ -329,7 +329,12 @@ public class MainWindow : Window
     void ShowYouTube() { OpenExtraTab(5); }
     void ShowMusic() { OpenExtraTab(6); }
 
-    MediaFlow NewFlow() => new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints), (u, back) => Content = new BrowserView(st, u, back, hints));
+    MediaFlow NewFlow()
+    {
+        var f = new MediaFlow(st, hints, c => Content = c, ShowMedia, (u, n) => PlayMedia(u, n), u => Content = new BrowserView(st, u, ShowMedia, hints), (u, back) => Content = new BrowserView(st, u, back, hints));
+        f.WebScan = (u, back, found) => { var bv = new BrowserView(st, u, back, hints); bv.OnText = found; Content = bv; };
+        return f;
+    }
 
     void RunMediaKey(MediaFlow f, string k)
     {
