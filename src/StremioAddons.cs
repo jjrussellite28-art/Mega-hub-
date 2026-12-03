@@ -9,7 +9,7 @@ public class AddonLink
     public bool Enabled { get; set; } = true;
     public bool Known { get; set; }      // flags below were read from its manifest
     public bool Streams { get; set; } public bool Subs { get; set; } public bool Catalog { get; set; } public bool NeedsDebrid { get; set; }
-    public string Badges() => string.Join(" · ", new[] { Streams ? "STREAMS" : null, Subs ? "SUBTITLES" : null, Catalog ? "LISTS" : null, NeedsDebrid ? "NEEDS DEBRID" : null }.Where(x => x != null));
+    public string Badges() => string.Join(" · ", new[] { Streams ? "▶ STREAMS" : null, Subs ? "💬 SUBTITLES" : null, Catalog ? "☰ LISTS" : null, NeedsDebrid ? "🔑 NEEDS DEBRID" : null }.Where(x => x != null));
 }
 
 public record Meta(string Id, string Type, string Name, string? Poster, string? Description, string? Year) { public string? Background { get; init; } }

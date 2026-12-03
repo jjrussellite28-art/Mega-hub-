@@ -104,7 +104,7 @@ public class MediaFlow
             {
                 l.Add(new PickItem("+ Add addon", "Paste an add-on address (stremio:// or https://)", null, "link"));
                 foreach (var a in s.Addons)
-                    l.Add(new PickItem(a.Name, (a.Enabled ? "ON" : "OFF") + (a.Badges().Length > 0 ? "   ·   " + a.Badges() : ""), null, a));
+                    l.Add(new PickItem(a.Name, (a.Enabled ? "● ON" : "○ OFF") + (a.Badges().Length > 0 ? "   ·   " + a.Badges() : ""), null, a));
                 v.SetItems(l);
             }
             else if (addonTab == 1)
@@ -120,7 +120,7 @@ public class MediaFlow
         }
 
         PickItem Row(AddonInfo x) => new(x.Name + (s.Addons.Any(a => a.Base == x.Base) ? "   (added)" : ""),
-            string.Join(" · ", new[] { x.Streams ? "STREAMS" : null, x.Subs ? "SUBTITLES" : null, x.Catalog ? "LISTS" : null, x.NeedsDebrid ? "NEEDS DEBRID" : null }.Where(y => y != null)) + (x.Desc.Length > 0 ? "  —  " + x.Desc : ""), null, x);
+            string.Join(" · ", new[] { x.Streams ? "▶ STREAMS" : null, x.Subs ? "💬 SUBTITLES" : null, x.Catalog ? "☰ LISTS" : null, x.NeedsDebrid ? "🔑 NEEDS DEBRID" : null }.Where(y => y != null)) + (x.Desc.Length > 0 ? "  —  " + x.Desc : ""), null, x);
 
         v = new PickView(s, "Add-ons", "", false, home, it =>
         {
