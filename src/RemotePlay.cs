@@ -1,0 +1,69 @@
+using System.Diagnostics;
+using System.Net.Http;
+using System.Text.Json;
+
+// Remote play (PC to phone / TV) uses Sunshine, a free GPL-3.0 streaming server by LizardByte (github.com/LizardByte/Sunshine).
+// Mega Hub + finds it, installs it and keeps it up to date with one button. Nothing is sent anywhere except the download from GitHub.
+public static class RemotePlay
+{
+    const string Repo = "LizardByte/Sunshine";
+    static readonly HttpClient http = Make();
+    static HttpClient Make() { var h = new HttpClient { Timeout = TimeSpan.FromMinutes(5) }; h.DefaultRequestHeaders.UserAgent.ParseAdd("MegaHubPlus"); return h; }
+
+    static string? ExePath()
+    {
+        foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
+        {
+            if (string.IsNullOrEmpty(root)) continue;
+            var p = Path.Combine(root, "Sunshine", "sunshine.exe");
+            if (File.Exists(p)) return p;
+        }
+        return null;
+    }
+
+    public static bool Installed => ExePath() != null;
+
+    public static string Version()
+    {
+        try { var p = ExePath(); return p == null ? "" : FileVersionInfo.GetVersionInfo(p).ProductVersion ?? ""; } catch { return ""; }
+    }
+
+    public static string StatusText() => Installed ? "Installed" + (Version() is { Length: > 0 } v ? " " + v : "") : "Not installed";
+
+    // downloads the newest installer from the official Sunshine page and starts it; Windows then asks you to press Yes (only you can)
+    public static async Task<string> InstallOrUpdate()
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/" + Repo + "/releases/latest"));
+            var tag = doc.RootElement.GetProperty("tag_name").GetString() ?? "";
+            string? url = null, name = null;
+            foreach (var a in doc.RootElement.GetProperty("assets").EnumerateArray())
+            {
+                var n = a.GetProperty("name").GetString() ?? "";
+                if (n.Contains("windows", StringComparison.OrdinalIgnoreCase) && n.Contains("installer", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                { url = a.GetProperty("browser_download_url").GetString(); name = n; break; }
+            }
+            if (url == null || name == null) return "Could not find the Sunshine installer on its page.";
+            if (Installed && Version().Length > 0 && tag.TrimStart('v').StartsWith(Version().Split('+')[0], StringComparison.OrdinalIgnoreCase))
+                return "Sunshine is already up to date (" + tag + ").";
+            var dir = Path.Combine(Path.GetTempPath(), "MegaHubPlus"); Directory.CreateDirectory(dir);
+            var file = Path.Combine(dir, name);
+            using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+            {
+                resp.EnsureSuccessStatusCode();
+                await using var fs = File.Create(file);
+                await resp.Content.CopyToAsync(fs);
+            }
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+            return "Sunshine " + tag + " installer is open. Press Yes when Windows asks.";
+        }
+        catch (Exception ex) { AppLog.Write("sunshine: " + ex.Message); return "Could not get Sunshine: " + ex.Message; }
+    }
+
+    // Sunshine's own page (on this PC only) where a phone's pairing PIN is typed in
+    public static void OpenPairPage()
+    {
+        try { Process.Start(new ProcessStartInfo("https://localhost:47990/pin") { UseShellExecute = true }); } catch { }
+    }
+}

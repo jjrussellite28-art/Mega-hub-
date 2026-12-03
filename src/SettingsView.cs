@@ -110,6 +110,9 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 res.Add(new Row("Pair a phone", "Shows your code", ShowCode));
                 res.Add(new Row("Paired phones", PhoneLink.PairedCount() + " paired", () => Ask("Paired phones", PhoneLink.PairedCount() + " paired. Forget them all? Each phone then pairs again with a new code.", "Forget all", true, () => { PhoneLink.ForgetAll(); Build(); })));
                 res.Add(new Row("Get the app", "Where to download it", () => Ask("Get Mega Mobile", "On your phone open github.com/jjrussellite28-art/Mega-Mobile, then Releases, Beta, MegaMobile.apk. If Windows asks about the firewall the first time, press Allow on private networks.", "OK", false, () => { })));
+                Head("REMOTE PLAY (STREAM THIS PC)");
+                res.Add(new Row("Streaming server (Sunshine)", RemotePlay.StatusText(), () => Ask("Streaming server", "Sunshine is the free streaming server (GPL-3.0, by LizardByte). Press the button to download the newest version from its official page and install or update it. Windows will ask you to press Yes.", RemotePlay.Installed ? "Update Sunshine" : "Install Sunshine", false, async () => { status.Text = "Getting Sunshine..."; var m = await RemotePlay.InstallOrUpdate(); status.Text = m; })));
+                res.Add(new Row("Pair a streaming device", "Opens the PIN page on this PC", () => { if (!RemotePlay.Installed) { status.Text = "Install the streaming server first."; return; } RemotePlay.OpenPairPage(); }));
                 break;
             case 7:
                 Head("CONNECTIONS");
