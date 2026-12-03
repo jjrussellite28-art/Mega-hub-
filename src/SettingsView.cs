@@ -400,6 +400,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             default:
                 r.Add(new("Controller mouse", PcTools.MouseOn ? "On (click both sticks to turn off)" : "Off (click both sticks to turn on)", () => { PcTools.ToggleMouse(); Build(); }));
                 r.Add(new("Windows Security quick scan", "", () => { status.Text = PcTools.QuickScan(); Build(); }));
+                r.Add(Pick("Keep the controller working (take focus back if it falls to the desktop)", new[] { "On", "Off" }, s.KeepFocus ? 0 : 1, i => { s.KeepFocus = i == 0; s.Save(); }));
                 r.Add(Pick("Shell mode: lock Windows key and Alt+Tab", new[] { "On", "Off" }, s.LockKeys ? 0 : 1, i => { s.LockKeys = i == 0; KeyLock.Enabled = s.LockKeys; s.Save(); }));
                 r.Add(Pick("Guide button bar: minimize full-screen games", new[] { "On", "Off" }, s.OverlayMinimize ? 0 : 1, i => { s.OverlayMinimize = i == 0; Overlay.MinimizeExclusive = s.OverlayMinimize; s.Save(); }));
                 r.Add(Pick("Keyboard key colour", PadKeyboard.KeyColours.Select(x => x.name).ToArray(), s.KbKeyColour, i => { s.KbKeyColour = i; s.Save(); }));

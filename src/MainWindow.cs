@@ -88,6 +88,14 @@ public class MainWindow : Window
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
         if (couch && !string.IsNullOrEmpty(st.MainScreen)) { try { MainScreen.MakeMain(st, st.MainScreen); } catch { } }   // Couch mode: the chosen screen (like the TV) becomes the Windows main screen
         ApplyMode();
+        var keepFocus = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        keepFocus.Tick += (_, _) =>
+        {
+            if (!st.KeepFocus || !IsVisible || WindowState == WindowState.Minimized || IsActive || !FocusKeeper.FocusLostToNothing()) return;
+            Topmost = true; Activate();
+            DispatcherTimer.RunOnce(() => Topmost = st.ShellMode, TimeSpan.FromMilliseconds(300));
+        };
+        keepFocus.Start();
         KeyLock.Enabled = st.LockKeys; Overlay.MinimizeExclusive = st.OverlayMinimize;
         if (couch) KeyLock.Start(() => couch && IsActive);   // Couch mode only: the Windows key and other ways out are blocked
         if (Startup.SafeMode) ShowSafe();
