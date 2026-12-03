@@ -106,6 +106,7 @@ public class AppSettings
     public List<string> PinnedSources { get; set; } = new();
     public int AutoQuality { get; set; } = 1080;
     // your own accounts, kept only on this PC
+    public List<string> WebLinks { get; set; } = new();   // web links you added to Media > Web links
     public List<string> OffServices { get; set; } = new();   // connected services you switched off (rd, tb, ad, pm)
     public string? RdToken { get; set; }
     public string? TbToken { get; set; }

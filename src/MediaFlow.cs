@@ -11,6 +11,7 @@ public class MediaFlow
     readonly Action home;           // back to the Media tab
     readonly Action<string, string> play;   // play a direct link (link, name)
     readonly Action<string> web;            // open a page in the built-in browser
+    public Action<string, string, Func<string, bool>>? WebSite;   // open a site full screen, locked to that site (url, label, allowed addresses)
     public Action<string, Action, Func<string, bool>>? WebScan;   // opens a page and reads its text until the key is found
     readonly Action<string, Action>? webThen;   // same, and Back returns to the screen you came from
 
@@ -449,6 +450,74 @@ public class MediaFlow
             s.Save(); Fill();
         };
         show(v); Fill();
+    }
+
+    // ---- Web links: sites that open full screen like YouTube. A few come ready; you add your own.
+    static readonly (string name, string url)[] ReadyLinks = { ("Pluto TV", "https://pluto.tv"), ("Tubi", "https://tubitv.com") };
+
+    static string RootOf(string host) { var p = host.ToLowerInvariant().Split('.'); return p.Length <= 2 ? host.ToLowerInvariant() : string.Join(".", p.Skip(p.Length - 2)); }
+
+    public void WebLinks()
+    {
+        PickView? v = null;
+        void Fill()
+        {
+            var l = new List<PickItem> { new("+ Add a web link", "Paste a web address", null, "add") };
+            foreach (var (n, u) in ReadyLinks) l.Add(new PickItem(n, "Ready made", null, u));
+            foreach (var u in s.WebLinks) l.Add(new PickItem(Uri.TryCreate(u, UriKind.Absolute, out var x) ? x.Host.Replace("www.", "") : u, "Yours.  X removes it", null, u));
+            v!.SetItems(l);
+        }
+        void OpenSite(string url)
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) { v!.Say("That is not a web address."); return; }
+            var scoped = SiteScope.For(url);
+            var root = RootOf(u.Host);
+            Func<string, bool> allow = scoped?.allows ?? (x => x.StartsWith("about:blank", StringComparison.OrdinalIgnoreCase) || (Uri.TryCreate(x, UriKind.Absolute, out var y) && y.Scheme == "https" && (y.Host.ToLowerInvariant() == root || y.Host.ToLowerInvariant().EndsWith("." + root))));
+            if (WebSite != null) WebSite(url, scoped?.label ?? u.Host.Replace("www.", ""), allow); else web(url);
+        }
+        v = new PickView(s, "Web links  ·  open full screen", "Pick a site. To leave it: Alt+1, or Start on the controller.", false, home, it =>
+        {
+            if (it.Tag as string == "add")
+            {
+                v!.AskText("Paste the web address (https://...), then Done", x =>
+                {
+                    x = x.Trim(); if (!x.Contains("://")) x = "https://" + x;
+                    if (!Uri.TryCreate(x, UriKind.Absolute, out var u) || u.Scheme != "https" || !u.Host.Contains('.')) { v.Say("That is not a safe https address."); return; }
+                    if (!s.WebLinks.Contains(x)) { s.WebLinks.Add(x); s.Save(); }
+                    Fill(); v.Say("Added.");
+                });
+                return;
+            }
+            if (it.Tag is string url) OpenSite(url);
+        }, hints);
+        v.OnX = () => { if (v!.Current?.Tag is string u && s.WebLinks.Remove(u)) { s.Save(); Fill(); } };
+        v.SetCustomHints(("A", "Enter", "Open / add"), ("X", "X", "Remove yours"), ("B", "Esc", "Back"));
+        show(v); Fill();
+    }
+
+    // ---- Official apps: the real apps from the Microsoft Store
+    public void OfficialApps()
+    {
+        PickView? v = null;
+        Dictionary<string, string> have = new();
+        void Fill()
+        {
+            v!.SetItems(MegaHubPlus.OfficialApps.List.Select(a =>
+            {
+                var id = MegaHubPlus.OfficialApps.Find(have, a.name);
+                return new PickItem(a.name, id != null ? "Installed.  A opens it" : "Not installed.  A opens its Store page, then press Get", null, a);
+            }).ToList());
+        }
+        v = new PickView(s, "Official apps  ·  you need your own subscription", "The real apps from the Microsoft Store. Mega Hub + only opens them. Controller use depends on each app.", false, home, it =>
+        {
+            var a = ((string name, string query))it.Tag!;
+            var id = MegaHubPlus.OfficialApps.Find(have, a.name);
+            if (id != null) { MegaHubPlus.OfficialApps.Launch(id); v!.Say("Opening " + a.name + "... Come back with Alt+Tab."); }
+            else { MegaHubPlus.OfficialApps.OpenStore(a.query); v!.Say("Opening the Microsoft Store for " + a.name + "."); }
+        }, hints);
+        v.SetCustomHints(("A", "Enter", "Open"), ("B", "Esc", "Back"));
+        show(v); Fill(); v.Say("Looking for installed apps...");
+        _ = Task.Run(async () => { have = await MegaHubPlus.OfficialApps.Installed(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { Fill(); v.Say(""); }); });
     }
 
     // ---- Easynews search
