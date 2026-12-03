@@ -57,7 +57,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         {
             case 0:
                 Head("SCREENS");
-                From(0, new[] { "Home layout", "Wallpaper", "Game picture edges", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
+                From(0, new[] { "Home layout", "Wallpaper", "Game picture edges", "Main screen (Couch mode)", "Tile shape", "Custom background", "Animation speed", "Open backgrounds folder" }, true);
                 Head("COLOURS");
                 From(0, new[] { "Colour theme", "Top bar icons", "Top banner" });
                 Head("GRAPHICS");
@@ -252,6 +252,10 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 r.Add(Pick("Home layout", new[] { "Dashboard (tabs and poster grid)", "Game Row (one row, big title)", "Library (list and details)", "Poster (big cover)" }, (int)s.Layout, i => { s.Layout = (HomeLayout)i; s.Save(); }));
                 r.Add(Pick("Wallpaper", Walls.Select(w => w.name).ToArray(), Math.Max(wi, 0), i => { s.Wall = Walls[i].v; s.Save(); }));
                 r.Add(Pick("Game picture edges", new[] { "Black borders (whole picture)", "Soft blurred sides" }, s.SoftEdges ? 1 : 0, i => { s.SoftEdges = i == 1; GameRowStyle.SoftEdges = s.SoftEdges; s.Save(); }));
+                var disp = MainScreen.List();
+                var dNames = new List<string> { "Don't change (Windows decides)" }; dNames.AddRange(disp.Select(d => d.Name + (d.Primary ? "  - main now" : "")));
+                int dAt = Math.Max(0, disp.FindIndex(d => d.Dev == s.MainScreen) + 1);
+                r.Add(Pick("Main screen (Couch mode)", dNames.ToArray(), dAt, i => { s.MainScreen = i == 0 ? "" : disp[i - 1].Dev; s.Save(); status.Text = i == 0 ? "Couch mode leaves your screens alone." : "Used next time Couch mode starts. PC mode puts your screens back."; }));
                 var si = Array.FindIndex(Shapes, w => w.v == s.Shape);
                 r.Add(Pick("Tile shape", Shapes.Select(w => w.name).ToArray(), Math.Max(si, 0), i => { s.Shape = Shapes[i].v; s.Save(); }));
                 var bgNames = new List<string> { "None (use the colour theme)" };

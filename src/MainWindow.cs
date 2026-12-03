@@ -83,8 +83,9 @@ public class MainWindow : Window
             gw.Start();
         }
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start();
-        ApplyMode();
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
+        if (couch && !string.IsNullOrEmpty(st.MainScreen)) { try { MainScreen.MakeMain(st, st.MainScreen); } catch { } }   // Couch mode: the chosen screen (like the TV) becomes the Windows main screen
+        ApplyMode();
         KeyLock.Enabled = st.LockKeys; Overlay.MinimizeExclusive = st.OverlayMinimize;
         if (couch) KeyLock.Start(() => couch && IsActive);   // Couch mode only: the Windows key and other ways out are blocked
         if (Startup.SafeMode) ShowSafe();
@@ -112,6 +113,7 @@ public class MainWindow : Window
     void PcMode()
     {
         couch = false; KeyLock.Stop();
+        try { MainScreen.Restore(st); } catch { }   // PC mode: screens back as they were
         ShellControl.SkipRestore = true;
         ShellControl.StartExplorer();
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };

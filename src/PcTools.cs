@@ -100,8 +100,9 @@ public static class PcTools
             if (combo && !comboWas) ToggleMouse();
             comboWas = combo;
             if (Overlay.IsOpen) { ReleasePointer(); return; }
-            if (!MouseOn || !OurWindowInFront()) { ReleasePointer(); return; }
-            LockPointer();
+            if (!MouseOn) { ReleasePointer(); return; }
+            // inside Mega Hub + the pointer stays on its screen; over a Windows prompt or another program it moves freely, so you can click Allow with the pad
+            if (OurWindowInFront()) LockPointer(); else ReleasePointer();
             Stick(out double x, out double y);
             if (x != 0 || y != 0)
             {
