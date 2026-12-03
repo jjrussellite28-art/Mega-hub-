@@ -41,6 +41,8 @@ public static class PcTools
     {
         try { GetWindowThreadProcessId(GetForegroundWindow(), out var pid); return pid == (uint)Environment.ProcessId; } catch { return false; }
     }
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    static bool yWas;
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
 
     public static bool MouseOn { get; private set; }
@@ -66,7 +68,7 @@ public static class PcTools
         MouseOn = !MouseOn; havePos = false;
         if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
-        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, right stick scrolls, A click, B right-click). Click both sticks to turn off." : "Controller mouse OFF");
+        Say?.Invoke(MouseOn ? "Controller mouse ON (left stick moves, hold LT = slow, right stick scrolls, A click, B right-click, Y closes the window in front). Click both sticks to turn off." : "Controller mouse OFF");
     }
 
     static double Curve(short v)
@@ -107,7 +109,8 @@ public static class PcTools
             if (x != 0 || y != 0)
             {
                 // relative moves (like a real mouse) with the leftover fraction kept, so nothing is read back from Windows and nothing drifts
-                px += x * 22; py += y * 22;
+                double k = Gamepad.LiveLT > 100 ? 0.25 : 1.0;   // hold the left trigger = slow, precise pointer for small buttons
+                px += x * 22 * k; py += y * 22 * k;
                 int dx = (int)Math.Truncate(px), dy = (int)Math.Truncate(py);
                 px -= dx; py -= dy;
                 if (dx != 0 || dy != 0) mouse_event(0x0001, dx, dy, 0, UIntPtr.Zero);
@@ -117,6 +120,10 @@ public static class PcTools
             if (a != aWas) mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
             if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
             aWas = a; bWas = r;
+            // Y closes the window in front (Alt+F4) when it is another program, so you never have to hit its small X; never inside Mega Hub +
+            bool yb = (b & 0x8000) != 0;
+            if (yb && !yWas && !OurWindowInFront()) { keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x73, 0, 0, UIntPtr.Zero); keybd_event(0x73, 0, 2, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); }
+            yWas = yb;
             if (++ticks % 3 == 0)
             {
                 double sy = Curve(Gamepad.LiveRY);
