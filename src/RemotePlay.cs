@@ -110,6 +110,43 @@ public static class RemotePlay
     {
         try { var p = PsPath(); if (p == null) { if (OpenWeb != null) OpenWeb("https://www.playstation.com/remote-play/"); else Process.Start(new ProcessStartInfo("https://www.playstation.com/remote-play/") { UseShellExecute = true }); return false; } Process.Start(new ProcessStartInfo(p) { UseShellExecute = true }); return true; } catch { return false; }
     }
+    // PlayStation (your own PS4/PS5, at home): chiaki-ng, a free AGPL-3.0 open-source client (github.com/chiaki-ng/chiaki-ng), kept unchanged in its own folder. No Windows prompt is needed.
+    static string ChDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MegaHubPlus", "chiaki-ng");
+    static string? ChPath()
+    {
+        try { return Directory.Exists(ChDir) ? Directory.EnumerateFiles(ChDir, "chiaki.exe", SearchOption.AllDirectories).FirstOrDefault() : null; } catch { return null; }
+    }
+    public static bool ChInstalled => ChPath() != null;
+    public static bool OpenCh() { try { var p = ChPath(); if (p == null) return false; Process.Start(new ProcessStartInfo(p) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(p)! }); return true; } catch { return false; } }
+    public static async Task<string> ChInstallOrUpdate()
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/chiaki-ng/chiaki-ng/releases/latest"));
+            var tag = doc.RootElement.GetProperty("tag_name").GetString() ?? "";
+            string arch = System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
+            string? url = null, name = null;
+            foreach (var a in doc.RootElement.GetProperty("assets").EnumerateArray())
+            {
+                var n = a.GetProperty("name").GetString() ?? "";
+                if (n.Contains("win_" + arch, StringComparison.OrdinalIgnoreCase) && n.Contains("portable", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) { url = a.GetProperty("browser_download_url").GetString(); name = n; break; }
+            }
+            if (url == null || name == null) return "Could not find the PlayStation streaming download on its page.";
+            var tmp = Path.Combine(Path.GetTempPath(), "MegaHubPlus"); Directory.CreateDirectory(tmp);
+            var zip = Path.Combine(tmp, name);
+            using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
+            {
+                resp.EnsureSuccessStatusCode();
+                await using var fs = File.Create(zip);
+                await resp.Content.CopyToAsync(fs);
+            }
+            if (Directory.Exists(ChDir)) Directory.Delete(ChDir, true);
+            System.IO.Compression.ZipFile.ExtractToDirectory(zip, ChDir);
+            return ChPath() != null ? "PlayStation streaming " + tag + " is ready. Press it again to open." : "Downloaded, but could not find the program inside.";
+        }
+        catch (Exception ex) { AppLog.Write("chiaki: " + ex.Message); return "Could not get PlayStation streaming: " + ex.Message + " (close it first if it is open)"; }
+    }
+
     // Xbox (your own console, at home): Greenlight, a free MIT-licensed open-source client by unknownskl. Only its home streaming is used, never cloud gaming.
     static string? GlPath()
     {

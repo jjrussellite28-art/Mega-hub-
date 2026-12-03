@@ -113,7 +113,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("NEW HERE?");
                 res.Add(new Row("HOW TO ADD THIS  (step by step)", "Tap to read", () => Info("How to play your PC on your phone",
                     "1. On this PC open the Remote tab (Tabs screen), press Streaming server, and press Yes when Windows asks. The first time, Sunshine's page asks you to make its own username and password. Make them yourself.\n\n2. On your phone scan the code below. It downloads Mega Mobile, which has Moonlight built in. Nothing else to install.\n\n3. Open it on the same Wi-Fi and pick this PC. It shows a PIN.\n\n4. Here press Pair a streaming device and type the PIN in the page that opens.\n\n5. Pick Desktop or a game on your phone and play."
-                    , "https://github.com/jjrussellite28-art/Mega-Mobile/releases/download/Moonlight-Test/MegaMobile-MoonlightTest.apk")));
+                    , "https://github.com/jjrussellite28-art/Mega-Mobile/releases/download/Beta/MegaMobile.apk")));
                 break;
             case 7:
                 Head("CONNECTIONS");

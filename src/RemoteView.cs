@@ -14,7 +14,8 @@ public static class RemoteView
                 new("Pair a device (phone or TV)", RemotePlay.Installed ? "Opens the PIN page on this PC" : "Install the streaming server first", null, "pair"),
                 new("Xbox (your console at home)", RemotePlay.GlStatus() + (RemotePlay.GlInstalled ? ".  A opens it" : ".  A installs it (free, MIT)"), null, "xbox"),
                 new("Update Xbox streaming (Greenlight)", "Gets the newest version from its official page", null, "xboxup"),
-                new("PlayStation Remote Play", RemotePlay.PsInstalled ? "Installed.  A opens it" : "Not installed.  A opens Sony's page here", null, "ps"),
+                new("PlayStation (your console at home)", RemotePlay.ChInstalled ? "Installed.  A opens it" : "Not installed.  A installs it (free, open source)", null, "ps"),
+                new("Update PlayStation streaming", "Gets the newest version from its official page", null, "psup"),
                 new("Cast this PC to a TV (Windows)", "Opens Windows' Cast panel for wireless TVs", null, "cast"),
                 new("How to set it all up", "Step by step, with a code to scan for your phone", null, "how"),
             });
@@ -35,7 +36,13 @@ public static class RemoteView
                     v!.Say("Getting Greenlight...");
                     _ = Task.Run(async () => { var m = await RemotePlay.GlInstallOrUpdate(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { v.Say(m); Fill(); }); });
                     break;
-                case "ps": if (RemotePlay.OpenPs()) v!.Say("Opening PS Remote Play..."); else v!.Say("Sony's page is open here. Install the app, then come back."); break;
+                case "ps":
+                    if (RemotePlay.ChInstalled) { v!.Say(RemotePlay.OpenCh() ? "Opening it. Add your console there (it shows how to get the PIN from the PlayStation's settings)." : "Could not open it."); break; }
+                    goto case "psup";
+                case "psup":
+                    v!.Say("Getting PlayStation streaming...");
+                    _ = Task.Run(async () => { var m = await RemotePlay.ChInstallOrUpdate(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { v.Say(m); Fill(); }); });
+                    break;
                 case "cast": RemotePlay.CastPanel(); v!.Say("Cast panel open. Pick your TV."); break;
                 case "how": howTo(); break;
             }
