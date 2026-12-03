@@ -92,4 +92,34 @@ public static class RemotePlay
     {
         try { Process.Start(new ProcessStartInfo("https://localhost:47990/pin") { UseShellExecute = true }); } catch { }
     }
+
+    // ---- console remote: the official apps (Sony PS Remote Play, Microsoft Xbox app) are started from here
+    static string? PsPath()
+    {
+        foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) })
+        {
+            if (string.IsNullOrEmpty(root)) continue;
+            var p = Path.Combine(root, "Sony", "PS Remote Play", "RemotePlay.exe");
+            if (File.Exists(p)) return p;
+        }
+        return null;
+    }
+    public static bool PsInstalled => PsPath() != null;
+    public static bool OpenPs()
+    {
+        try { var p = PsPath(); if (p == null) { Process.Start(new ProcessStartInfo("https://www.playstation.com/remote-play/") { UseShellExecute = true }); return false; } Process.Start(new ProcessStartInfo(p) { UseShellExecute = true }); return true; } catch { return false; }
+    }
+    public static void OpenXbox()
+    {
+        try { Process.Start(new ProcessStartInfo("xbox:") { UseShellExecute = true }); }
+        catch { try { Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?productid=9MV0B5HZVK9Z") { UseShellExecute = true }); } catch { } }
+    }
+
+    // Windows' own "Cast" panel (Win+K) lists TVs and screens that can show this PC
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, int flags, IntPtr extra);
+    public static void CastPanel()
+    {
+        keybd_event(0x5B, 0, 0, IntPtr.Zero); keybd_event(0x4B, 0, 0, IntPtr.Zero);
+        keybd_event(0x4B, 0, 2, IntPtr.Zero); keybd_event(0x5B, 0, 2, IntPtr.Zero);
+    }
 }
