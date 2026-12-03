@@ -12,6 +12,7 @@ public static class RemotePlay
     static readonly HttpClient http = Make();
     static HttpClient Make() { var h = new HttpClient { Timeout = TimeSpan.FromMinutes(5) }; h.DefaultRequestHeaders.UserAgent.ParseAdd("MegaHubPlus"); return h; }
 
+    // finds a Sunshine that is already on this PC, wherever it was installed: the normal folder, the Windows service, the uninstall list, or a running copy
     static string? ExePath()
     {
         foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
@@ -20,10 +21,42 @@ public static class RemotePlay
             var p = Path.Combine(root, "Sunshine", "sunshine.exe");
             if (File.Exists(p)) return p;
         }
+        if (!OperatingSystem.IsWindows()) return null;
+        try   // the Windows service points at the real file
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\SunshineService");
+            var img = (k?.GetValue("ImagePath") as string ?? "").Trim();
+            if (img.StartsWith("\"")) { var e = img.IndexOf('"', 1); if (e > 1) img = img.Substring(1, e - 1); }
+            else { var e = img.IndexOf(".exe", StringComparison.OrdinalIgnoreCase); if (e > 0) img = img.Substring(0, e + 4); }
+            if (img.Length > 0 && File.Exists(img)) return img;
+        }
+        catch { }
+        try   // the list of installed programs
+        {
+            foreach (var hive in new[] { Microsoft.Win32.Registry.LocalMachine, Microsoft.Win32.Registry.CurrentUser })
+            {
+                using var u = hive.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall");
+                if (u == null) continue;
+                foreach (var n in u.GetSubKeyNames())
+                {
+                    using var a = u.OpenSubKey(n);
+                    if (!string.Equals(a?.GetValue("DisplayName") as string, "Sunshine", StringComparison.OrdinalIgnoreCase)) continue;
+                    var loc = a?.GetValue("InstallLocation") as string;
+                    if (!string.IsNullOrEmpty(loc) && File.Exists(Path.Combine(loc, "sunshine.exe"))) return Path.Combine(loc, "sunshine.exe");
+                }
+            }
+        }
+        catch { }
+        try   // a copy that is running right now (for example a portable one)
+        {
+            foreach (var pr in Process.GetProcessesByName("sunshine")) { try { var f = pr.MainModule?.FileName; if (!string.IsNullOrEmpty(f)) return f; } catch { } }
+        }
+        catch { }
         return null;
     }
 
     public static bool Installed => ExePath() != null;
+    static string Where(string? exe) => exe == null ? "" : Path.GetDirectoryName(exe) ?? "";
 
     public static string Version()
     {
@@ -70,6 +103,9 @@ public static class RemotePlay
                 { url = a.GetProperty("browser_download_url").GetString(); name = n; if (n.EndsWith(".msi", StringComparison.OrdinalIgnoreCase)) break; }
             }
             if (url == null || name == null) return "Could not find the Sunshine installer on its page.";
+            var have = ExePath();
+            if (have != null && !have.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), StringComparison.OrdinalIgnoreCase) && !have.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), StringComparison.OrdinalIgnoreCase))
+                return "Sunshine is already on this PC (" + Where(have) + "). It was installed another way, so Mega Hub + uses it and does not install a second copy. Update it the way you installed it.";
             if (Installed && Version().Length > 0 && tag.TrimStart('v').StartsWith(Version().Split('+')[0], StringComparison.OrdinalIgnoreCase))
                 return "Sunshine is already up to date (" + tag + ").";
             var dir = Path.Combine(Path.GetTempPath(), "MegaHubPlus"); Directory.CreateDirectory(dir);
