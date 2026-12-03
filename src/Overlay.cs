@@ -33,6 +33,7 @@ public static class Overlay
     static bool minimized;
     public static bool Freeze = true;          // pause the game while the bar is open
     public static Action? GoHome, OpenSettings, OpenWifi; // set by the main window
+    public static Func<bool>? FocusLocked; public static Action? ToggleFocus;   // "Force mode": take focus back when it falls to the desktop
     static OverlayWindow? win;
     static int targetPid;
     static bool suspended;
@@ -164,7 +165,8 @@ class OverlayWindow : Window
     readonly List<Item> items = new();
     int sel;
     bool confirmClose;
-    readonly Item volume, mouse, closeGame;
+    readonly Item volume, mouse, closeGame, focus;
+    readonly TextBlock desc = Ui.Text("", 16, false, "#D6E4F7");
 
     public OverlayWindow(PixelPoint pos, double w, double h, bool hasGame)
     {
@@ -182,6 +184,7 @@ class OverlayWindow : Window
         volume = Add("", "Volume", () => Overlay.VolumeKey(0));
         Add("", "Wi-Fi", Overlay.WiFi);
         mouse = Add("", "Mouse", () => { PcTools.ToggleMouse(); RefreshLabels(); });
+        focus = Add("\uE72E", "Focus", () => { Overlay.ToggleFocus?.Invoke(); RefreshLabels(); });
         Add("", "Settings", Overlay.Settings);
         closeGame = Add("", "Close game", () =>
         {
@@ -216,7 +219,8 @@ class OverlayWindow : Window
         var note = Ui.Text("◀ ▶ move   ·   A choose   ·   B resume   ·   Guide button closes", 16, false, "#B9CDEA");
         note.HorizontalAlignment = HorizontalAlignment.Center; note.VerticalAlignment = VerticalAlignment.Top; note.Margin = new Thickness(0, 120, 0, 0);
         var root = new Grid { Background = Ui.B("#99000000") };
-        root.Children.Add(panel); root.Children.Add(note);
+        desc.HorizontalAlignment = HorizontalAlignment.Center; desc.VerticalAlignment = VerticalAlignment.Top; desc.Margin = new Thickness(0, 156, 0, 0); desc.MaxWidth = 760; desc.TextWrapping = TextWrapping.Wrap; desc.TextAlignment = TextAlignment.Center;
+        root.Children.Add(panel); root.Children.Add(note); root.Children.Add(desc);
         Content = root;
         KeyDown += (_, e) => { if (OnKey(e.Key)) e.Handled = true; };
         RefreshLabels(); Paint();
@@ -225,6 +229,9 @@ class OverlayWindow : Window
     void RefreshLabels()
     {
         mouse.Text.Text = PcTools.MouseOn ? "Mouse: on" : "Mouse: off";
+        bool locked = Overlay.FocusLocked?.Invoke() ?? false;
+        focus.Text.Text = locked ? "Focus: locked" : "Focus: free";
+        desc.Text = items[sel] == focus ? (locked ? "LOCKED: Mega Hub + takes the controller back if focus falls to the desktop, so you never need a mouse click. Press A to unlock." : "FREE: Mega Hub + stays wherever you click, and the controller only works while it is in front. Press A to lock.") : "";
         closeGame.Text.Text = confirmClose ? "Press A again" : "Close game";
     }
 

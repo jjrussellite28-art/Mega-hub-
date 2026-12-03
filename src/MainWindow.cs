@@ -55,6 +55,7 @@ public class MainWindow : Window
         News.OpenSetup = () => Content = new NewsView(st, ShowTabsScreen, hints, true);
         Overlay.Freeze = st.OverlayFreeze;
         void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }
+        Overlay.FocusLocked = () => st.KeepFocus; Overlay.ToggleFocus = () => { st.KeepFocus = !st.KeepFocus; st.Save(); };
         Overlay.GoHome = () => { BringFront(); ShowFrontPage(); };
         Overlay.OpenSettings = () => { BringFront(); ShowSettings(); };
         Overlay.OpenWifi = () => { BringFront(); ShowWifi(); };
