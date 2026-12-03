@@ -30,7 +30,8 @@ public static class RemotePlay
         try { var p = ExePath(); return p == null ? "" : FileVersionInfo.GetVersionInfo(p).ProductVersion ?? ""; } catch { return ""; }
     }
 
-    public static bool UpdateAvailable;
+    public static bool UpdateAvailable, AskNow;
+    public static Action? OnPrompt;   // MainWindow opens the Yes / No question
 
     public static string StatusText() => Installed ? "Installed" + (Version() is { Length: > 0 } v ? " " + v : "") + (UpdateAvailable ? " - update available" : "") : "Not installed";
 
@@ -46,6 +47,7 @@ public static class RemotePlay
             if (tag.Length == 0 || tag.StartsWith(mine, StringComparison.OrdinalIgnoreCase) || mine.StartsWith(tag, StringComparison.OrdinalIgnoreCase)) return;
             UpdateAvailable = true;
             Avalonia.Threading.Dispatcher.UIThread.Post(() => Notices.Add("Sunshine update available", "Version " + tag + " is out. Settings > Phone > Remote play > Streaming server > Update Sunshine."));
+            AskNow = true; Avalonia.Threading.Dispatcher.UIThread.Post(() => OnPrompt?.Invoke());
         }
         catch { }
     }

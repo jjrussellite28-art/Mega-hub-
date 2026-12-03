@@ -44,7 +44,7 @@ public class MainWindow : Window
         };
         GameLibrary.Configure(st); Igdb.Init(st); _ = Weather.RefreshAsync(st); Sgdb.Init(st); _ = Sgdb.PrefetchAsync(GameLibrary.Games);
         _ = Igdb.PrefetchAsync(GameLibrary.Games);
-        PhoneLink.Start(); RemotePlay.CheckForUpdate(); GameRowStyle.SoftEdges = st.SoftEdges; Backdrops.Current = st.Background; Backdrops.Fps = st.BgFps; Backdrops.EnsureFolder();
+        PhoneLink.Start(); RemotePlay.OnPrompt = () => { if (RemotePlay.AskNow && Content is not SettingsView) ShowSettings(); }; RemotePlay.CheckForUpdate(); GameRowStyle.SoftEdges = st.SoftEdges; Backdrops.Current = st.Background; Backdrops.Fps = st.BgFps; Backdrops.EnsureFolder();
         GameRowStyle.ThemeIndex = st.Theme; Sfx.On = !st.SoundsOff; if (!Startup.Smoke) Sfx.MusicStart(st.MusicOn);
         LookBase.PadOn = () => pad.Connected;
         Hatch.Kill = st.KillKeys;
@@ -393,7 +393,7 @@ public class MainWindow : Window
 
     void ShowSettings()
     {
-        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop, () => { Content = new CreditsView(st, ShowSettings, hints); }, () => { Content = new BuildsView(st, ShowSettings, hints); });
+        Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, RemotePlay.AskNow ? 6 : 0, ShowPadTest, () => { Content = new CodesView(st, ShowSettings, hints); }, ToggleDesktop, () => { Content = new CreditsView(st, ShowSettings, hints); }, () => { Content = new BuildsView(st, ShowSettings, hints); });
         hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back"));
     }
 

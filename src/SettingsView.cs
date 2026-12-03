@@ -237,6 +237,13 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         this.toggleDesktop = toggleDesktop;
         this.openCredits = openCredits; this.openBuilds = openBuilds;
         cat = startCat;
+        // a newer Sunshine was found when the app opened: ask once, Yes or No (the Settings button stays for later)
+        if (RemotePlay.AskNow) Loaded += (_, _) =>
+        {
+            if (!RemotePlay.AskNow) return;
+            RemotePlay.AskNow = false;
+            Ask("Sunshine update", "A newer version of Sunshine (the streaming server) is out. Update it now? Windows will ask you to press Yes. If you say No, you can still update later in Settings > Phone > Remote play.", "Yes, update", false, async () => { status.Text = "Getting Sunshine..."; var m = await RemotePlay.InstallOrUpdate(); status.Text = m; });
+        };
         statusBox.Child = status;
         status.TextWrapping = TextWrapping.Wrap;
         status.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) statusBox.IsVisible = !string.IsNullOrEmpty(status.Text); };
