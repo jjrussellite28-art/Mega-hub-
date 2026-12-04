@@ -61,6 +61,14 @@ public class SetupView : Grid, IKeyHandler
             },
             _ => { }, true, true));
 
+        steps.Add(new("White box in Windows?", "When you use the pad as a mouse, Windows can draw a white box around buttons in its own Settings.", "Settings › Controller",
+            new()
+            {
+                new("Leave it", "Windows as it is", new[] { "Nothing is changed" }, null, true, ""),
+                new("Turn it off", "Recommended if it bothers you", new[] { "Changes one Windows value, so Windows stops using the pad as arrow keys", "Needs one Windows admin prompt", "May not work on every Windows version", "Undo any time in Settings › Controller, and it is undone automatically if you uninstall Mega Hub +" }, null, false, ""),
+            },
+            i => { if (i == 1) _ = Task.Run(() => GamepadBorder.Set(true)); }));
+
         steps.Add(new("Guide button menu", "The Guide / PS button opens the Mega Hub + bar from any game. Two other programs may take that button first.", "Windows and Steam settings",
             new()
             {

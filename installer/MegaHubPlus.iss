@@ -48,3 +48,11 @@ Type: filesandordirs; Name: "{userappdata}\MegaHubPlus"
 [UninstallRun]
 ; make sure the normal Windows desktop is restored if Shell mode was on
 Filename: "{sys}\reg.exe"; Parameters: "delete ""HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon"" /v Shell /f"; Flags: runhidden; RunOnceId: "RestoreShell"
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -Command ""Start-Process reg.exe -ArgumentList 'delete HKLM\SOFTWARE\Microsoft\Input\Settings\ControllerProcessor\ControllerToVKMapping /v Enabled /f' -Verb RunAs -Wait"""; Flags: runhidden; Check: BorderFixOn; RunOnceId: "RestoreBorderFix"
+
+[Code]
+// "Stop Windows' white button box" was switched on in Mega Hub +: put Windows back to normal when the app is removed
+function BorderFixOn: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{userappdata}\MegaHubPlus\border-fix.flag'));
+end;
