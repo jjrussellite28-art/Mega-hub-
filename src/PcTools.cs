@@ -59,11 +59,20 @@ public static class PcTools
     }
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     static bool yWas, pA, pB, pX, pU, pD, pL, pR, pS, pV;
-    public static bool NextDouble, NextDrag, Dragging;   // set by the pad keyboard: the next click is a double click / a click-and-hold
+    public static bool NextDouble, NextDrag, NextRight, Dragging;   // set by the pad keyboard: the next click is a double click / a click-and-hold
     public static void Tap(byte vk) { keybd_event(vk, 0, vk is >= 0x21 and <= 0x28 or 0x2D or 0x2E ? 1u : 0u, UIntPtr.Zero); keybd_event(vk, 0, (vk is >= 0x21 and <= 0x28 or 0x2D or 0x2E ? 1u : 0u) | 2u, UIntPtr.Zero); }
     public static void Combo(byte mod, byte vk) { keybd_event(mod, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); keybd_event(mod, 0, 2, UIntPtr.Zero); }
     public static void Hold(byte vk, bool down) => keybd_event(vk, 0, down ? 0u : 2u, UIntPtr.Zero);
     public static void Wheel(int clicks) => mouse_event(0x0800, 0, 0, clicks * 120, UIntPtr.Zero);
+    [StructLayout(LayoutKind.Sequential)] struct CURSORINFO { public int cbSize, flags; public IntPtr hCursor; public POINT pt; }
+    [DllImport("user32.dll")] static extern bool GetCursorInfo(ref CURSORINFO ci);
+    [DllImport("user32.dll")] static extern IntPtr LoadCursor(IntPtr inst, int id);
+    // the pointer is a text cursor (I-beam) = it is over a text box, a search bar or an address bar
+    static bool OverTextBox()
+    {
+        try { var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() }; return GetCursorInfo(ref ci) && ci.hCursor != IntPtr.Zero && ci.hCursor == LoadCursor(IntPtr.Zero, 32513); }
+        catch { return false; }
+    }
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
 
     public static bool MouseOn { get; private set; }
@@ -94,7 +103,7 @@ public static class PcTools
         if (!MouseOn) ReleasePointer(); else CenterPointer();
         if (!RightClick) return;   // inside the browser: no message
         var say = Say; if (say == null) return;
-        Dispatcher.UIThread.Post(() => say(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = right-click, hold LB = slow, hold RB = fast, right stick scrolls, X keyboard, Y closes the window). Click both sticks to turn off." : "Controller mouse OFF"));
+        Dispatcher.UIThread.Post(() => say(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = options bar, hold LB = slow, hold RB = fast, right stick scrolls, X keyboard, Y closes the window). Click both sticks to turn off." : "Controller mouse OFF"));
     }
 
     static double Curve(short v)
@@ -127,7 +136,10 @@ public static class PcTools
             bool combo = (b & 0x0040) != 0 && (b & 0x0080) != 0;
             if (combo && !comboWas) ToggleMouse();
             comboWas = combo;
+            PadKeyboard.Note(b, Gamepad.LiveRT);
             if (Overlay.IsOpen) { ReleasePointer(); return; }
+            // the pad keyboard / options bar is open: the pad moves between its keys, the pointer stays still
+            if (PadKeyboard.Active) { PadKeyboard.Pad(b, Gamepad.LiveLX, Gamepad.LiveLY); aWas = Gamepad.LiveRT > 100; bWas = Gamepad.LiveLT > 100; return; }
             if (!MouseOn) { ReleasePointer(); return; }
             // inside Mega Hub + the pointer stays on its screen; over a Windows prompt or another program it moves freely, so you can click Allow with the pad
             if (OurWindowInFront()) LockPointer(); else ReleasePointer();
@@ -155,17 +167,18 @@ public static class PcTools
                 else if (a && Dragging) { Dragging = false; mouse_event(0x4, 0, 0, 0, UIntPtr.Zero); }               // second click lets go
                 else if (a && NextDrag) { NextDrag = false; Dragging = true; mouse_event(0x2, 0, 0, 0, UIntPtr.Zero); } // click and keep holding
                 else if (!a && Dragging) { }                                                                         // keep holding after the trigger is released
+                else if (a && NextRight) { NextRight = false; mouse_event(0x8, 0, 0, 0, UIntPtr.Zero); mouse_event(0x10, 0, 0, 0, UIntPtr.Zero); }   // "Right click" chosen in the options bar
                 else mouse_event(a ? 0x2u : 0x4u, 0, 0, 0, UIntPtr.Zero);
             }
-            if (RightClick && r != bWas) mouse_event(r ? 0x8u : 0x10u, 0, 0, 0, UIntPtr.Zero);
+            if (r && !bWas) Dispatcher.UIThread.Post(() => PadKeyboard.OpenBar());   // left trigger = options bar
             aWas = a; bWas = r;
             // Away from Mega Hub + every other pad button has exactly one job (inside Mega Hub + they keep their normal jobs)
             if (!OurWindowInFront())
             {
                 void Edge(ushort mask, ref bool was, Action act) { bool on = (b & mask) != 0; if (on && !was) act(); was = on; }
-                Edge(0x1000, ref pA, () => Tap(0x0D));                       // A = Enter
+                // A only does something on a search box / address bar (the pointer is a text cursor): it clicks it and opens the keyboard
+                Edge(0x1000, ref pA, () => { if (OverTextBox()) { mouse_event(0x2, 0, 0, 0, UIntPtr.Zero); mouse_event(0x4, 0, 0, 0, UIntPtr.Zero); Dispatcher.UIThread.Post(() => PadKeyboard.OpenKeyboard()); } });
                 Edge(0x2000, ref pB, () => Tap(0x1B));                       // B = back out (Esc)
-                Edge(0x4000, ref pX, () => Dispatcher.UIThread.Post(() => PadKeyboard.Toggle()));            // X = open / close the pad keyboard
                 Edge(0x8000, ref yWas, () => Combo(0x12, 0x73));             // Y = close the window in front (Alt+F4)
                 Edge(0x0010, ref pS, () => Tap(0x5B));                       // Menu = Windows key
                 Edge(0x0020, ref pV, () => Combo(0x12, 0x09));               // View = switch window (Alt+Tab)
