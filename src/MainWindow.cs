@@ -232,7 +232,7 @@ public class MainWindow : Window
     {
         onDesktop = !onDesktop;
         if (onDesktop) { Topmost = false; WindowState = WindowState.Minimized; }
-        else { WindowState = st.ShellMode ? WindowState.FullScreen : WindowState.Normal; Topmost = st.ShellMode; Activate(); }
+        else { WindowState = (st.ShellMode || st.FillScreen) ? WindowState.FullScreen : WindowState.Normal; Topmost = st.ShellMode; Activate(); }
     }
 
     // current screen sits under the hint bar
@@ -519,7 +519,7 @@ public class MainWindow : Window
     void ApplyMode()
     {
         Topmost = st.ShellMode;
-        if (!st.ShellMode) { WindowState = WindowState.Normal; SystemDecorations = SystemDecorations.Full; return; }
+        if (!st.ShellMode) { if (st.FillScreen) { SystemDecorations = SystemDecorations.None; WindowState = WindowState.FullScreen; } else { WindowState = WindowState.Normal; SystemDecorations = SystemDecorations.Full; } return; }
         // shell mode goes on the screen that is NOT the main one (if there is one), so the desktop stays usable
         // real shell (no Explorer running) = main screen; preview before sign-out = the other screen
         var target = ShellControl.ExplorerRunning() ? (Screens.All.FirstOrDefault(sc => !sc.IsPrimary) ?? Screens.Primary) : Screens.Primary;
