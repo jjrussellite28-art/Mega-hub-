@@ -64,3 +64,5 @@ Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page
 - Browser (private browser): he could not find a search bar. Make search / address entry obvious and controller-friendly. (his note)
 - Browser sign-in: Windows' own passkey/PIN window ("Windows Security") appeared split / on the other screen. That window belongs to Windows, so Mega Hub + cannot move it. Possible help: Settings > Screens > "Main screen (Couch mode)" = the TV so Windows puts its windows on the TV. Test this.
 - A6 (pad keyboard): no answer yet, only notes.
+
+- Built (not pushed yet): app tiles from shortcuts (e.g. Debrify) now use the real program icon, no white arrow badge. Retest: Home > Your apps. He may supply a custom icon later (optional).

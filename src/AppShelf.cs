@@ -130,6 +130,26 @@ public static class AppShelf
             {
                 try { return ToAvalonia(System.Drawing.Icon.FromHandle(h[0])); } finally { DestroyIcon(h[0]); }
             }
+            // a shortcut (.lnk) gets Windows' white arrow badge: use the program it points to instead
+            if (path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    var t = Type.GetTypeFromProgID("WScript.Shell");
+                    if (t != null)
+                    {
+                        dynamic sh = Activator.CreateInstance(t)!;
+                        dynamic lk = sh.CreateShortcut(path);
+                        string target = lk.TargetPath ?? "";
+                        if (target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(target) && PrivateExtractIcons(target, 0, 256, 256, h, ids, 1, 0) > 0 && h[0] != IntPtr.Zero)
+                        {
+                            try { return ToAvalonia(System.Drawing.Icon.FromHandle(h[0])); } finally { DestroyIcon(h[0]); }
+                        }
+                        if (File.Exists(target)) { using var ti = System.Drawing.Icon.ExtractAssociatedIcon(target); if (ti != null) return ToAvalonia(ti); }
+                    }
+                }
+                catch (Exception ex) { AppLog.Write("shelf lnk icon: " + ex.Message); }
+            }
             using var ic = System.Drawing.Icon.ExtractAssociatedIcon(path);
             return ic == null ? null : ToAvalonia(ic);
         }
