@@ -478,4 +478,5 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - News: optional RetroAchievements "New set" / "Coming soon" list (own API key in Settings; field names unverified against the real service).
 - Settings > Controller: "Pad buttons" page (B, X, Y, Menu, View jobs; swap so no two share a job) and "Controls practice" (also after setup, once). Game page: "Mods" button opens a dedicated Mods screen (Nexus Mods link, Steam Workshop link, install a zip from Downloads with backup + one-button undo; refuses games with online anti-cheat).
 - Files tab (Tabs > Files): controller-first file browser (Downloads first, places rail, A open, B up, LB/RB places, X recycle bin twice, Y in Explorer, Start sort). Risky files (.exe etc.) need A twice.
+- VR tab (Tabs > VR): SteamVR, Meta Quest Link, Virtual Desktop, ALVR tiles (start if installed, else official page). Detection untested.
 - Not done: system rows/headers on the Games screen, the Pictures panel layout fix (waiting to hear what exactly bothers the user).

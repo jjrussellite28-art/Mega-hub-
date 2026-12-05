@@ -30,6 +30,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
         ("Remote", "Play this PC on a phone or TV, or play your Xbox and PlayStation from here.", "\uE703"),
         ("Emulators", "Play older consoles: PlayStation, Nintendo, Xbox, Sega, arcade and more. You bring your own games.", "\uE7FC"),
         ("Files", "Your Downloads, Documents, pictures and drives, all with the controller. Open, find and tidy up files.", "\uE8B7"),
+        ("VR", "Start SteamVR, the Meta Quest app or a wireless VR streamer from one screen.", "\uE7F8"),
     };
 
     // what is shown: Home and Apps first, then the tabs. Real is the old tab number; -1 = Home (front page), -2 = Apps.
@@ -37,7 +38,7 @@ public class TabsView : Grid, IKeyHandler, ITopAware
     {
         ("Home", "\uE80F", -1),
         ("Games", Tabs[0].glyph, 0), ("Media", Tabs[1].glyph, 1), ("Store", Tabs[2].glyph, 2), ("Friends", Tabs[3].glyph, 3),
-        ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6), ("Browser", Tabs[7].glyph, 7), ("Remote", Tabs[8].glyph, 8), ("Emulators", Tabs[9].glyph, 9), ("Files", Tabs[10].glyph, 10),
+        ("News", Tabs[4].glyph, 4), ("YouTube", Tabs[5].glyph, 5), ("Music", Tabs[6].glyph, 6), ("Browser", Tabs[7].glyph, 7), ("Remote", Tabs[8].glyph, 8), ("Emulators", Tabs[9].glyph, 9), ("Files", Tabs[10].glyph, 10), ("VR", Tabs[11].glyph, 11),
     };
     readonly Action? openApps;
     readonly Action? openHome;

@@ -338,6 +338,7 @@ public class MainWindow : Window
             case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
             case 7: Content = new BrowserView(st, "https://www.google.com", ShowTabsScreen, hints); return true;
             case 8: ShowRemote(); return true;
+            case 11: Content = new VrView(st, ShowTabsScreen, LaunchEmulator, hints); return true;
             case 10: Content = new FilesView(st, ShowTabsScreen, hints); return true;
             case 9: Content = new EmulatorsView(st, ShowTabsScreen, LaunchEmulator, hints); return true;
         }
