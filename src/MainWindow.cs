@@ -92,7 +92,7 @@ public class MainWindow : Window
         ScreenPlan.Main = this; ScreenPlan.St = st; RemotePlay.Chosen = st.SunshinePath;
         ScreenPlan.ShowKeep = (k, u) => { keepPrev = Content; Content = new ScreenKeepView(hints, k, u); };
         ScreenPlan.HideKeep = () => { if (Content is ScreenKeepView) { Content = keepPrev; hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); } };
-        DispatcherTimer.RunOnce(() => ScreenPlan.Reapply(st), TimeSpan.FromMilliseconds(900));
+        if (!(st.PickerAtStart && !couch && st.SetupDone && !Startup.Smoke && !Startup.SafeMode)) DispatcherTimer.RunOnce(() => ScreenPlan.Reapply(st), TimeSpan.FromMilliseconds(900));
         var keepFocus = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         keepFocus.Tick += (_, _) =>
         {
@@ -111,8 +111,18 @@ public class MainWindow : Window
     bool couch;
     object? keepPrev;
 
+    bool pickerShown;
+    // every start: the Couch / PC picker, on the TV screen (also when Mega Hub + runs as a normal app)
+    void ShowStartPicker()
+    {
+        pickerShown = true;
+        DispatcherTimer.RunOnce(() => ScreenPlan.PlaceStart(st, "couch"), TimeSpan.FromMilliseconds(500));
+        Content = new StartChooser(st, () => { ScreenPlan.PlaceStart(st, "couch"); NormalStart(); }, () => { ScreenPlan.PlaceStart(st, "pc"); NormalStart(); }, ShowSettings, hints, true);
+    }
+
     void NormalStart()
     {
+        if (!pickerShown && st.PickerAtStart && st.SetupDone && !couch && !Startup.Smoke) { ShowStartPicker(); return; }
         if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
         else if (!st.SetupDone) ShowSetup();
         else if (st.AskModeAtStart && !Startup.Smoke) ShowTabsScreen();   // "where to?" screen at every start

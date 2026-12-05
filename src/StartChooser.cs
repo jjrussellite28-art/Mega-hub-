@@ -13,7 +13,7 @@ public class StartChooser : Grid, IKeyHandler
     readonly List<Border> cards = new();
     int sel;
 
-    public StartChooser(AppSettings s, Action couch, Action pc, Action settings, HintBar hints)
+    public StartChooser(AppSettings s, Action couch, Action pc, Action settings, HintBar hints, bool app = false)
     {
         this.couch = couch; this.pc = pc; this.settings = settings;
         Background = Ui.B("#07111E");
@@ -31,8 +31,8 @@ public class StartChooser : Grid, IKeyHandler
         var sub = Ui.Text("Pick one. You can change it any time in Settings.", 18, false, "#A9C0D8"); sub.HorizontalAlignment = HorizontalAlignment.Center;
         mid.Children.Add(h); mid.Children.Add(sub);
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 36, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 30, 0, 0) };
-        row.Children.Add(Card(0, "🎮", "Couch mode", "Mega Hub + takes the whole screen. The Windows key and the desktop are locked out."));
-        row.Children.Add(Card(1, "🖥", "PC mode", "Normal Windows desktop. Mega Hub + closes completely and uses no memory."));
+        row.Children.Add(Card(0, "🎮", "Couch mode", app ? "Full screen on your TV, controller first." : "Mega Hub + takes the whole screen. The Windows key and the desktop are locked out."));
+        row.Children.Add(Card(1, "🖥", "PC mode", app ? "A normal window on your PC screen." : "Normal Windows desktop. Mega Hub + closes completely and uses no memory."));
         mid.Children.Add(row);
         var note = Ui.Text("Stuck? Hold Esc + F12 for 2 seconds, or Back + Start on the controller. Y opens Settings (Uninstall is in there, no code needed).", 16, false, "#9FB6CF");
         note.HorizontalAlignment = HorizontalAlignment.Center; note.TextWrapping = TextWrapping.Wrap; note.TextAlignment = TextAlignment.Center; note.MaxWidth = 900; note.Margin = new Thickness(0, 26, 0, 0);

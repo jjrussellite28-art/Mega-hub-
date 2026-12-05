@@ -37,6 +37,7 @@ public class AppSettings
     // false = App mode (normal window). true = Shell mode (full screen, always on top). Switch any time.
     public bool ShellMode { get; set; }
     public bool AskModeAtStart { get; set; }
+    public bool PickerAtStart { get; set; } = true;       // at every start: the Couch / PC picker, shown on the TV screen
     public bool SetupDone { get; set; }
     public bool TutorialSeen { get; set; }   // the first-run controls practice was shown
     // "auto" = the plugged-in pad (keyboard when none), or one preset name, e.g. "PS5", "GameCube", "Keyboard"

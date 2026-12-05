@@ -352,6 +352,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             case 1:
                 {
                     if (runSetup != null) r.Add(new("Setup assistant", "Run the first-time setup again", runSetup));
+                    r.Add(new("Couch / PC picker at start", s.PickerAtStart ? "On: shows on your TV each time Mega Hub + starts" : "Off: opens straight into the app", () => { s.PickerAtStart = !s.PickerAtStart; s.Save(); Build(); }));
                     r.Add(new("Ask where to go at start", s.AskModeAtStart ? "On: Games, Media, YouTube... shows each time" : "Off: opens Games", () => { s.AskModeAtStart = !s.AskModeAtStart; s.Save(); Build(); }));
                     r.Add(new("Desktop mode (normal Windows)", s.ShellMode ? "" : "On", DesktopMode));
                     r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => Ask("Make Mega Hub + your shell?", "Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself.", "Yes, make it my shell", false, EnableShell)));

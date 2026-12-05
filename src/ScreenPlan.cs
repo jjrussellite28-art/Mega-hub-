@@ -59,6 +59,26 @@ public static class ScreenPlan
         return mode == "couch" ? (w.Screens.Primary ?? w.Screens.All.FirstOrDefault()) : (w.Screens.ScreenFromWindow(w) ?? w.Screens.Primary);
     }
 
+    // start picker: the TV is the screen picked for Couch mode, else the biggest screen; the PC screen is the other one
+    static Screen? TvScreen(AppSettings st)
+    {
+        var w = Main; if (w == null) return null;
+        var found = Find(st.CouchScreen); if (found != null) return found;
+        return w.Screens.All.OrderByDescending(s => (long)s.Bounds.Width * s.Bounds.Height).ThenBy(s => s.IsPrimary ? 1 : 0).FirstOrDefault();
+    }
+    static Screen? LaptopScreen(AppSettings st)
+    {
+        var w = Main; if (w == null) return null;
+        var found = Find(st.PcScreen); if (found != null) return found;
+        var tv = TvScreen(st);
+        return w.Screens.All.FirstOrDefault(s => tv == null || s.Bounds.X != tv.Bounds.X || s.Bounds.Y != tv.Bounds.Y) ?? tv;
+    }
+    public static void PlaceStart(AppSettings st, string mode)
+    {
+        var t = mode == "couch" ? TvScreen(st) : LaptopScreen(st);
+        if (t != null) Place(t, mode == "couch", false);
+    }
+
     public static string Role(AppSettings st, Info i)
     {
         var parts = new List<string>();
