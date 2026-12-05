@@ -21,7 +21,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ["Identify screens"] = "Shows a big number on every screen for 3 seconds, so you can tell which screen is which in the lists above.",
         ["Bring Mega Hub + to screen"] = "Moves Mega Hub + to the screen you pick, right now. Use it if the app opened on the wrong screen.",
         ["Main screen (Couch mode)"] = "Windows has one main screen, where the taskbar and new windows appear. Couch mode can make your TV the main one. PC mode puts it back the way it was.",
-        ["Second screen helper"] = "Opens a small extra window on your other screen that shows what is playing, so a second screen is not left empty.",
+        ["Second screen helper"] = "Puts a big clock and the weather on your second screen, so it is not left empty. Only shows if you have a second screen.",
         ["Screen lock"] = "Stops other people (like kids) from changing your screens and modes. You make a button combo and a keyword, and they unlock it for a set time.",
         ["Change combo"] = "Make a new button combo and keyword for the screen lock.",
         ["Stays unlocked for"] = "How long Settings stays open after you unlock it. Then it locks itself again.",
