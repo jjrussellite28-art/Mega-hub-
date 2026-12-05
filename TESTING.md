@@ -44,3 +44,7 @@ Build under test: e3db467 (green).
 - Update: do not show the white Windows installer window on the desktop. Show the update progress inside the Mega Hub + screen instead (run the installer silently, app shows download/install progress, then restarts). (his note, 2026-12-05)
 - Poster/cover border (seen in his close-up photo): the picture has square corners but the glowing border is rounded, so they do not match. Clip the picture to the same rounded shape (inner radius = border radius minus thickness) so the border hugs it evenly. Check all tile shapes. (his note, 2026-12-05)
 - Background art: he thought an Xbox-site picture was a zoomed crop; that art is fine, no change needed.
+
+## Rule (his request)
+Everything he gave feedback on and I fixed goes back on the list as a RETEST. New things are NEW tests. Results get saved here as [OK] / [FIX] + his words.
+Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page help), 6 (keyboard cut off fix).
