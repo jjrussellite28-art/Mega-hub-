@@ -59,3 +59,8 @@ Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page
 - PROOF (photo 1, 2026-12-05): the mouse arrow shows in Settings > Controller next to the title while he uses the pad. Happens all over the app, not just here. Fix: hide the arrow while the pad is used; show it only when the real mouse moves.
 - BUG (photo 2): in the "Button icons" choice list the page behind shows through the popup, so labels like "Guide button bar: minimize full-screen games" overlap the choices. Make the popup background solid. Same popup is used for all choice lists.
 - Settings > Controller already has a "Test your buttons" row ("See every button light up") next to my new "Controls practice": two similar rows. Decide: merge or explain the difference in the help lines.
+- FIX NEXT UPDATE (he has asked several times): the Mega Hub logo at the top left must take you to the Home screen (A or click). Check it on every screen.
+- IDEA: Games home: when the top bar is hidden, move the games (cover, title, buttons) up a little; when the bar comes back, shift down smoothly. (his photos, 2026-12-05)
+- Browser (private browser): he could not find a search bar. Make search / address entry obvious and controller-friendly. (his note)
+- Browser sign-in: Windows' own passkey/PIN window ("Windows Security") appeared split / on the other screen. That window belongs to Windows, so Mega Hub + cannot move it. Possible help: Settings > Screens > "Main screen (Couch mode)" = the TV so Windows puts its windows on the TV. Test this.
+- A6 (pad keyboard): no answer yet, only notes.
