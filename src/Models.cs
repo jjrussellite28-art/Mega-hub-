@@ -146,6 +146,7 @@ public class AppSettings
     public string? WeatherCity { get; set; }
     public string? NewsFeed { get; set; }
     public string? SgdbKey { get; set; }
+    public string? RaKey { get; set; }   // RetroAchievements Web API key (your own, for the New and upcoming sets list in News)
     public string? IgdbId { get; set; }
     public string? IgdbSecret { get; set; }
     public bool BannerAlways { get; set; }               // the blue top banner on the Games screen: false = only after LB, hides after 10 s

@@ -46,26 +46,63 @@ public static class News
     public static async Task RefreshAsync(AppSettings s, bool force = false)
     {
         if (!force && DateTime.UtcNow - last < TimeSpan.FromMinutes(15) && Items.Count > 0) return;
+        bool feed = !string.IsNullOrWhiteSpace(s.NewsFeed), ra = !string.IsNullOrWhiteSpace(s.RaKey);
         // blank until the player adds their own source (no built-in news site)
-        if (string.IsNullOrWhiteSpace(s.NewsFeed))
+        if (!feed && !ra)
         {
             Items = new(); last = DateTime.MinValue;
-            Status = "No news yet. Press A to add your own news source (an RSS link).";
+            Status = "No news yet. Press A to add your own news source (an RSS link), or add your RetroAchievements key in Settings to see new and upcoming sets.";
             Changed?.Invoke();
             return;
         }
-        var url = s.NewsFeed.Trim();
-        try
+        var all = new List<Item>(); var notes = new List<string>();
+        http.DefaultRequestHeaders.UserAgent.TryParseAdd("MegaHubPlus");
+        if (ra)
         {
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("MegaHubPlus");
-            var doc = XDocument.Parse(await http.GetStringAsync(url));
-            var list = doc.Descendants("item").Take(30).Select(i => new Item(
-                (string?)i.Element("title") ?? "", (string?)i.Element("link") ?? "",
-                DateTimeOffset.TryParse((string?)i.Element("pubDate"), out var d) ? d.LocalDateTime.ToString("MMM d, h:mm tt") : "")).Where(i => i.Title != "" && i.Link.StartsWith("http")).ToList();
-            Items = list; Status = list.Count == 0 ? "No stories found in that feed." : "";
-            last = DateTime.UtcNow;
+            try { all.AddRange(await RaItems(s.RaKey!.Trim())); }
+            catch (Exception e) { notes.Add("RetroAchievements: could not load (" + e.Message + ")"); AppLog.Write("ra news: " + e.Message); }
         }
-        catch (Exception e) { Status = "Could not load the news: " + e.Message; AppLog.Write("news: " + e.Message); }
+        if (feed)
+        {
+            try
+            {
+                var doc = XDocument.Parse(await http.GetStringAsync(s.NewsFeed!.Trim()));
+                all.AddRange(doc.Descendants("item").Take(30).Select(i => new Item(
+                    (string?)i.Element("title") ?? "", (string?)i.Element("link") ?? "",
+                    DateTimeOffset.TryParse((string?)i.Element("pubDate"), out var d) ? d.LocalDateTime.ToString("MMM d, h:mm tt") : "")).Where(i => i.Title != "" && i.Link.StartsWith("http")));
+            }
+            catch (Exception e) { notes.Add("Could not load the news: " + e.Message); AppLog.Write("news: " + e.Message); }
+        }
+        Items = all; Status = all.Count == 0 ? (notes.Count > 0 ? string.Join("  ", notes) : "No stories found.") : "";
+        if (all.Count > 0) last = DateTime.UtcNow;
         Changed?.Invoke();
+    }
+
+    // RetroAchievements: sets people are making right now, and sets that were just finished (data from retroachievements.org with your own key)
+    static async Task<List<Item>> RaItems(string key)
+    {
+        var l = new List<Item>();
+        foreach (var (path, label) in new[] { ("API_GetClaims.php", "New set"), ("API_GetActiveClaims.php", "Coming soon") })
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(await http.GetStringAsync("https://retroachievements.org/API/" + path + "?y=" + Uri.EscapeDataString(key)));
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) continue;
+            string Str(System.Text.Json.JsonElement e, string n) => e.TryGetProperty(n, out var v) ? (v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : v.ToString()) : "";
+            int count = 0;
+            foreach (var c in doc.RootElement.EnumerateArray())
+            {
+                if (path == "API_GetClaims.php")
+                {
+                    var st = Str(c, "Status");
+                    if (!(st.Contains("Complete", StringComparison.OrdinalIgnoreCase) || st == "1")) continue;   // only sets that were finished
+                }
+                var title = Str(c, "GameTitle"); var id = Str(c, "GameID"); if (title == "" || id == "") continue;
+                var when = Str(c, path == "API_GetClaims.php" ? "DoneTime" : "Created");
+                var shown = DateTime.TryParse(when, out var dt) ? dt.ToLocalTime().ToString("MMM d") : when;
+                var cons = Str(c, "ConsoleName");
+                l.Add(new Item(label + ": " + title + (cons == "" ? "" : " (" + cons + ")"), "https://retroachievements.org/game/" + id, shown + "  ·  RetroAchievements"));
+                if (++count >= 15) break;
+            }
+        }
+        return l;
     }
 }
