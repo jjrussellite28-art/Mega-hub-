@@ -339,6 +339,7 @@ public class MainWindow : Window
             case 7: Content = new BrowserView(st, "https://www.google.com", ShowTabsScreen, hints); return true;
             case 8: ShowRemote(); return true;
             case 11: Content = new VrView(st, ShowTabsScreen, LaunchEmulator, hints); return true;
+            case 12: Content = new BrowserView(st, "https://www.exophase.com/", ShowTabsScreen, hints, "Achievements"); return true;   // Exophase's own site inside the app; nothing of theirs is copied
             case 10: Content = new FilesView(st, ShowTabsScreen, hints); return true;
             case 9: Content = new EmulatorsView(st, ShowTabsScreen, LaunchEmulator, hints); return true;
         }

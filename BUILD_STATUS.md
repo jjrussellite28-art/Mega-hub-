@@ -483,3 +483,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - VR overlay (VR tab, first tile "Mega Hub + in VR"): UNTESTED, needs SteamVR + headset. Window image via PrintWindow, laser = mouse.
 - Fix game button on the game page (Verify files, Run as administrator on/off, Open game folder, Reinstall): UNTESTED.
 - Remote tab: Upscale the stream (Magpie, optional download) + Stop upscaling; Guide menu shows Stop upscaling while Magpie runs: UNTESTED.
+- Achievements tab (Tabs > Achievements): exophase.com inside the built-in browser: UNTESTED. Native Steam/RetroAchievements search not built.

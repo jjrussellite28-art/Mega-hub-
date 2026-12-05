@@ -64,3 +64,6 @@ BSD-3-Clause part shipped inside Mega Hub + (VR overlay):
 
 GPL-3.0 tool the person can download (not shipped inside Mega Hub +):
 - Magpie (Blinue). https://github.com/Blinue/Magpie . Optional window upscaler, downloaded only when the person presses A in Remote, from its official GitHub release.
+
+Website shown inside the app (not copied or reused):
+- Exophase (exophase.com) in the Achievements tab. It is their own public site, opened in Mega Hub + 's built-in browser. Mega Hub + is not affiliated with or endorsed by Exophase.
