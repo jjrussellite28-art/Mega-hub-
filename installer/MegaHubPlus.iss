@@ -29,6 +29,8 @@ DisableProgramGroupPage=yes
 Source: "..\out\MegaHubPlus.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD-PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\vendor\openvr_api.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\vendor\OPENVR-LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\out-mpv\mpv\*"; DestDir: "{app}\mpv"; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
 
 [Icons]

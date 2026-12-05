@@ -45,6 +45,7 @@ public class VrView : Grid, IKeyHandler
         var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         items = new()
         {
+            new("Mega Hub + in VR", "Show this app inside your headset. A shows or hides it. Y/X: closer or farther, LB/RB: smaller or bigger, Start: flat or curved. Needs SteamVR running.", "H", "#27D6B8", "#0B4F55", "", () => "overlay"),
             new("SteamVR", "Play VR games from Steam", "S", "#2E7BD6", "#16305E", "https://store.steampowered.com/app/250820/SteamVR/", SteamVr, true),
             new("Desktop+", "Your PC screen in VR: move, resize, curve it, use the laser as a mouse", "D", "#4C8DFF", "#1B2F7A", "https://store.steampowered.com/app/1494460/Desktop/", () => SteamApp("DesktopPlus", "1494460"), true),
             new("Bigscreen", "A free virtual movie theater to watch on a huge screen", "B", "#E0508A", "#5A1030", "https://store.steampowered.com/app/457550/Bigscreen_Beta/", () => SteamApp("Bigscreen", "457550"), true),
@@ -94,6 +95,12 @@ public class VrView : Grid, IKeyHandler
         });
     }
 
+    IntPtr OverlayWindow()
+    {
+        var w = this.GetVisualRoot() as Avalonia.Controls.Window;
+        return w?.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+    }
+
     void Paint()
     {
         for (int i = 0; i < tiles.Count; i++)
@@ -110,6 +117,12 @@ public class VrView : Grid, IKeyHandler
         var it = items[sel]; var p = found[sel] ?? it.Find();
         try
         {
+            if (p == "overlay")
+            {
+                if (VrOverlay.On) { VrOverlay.Stop(); notice.Text = "Mega Hub + removed from the headset."; }
+                else notice.Text = VrOverlay.Start(OverlayWindow());
+                return;
+            }
             if (p != null)
             {
                 if (p.StartsWith("steam:")) Process.Start(new ProcessStartInfo(p) { UseShellExecute = true });
@@ -127,6 +140,15 @@ public class VrView : Grid, IKeyHandler
     {
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         if (key == Key.Enter || key == Key.Space) { Activate(); return; }
+        if (VrOverlay.On)
+        {
+            bool did = true;
+            if (key == Key.Y) VrOverlay.Distance += 0.2f; else if (key == Key.X) VrOverlay.Distance -= 0.2f;
+            else if (key == Key.PageDown) VrOverlay.Width -= 0.3f; else if (key == Key.PageUp) VrOverlay.Width += 0.3f;
+            else if (key == Key.S) VrOverlay.Curve = VrOverlay.Curve > 0.05f ? 0f : 0.25f;
+            else did = false;
+            if (did) { VrOverlay.Apply(); notice.Text = "Distance " + VrOverlay.Distance.ToString("0.0") + " m, width " + VrOverlay.Width.ToString("0.0") + " m"; return; }
+        }
         if (key == Key.Right && sel < tiles.Count - 1) sel++;
         else if (key == Key.Left && sel > 0) sel--;
         else if (key == Key.Down) sel = Math.Min(tiles.Count - 1, sel + 3);
