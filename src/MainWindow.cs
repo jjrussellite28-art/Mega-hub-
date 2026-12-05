@@ -84,7 +84,7 @@ public class MainWindow : Window
             gw.Start();
         }
         PcTools.Say = m => chip.Flash(m, 4000); PcTools.Start(); PadKeyboard.Hook();
-        PcTools.Cfg = st; PcTools.OpenMapPage = () => { Content = new PadMapView(st, ShowSettings, hints); };
+        PcTools.Cfg = st; PcTools.OpenTutorial = () => { Content = new ControlsTutorial(st, ShowSettings, hints); }; PcTools.OpenMapPage = () => { Content = new PadMapView(st, ShowSettings, hints); };
         Notices.OpenPage = () => { Content = new NoticesView(st, ShowLook, hints); };
         couch = ShellControl.StartedAsShell && !Startup.Smoke;
         if (couch && !string.IsNullOrEmpty(st.MainScreen)) { try { MainScreen.MakeMain(st, st.MainScreen); } catch { } }   // Couch mode: the chosen screen (like the TV) becomes the Windows main screen
@@ -477,7 +477,15 @@ public class MainWindow : Window
 
     void ShowSetup()
     {
-        Content = new SetupView(st, ApplyMode, ShowLook, hints, () => { Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 3); hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); });
+        Content = new SetupView(st, ApplyMode, AfterSetup, hints, () => { Content = new SettingsView(st, ShowLook, ApplyMode, ShowSetup, 3); hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); });
+    }
+
+    // after setup: the controls practice once, then the games
+    void AfterSetup()
+    {
+        if (st.TutorialSeen) { ShowLook(); return; }
+        st.TutorialSeen = true; st.Save();
+        Content = new ControlsTutorial(st, ShowLook, hints);
     }
 
     void ShowPadTest()

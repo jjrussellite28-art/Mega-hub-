@@ -79,6 +79,7 @@ public static class PcTools
     public static bool RightClick = true;
     public static Action<string>? Say;
     public static AppSettings? Cfg;          // for the button map (Settings › Controller › Pad buttons)
+    public static Action? OpenTutorial;      // the controls practice
     public static Action? OpenMapPage;       // opens that page
     static DispatcherTimer? timer;
     static bool comboWas, aWas, bWas;

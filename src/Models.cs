@@ -38,6 +38,7 @@ public class AppSettings
     public bool ShellMode { get; set; }
     public bool AskModeAtStart { get; set; }
     public bool SetupDone { get; set; }
+    public bool TutorialSeen { get; set; }   // the first-run controls practice was shown
     // "auto" = the plugged-in pad (keyboard when none), or one preset name, e.g. "PS5", "GameCube", "Keyboard"
     // false = the original round icons, true = the glossy picture icons for the bell and settings
     public bool PictureIcons { get; set; }
