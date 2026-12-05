@@ -11,7 +11,7 @@ using Avalonia.Threading;
 namespace MegaHubPlus;
 
 // One emulator on the Emulators page. Url is the project's own official site (null = made by other people, you install it yourself).
-public record Emu(string Id, string Name, string Sub, string Group, string? Url, string[] Exe);
+public record Emu(string Id, string Name, string Sub, string Group, string? Url, string[] Exe, string? Repo = null);
 
 public static class EmuCatalog
 {
@@ -19,31 +19,31 @@ public static class EmuCatalog
     {
         new("retroarch", "RetroArch", "Many older systems", "RetroArch", "https://www.retroarch.com/?page=platforms", new[] { "retroarch.exe" }),
         new("libretro", "Libretro", "Cores for RetroArch", "RetroArch", "https://www.libretro.com/", Array.Empty<string>()),
-        new("duckstation", "DuckStation", "PlayStation 1", "PlayStation", "https://www.duckstation.org/", new[] { "duckstation*.exe" }),
+        new("duckstation", "DuckStation", "PlayStation 1", "PlayStation", "https://www.duckstation.org/", new[] { "duckstation*.exe" }, "stenzek/duckstation"),
         new("pcsx2", "PCSX2", "PlayStation 2", "PlayStation", "https://pcsx2.net/downloads", new[] { "pcsx2*.exe" }),
         new("rpcs3", "RPCS3", "PlayStation 3", "PlayStation", "https://rpcs3.net/download", new[] { "rpcs3.exe" }),
-        new("shadps4", "shadPS4", "PlayStation 4 (varies by game)", "PlayStation", "https://shadps4.net/", new[] { "shadps4*.exe" }),
+        new("shadps4", "shadPS4", "PlayStation 4 (varies by game)", "PlayStation", "https://shadps4.net/", new[] { "shadps4*.exe" }, "shadps4-emu/shadPS4"),
         new("ppsspp", "PPSSPP", "PlayStation Portable", "PlayStation", "https://www.ppsspp.org/download", new[] { "ppsspp*.exe" }),
-        new("vita3k", "Vita3K", "PlayStation Vita", "PlayStation", "https://vita3k.org/", new[] { "vita3k*.exe" }),
-        new("xemu", "xemu", "Original Xbox", "Xbox", "https://xemu.app/", new[] { "xemu.exe" }),
+        new("vita3k", "Vita3K", "PlayStation Vita", "PlayStation", "https://vita3k.org/", new[] { "vita3k*.exe" }, "Vita3K/Vita3K"),
+        new("xemu", "xemu", "Original Xbox", "Xbox", "https://xemu.app/", new[] { "xemu.exe" }, "xemu-project/xemu"),
         new("xenia", "Xenia", "Xbox 360", "Xbox", "https://xenia.jp/", new[] { "xenia*.exe" }),
         new("windurango", "WinDurango", "Xbox One (experimental)", "Xbox", null, new[] { "windurango*.exe" }),
-        new("mesen", "Mesen", "NES and more", "Nintendo", "https://www.mesen.ca/", new[] { "mesen*.exe" }),
-        new("bsnes", "bsnes", "Super Nintendo", "Nintendo", "https://bsnes.org/", new[] { "bsnes*.exe" }),
+        new("mesen", "Mesen", "NES and more", "Nintendo", "https://www.mesen.ca/", new[] { "mesen*.exe" }, "SourMesen/Mesen2"),
+        new("bsnes", "bsnes", "Super Nintendo", "Nintendo", "https://bsnes.org/", new[] { "bsnes*.exe" }, "bsnes-emu/bsnes"),
         new("project64", "Project64", "Nintendo 64", "Nintendo", "https://www.pj64-emu.com/", new[] { "project64*.exe" }),
         new("dolphin", "Dolphin", "GameCube / Wii", "Nintendo", "https://dolphin-emu.org/download/", new[] { "dolphin.exe" }),
-        new("cemu", "Cemu", "Wii U", "Nintendo", "https://cemu.info/", new[] { "cemu.exe" }),
+        new("cemu", "Cemu", "Wii U", "Nintendo", "https://cemu.info/", new[] { "cemu.exe" }, "cemu-project/Cemu"),
         new("eden", "Eden", "Switch (community-made)", "Nintendo", null, new[] { "eden*.exe" }),
         new("mgba", "mGBA", "Game Boy / Color / Advance", "Nintendo", "https://mgba.io/downloads.html", new[] { "mgba*.exe" }),
-        new("melonds", "melonDS", "Nintendo DS / DSi", "Nintendo", "https://melonds.kuribo64.net/downloads.php", new[] { "melonds*.exe" }),
+        new("melonds", "melonDS", "Nintendo DS / DSi", "Nintendo", "https://melonds.kuribo64.net/downloads.php", new[] { "melonds*.exe" }, "melonDS-emu/melonDS"),
         new("azahar", "Azahar", "Nintendo 3DS (community-made)", "Nintendo", null, new[] { "azahar*.exe" }),
-        new("flycast", "Flycast", "Dreamcast / arcade", "Sega, arcade and classic", "https://flycast.github.io/", new[] { "flycast*.exe" }),
+        new("flycast", "Flycast", "Dreamcast / arcade", "Sega, arcade and classic", "https://flycast.github.io/", new[] { "flycast*.exe" }, "flyinghead/flycast"),
         new("mednafen", "Mednafen", "Saturn and more", "Sega, arcade and classic", "https://mednafen.github.io/", new[] { "mednafen*.exe" }),
-        new("ares", "ares", "Many classic systems", "Sega, arcade and classic", "https://ares-emu.net/", new[] { "ares.exe" }),
+        new("ares", "ares", "Many classic systems", "Sega, arcade and classic", "https://ares-emu.net/", new[] { "ares.exe" }, "ares-emulator/ares"),
         new("mame", "MAME", "Arcade machines", "Sega, arcade and classic", "https://www.mamedev.org/release.html", new[] { "mame*.exe" }),
         new("finalburn-neo", "FinalBurn Neo", "Arcade", "Sega, arcade and classic", "https://github.com/finalburnneo/FBNeo/releases", new[] { "fbneo*.exe", "fbn*.exe" }),
         new("supermodel", "Supermodel", "Sega Model 3 arcade", "Sega, arcade and classic", "https://www.supermodel3.com/", new[] { "supermodel*.exe" }),
-        new("dosbox-staging", "DOSBox Staging", "DOS games", "Classic PC games", "https://www.dosbox-staging.org/", new[] { "dosbox*.exe" }),
+        new("dosbox-staging", "DOSBox Staging", "DOS games", "Classic PC games", "https://www.dosbox-staging.org/", new[] { "dosbox*.exe" }, "dosbox-staging/dosbox-staging"),
         new("scummvm", "ScummVM", "Classic adventure games", "Classic PC games", "https://www.scummvm.org/downloads/", new[] { "scummvm.exe" }),
         new("stella", "Stella", "Atari 2600", "More classic systems", "https://stella-emu.github.io/", new[] { "stella*.exe" }),
         new("vice", "VICE", "Commodore 64", "More classic systems", "https://vice-emu.sourceforge.io/", new[] { "x64sc.exe", "x64*.exe", "vice*.exe" }),
@@ -51,7 +51,7 @@ public static class EmuCatalog
         new("openmsx", "openMSX", "MSX computers", "More classic systems", "https://openmsx.org/", new[] { "openmsx*.exe" }),
         new("86box", "86Box", "Old IBM-compatible PCs", "More classic systems", "https://86box.net/", new[] { "86box.exe" }),
         new("snes9x", "Snes9x", "Super Nintendo", "More classic systems", "https://www.snes9x.com/", new[] { "snes9x*.exe" }),
-        new("sameboy", "SameBoy", "Game Boy / Color", "More classic systems", "https://sameboy.github.io/", new[] { "sameboy*.exe" }),
+        new("sameboy", "SameBoy", "Game Boy / Color", "More classic systems", "https://sameboy.github.io/", new[] { "sameboy*.exe" }, "LIJI32/SameBoy"),
         new("desmume", "DeSmuME", "Nintendo DS", "More classic systems", "https://desmume.org/", new[] { "desmume*.exe" }),
         new("redream", "redream", "Dreamcast", "More classic systems", "https://redream.io/", new[] { "redream*.exe" }),
     };
@@ -96,6 +96,38 @@ public static class EmuCatalog
         }
         catch (Exception ex) { AppLog.Write("emu find " + e.Name + ": " + ex.Message); }
         return null;
+    }
+
+    // Download / Update from the project's own GitHub releases page (a plain .zip for Windows), unpacked into its own folder. Returns a message for the screen.
+    public static async Task<string> Download(Emu e)
+    {
+        if (e.Repo == null) return e.Url != null ? "Mega Hub + cannot download " + e.Name + " by itself: its official site has the file. Press A to open the site." : e.Name + " is made by other people. Install it yourself.";
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("MegaHubPlus");
+            using var doc = System.Text.Json.JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/" + e.Repo + "/releases?per_page=8"));
+            string? url = null, file = null, tag = null; long size = 0;
+            foreach (var rel in doc.RootElement.EnumerateArray())
+            {
+                if (rel.TryGetProperty("draft", out var dr) && dr.GetBoolean()) continue;
+                var best = rel.GetProperty("assets").EnumerateArray()
+                    .Select(a => (name: a.GetProperty("name").GetString() ?? "", url: a.GetProperty("browser_download_url").GetString() ?? "", size: a.GetProperty("size").GetInt64()))
+                    .Where(a => a.name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(a.name, "win", RegexOptions.IgnoreCase) && !Regex.IsMatch(a.name, "arm|linux|mac|android|debug|symbol|source|src|pdb|appimage", RegexOptions.IgnoreCase))
+                    .OrderByDescending(a => Regex.IsMatch(a.name, "x64|x86_64|64", RegexOptions.IgnoreCase) ? 1 : 0).ThenBy(a => a.name.Length).FirstOrDefault();
+                if (best.url != "" && best.url != null) { url = best.url; file = best.name; size = best.size; tag = rel.GetProperty("tag_name").GetString(); break; }
+            }
+            if (url == null || file == null) return "Could not find a Windows .zip on " + e.Name + "'s release page. Press A to open its official site instead.";
+            var dest = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Emulators", e.Name);
+            var tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mhp-" + file);
+            await using (var src = await http.GetStreamAsync(url)) await using (var fs = File.Create(tmp)) await src.CopyToAsync(fs);
+            Directory.CreateDirectory(dest);
+            System.IO.Compression.ZipFile.ExtractToDirectory(tmp, dest, true);
+            try { File.Delete(tmp); } catch { }
+            exes = null;   // look again
+            return e.Name + " " + tag + " (" + (size / 1048576) + " MB, from " + e.Repo + " on GitHub) is ready. Press A to open it.";
+        }
+        catch (Exception ex) { AppLog.Write("emu download " + e.Name + ": " + ex.Message); return "Could not download " + e.Name + ". Check your internet connection, or press A to open its official site."; }
     }
 
     public static Bitmap? Badge(string id)
@@ -152,7 +184,7 @@ public class EmulatorsView : Grid, IKeyHandler
         Grid.SetRow(notice, 3); page.Children.Add(notice);
         Children.Add(page);
         Paint();
-        hints.Set(("A", "Enter", "Open / Get"), ("B", "Esc", "Back"));
+        hints.Set(("A", "Enter", "Open"), ("X", "X", "Download / Update"), ("B", "Esc", "Back"));
         _ = Task.Run(() =>
         {
             for (int i = 0; i < emus.Count; i++)
@@ -207,6 +239,14 @@ public class EmulatorsView : Grid, IKeyHandler
         catch { notice.Text = "Could not open the website."; }
     }
 
+    async Task Get(int i)
+    {
+        var e = emus[i];
+        notice.Text = e.Repo == null ? "" : (found[i] != null ? "Checking " : "Getting ") + e.Name + " from its official GitHub page...";
+        var msg = await EmuCatalog.Download(e);
+        Dispatcher.UIThread.Post(() => { notice.Text = msg; var p = EmuCatalog.Find(e); found[i] = p; status[i].Text = p != null ? "Installed" : "Get it"; status[i].Foreground = Ui.B(p != null ? "#8FE3A6" : "#FFD0A0"); });
+    }
+
     // up / down: the tile nearest in the row above or below
     void Vertical(int dir)
     {
@@ -231,6 +271,7 @@ public class EmulatorsView : Grid, IKeyHandler
     {
         if (key == Key.Escape || key == Key.Back) { back(); return; }
         if (key == Key.Enter || key == Key.Space) { Activate(); return; }
+        if (key == Key.X) { _ = Get(sel); return; }
         if (key == Key.Right && sel < tiles.Count - 1) sel++;
         else if (key == Key.Left && sel > 0) sel--;
         else if (key == Key.Down) Vertical(1);
