@@ -12,6 +12,10 @@ public class MainWindow : Window
     readonly Gamepad pad;
     readonly HintBar hints;
     readonly Grid root = new();
+    // while the pad is in use, a see-through cover hides the pointer (tiles with their own hand cursor included); the real mouse moving removes it
+    readonly Border shield = new() { Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.None), IsVisible = false, ZIndex = 999 };
+    Point? shieldFrom;
+    void HidePointer() { if (PcTools.MouseOn || shield.IsVisible) return; shieldFrom = null; shield.IsVisible = true; }
 
     public MainWindow()
     {
@@ -26,7 +30,9 @@ public class MainWindow : Window
         DiscordRpc.Start(st);
         TextInput += OnText;
         base.Content = root;
-        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) Cursor = new Cursor(StandardCursorType.None); Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (k == Key.S && (Content is ConsoleRowLook || Content is GameRowLook || Content is LibraryLook || Content is PosterLook)) { ShowOptions(); return; } if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
+        shield.PointerMoved += (_, e) => { var p = e.GetPosition(this); if (shieldFrom == null) { shieldFrom = p; return; } if (Math.Abs(p.X - shieldFrom.Value.X) + Math.Abs(p.Y - shieldFrom.Value.Y) > 6) shield.IsVisible = false; };
+        shield.PointerPressed += (_, _) => shield.IsVisible = false;
+        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) { Cursor = new Cursor(StandardCursorType.None); HidePointer(); } Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (k == Key.S && (Content is ConsoleRowLook || Content is GameRowLook || Content is LibraryLook || Content is PosterLook)) { ShowOptions(); return; } if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
         {
@@ -92,7 +98,7 @@ public class MainWindow : Window
         ScreenPlan.Main = this; ScreenPlan.St = st; RemotePlay.Chosen = st.SunshinePath;
         ScreenPlan.ShowKeep = (k, u) => { keepPrev = Content; Content = new ScreenKeepView(hints, k, u); };
         ScreenPlan.HideKeep = () => { if (Content is ScreenKeepView) { Content = keepPrev; hints.Set(("A", "Enter", "Select"), ("B", "Esc", "Back")); } };
-        if (!(st.PickerAtStart && !couch && st.SetupDone && !Startup.Smoke && !Startup.SafeMode)) DispatcherTimer.RunOnce(() => ScreenPlan.Reapply(st), TimeSpan.FromMilliseconds(900));
+        DispatcherTimer.RunOnce(() => ScreenPlan.Reapply(st), TimeSpan.FromMilliseconds(900));
         var keepFocus = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         keepFocus.Tick += (_, _) =>
         {
@@ -111,18 +117,8 @@ public class MainWindow : Window
     bool couch;
     object? keepPrev;
 
-    bool pickerShown;
-    // every start: the Couch / PC picker, on the TV screen (also when Mega Hub + runs as a normal app)
-    void ShowStartPicker()
-    {
-        pickerShown = true;
-        DispatcherTimer.RunOnce(() => ScreenPlan.PlaceStart(st, "couch"), TimeSpan.FromMilliseconds(500));
-        Content = new StartChooser(st, () => { ScreenPlan.PlaceStart(st, "couch"); NormalStart(); }, () => { ScreenPlan.PlaceStart(st, "pc"); NormalStart(); }, ShowSettings, hints, true);
-    }
-
     void NormalStart()
     {
-        if (!pickerShown && st.PickerAtStart && st.SetupDone && !couch && !Startup.Smoke) { ShowStartPicker(); return; }
         if (Profiles.Names.Count > 1 && !Profiles.Chosen && !Startup.Smoke) ShowProfilePicker();
         else if (!st.SetupDone) ShowSetup();
         else if (st.AskModeAtStart && !Startup.Smoke) ShowTabsScreen();   // "where to?" screen at every start
@@ -242,7 +238,7 @@ public class MainWindow : Window
         set
         {
             root.Children.Clear();
-            if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); root.Children.Add(chip); }
+            if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); root.Children.Add(chip); root.Children.Add(shield); }
         }
     }
 

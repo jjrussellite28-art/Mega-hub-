@@ -309,7 +309,7 @@ internal static class GameRowStyle
         var logoRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
         logoRow.Children.Add(mark); logoRow.Children.Add(Ui.Text("Mega Hub", 30, true));
         logoBtn = new Border { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = Ui.B("#55FFFFFF"), Background = Ui.B("#18FFFFFF"), Padding = new Thickness(8, 3, 14, 3), Child = logoRow, Cursor = new Cursor(StandardCursorType.Hand) };
-        var home = logo ?? GoHome ?? OpenTabs;
+        var home = GoHome ?? logo ?? OpenTabs;   // the logo always goes Home
         homeAct = home;
         if (home != null) logoBtn.PointerPressed += (_, e) => { home(); e.Handled = true; };
         brand.Children.Add(logoBtn);

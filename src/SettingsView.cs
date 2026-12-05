@@ -30,7 +30,8 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ["Controller mouse"] = "Turns your controller into a mouse for Windows and other apps. Click both sticks to turn it on or off.",
         ["Pad buttons"] = "Choose what B, X, Y, Menu and View do while the controller is a mouse (for example Back, Close, Switch window).",
         ["Controls practice"] = "A short practice run: press each button and watch it turn green. Hold B for 1 second to leave.",
-        ["Couch / PC picker at start"] = "Each time Mega Hub + starts, it asks Couch or PC on your TV screen first.",
+        ["Send feedback"] = "Opens our community page in your browser. Tell us what works, what does not and what you want next.",
+        ["About this beta"] = "A short note: this app is early and unfinished, free to use, and we want your opinion.",
         ["App fills the screen"] = "Mega Hub + covers the whole screen with no title bar or taskbar. Windows keeps running behind it, and the Windows key still works.",
     };
     public Action<bool>? OpenLock;   // set by MainWindow: opens the lock screen (true = make a new combo)
@@ -127,7 +128,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 break;
             case 5:
                 Head("UPDATE");
-                From(6, new[] { "Build number", "Update Mega Hub +", "Report a problem" }, true);
+                From(6, new[] { "Build number", "Update Mega Hub +", "Report a problem", "Send feedback", "About this beta" }, true);
                 Head("MORE");
                 From(5, new[] { "Credits", "Shortcut words", "Quit Mega Hub +", "Uninstall...", "Yes, remove everything", "Cancel" }, confirmUninstall);
                 break;
@@ -375,7 +376,6 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 {
                     if (runSetup != null) r.Add(new("Setup assistant", "Run the first-time setup again", runSetup));
                     r.Add(new("App fills the screen", s.FillScreen ? "On: full screen, no title bar or taskbar on top (Windows still runs behind)" : "Off: a normal window", () => { s.FillScreen = !s.FillScreen; s.Save(); Build(); }));
-                    r.Add(new("Couch / PC picker at start", s.PickerAtStart ? "On: shows on your TV each time Mega Hub + starts" : "Off: opens straight into the app", () => { s.PickerAtStart = !s.PickerAtStart; s.Save(); Build(); }));
                     r.Add(new("Ask where to go at start", s.AskModeAtStart ? "On: Games, Media, YouTube... shows each time" : "Off: opens Games", () => { s.AskModeAtStart = !s.AskModeAtStart; s.Save(); Build(); }));
                     r.Add(new("Desktop mode (normal Windows)", s.ShellMode ? "" : "On", DesktopMode));
                     r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => Ask("Make Mega Hub + your shell?", "Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself.", "Yes, make it my shell", false, EnableShell)));
@@ -462,6 +462,8 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
                 if (s.DevMode) r.Add(new("Memory in use", "Mega Hub +: " + GpuInfo.MemoryMb().ToString("0") + " MB  ·  video player: " + GpuInfo.PlayerMb().ToString("0") + " MB. Press A to refresh.", Build));
                 r.Add(new("Report a problem", "Saves a log file on your Desktop to send", () => { try { var f = AppLog.SaveReport(s); status.Text = "Saved: " + f + ". Send that file to report the problem."; } catch (Exception ex) { status.Text = "Could not save the log: " + ex.Message; } Build(); }));
+                r.Add(new("Send feedback", "Opens the Mega Hub + community page on GitHub", () => { try { Process.Start(new ProcessStartInfo("https://github.com/jjrussellite28-art/Mega-hub-/discussions") { UseShellExecute = true }); status.Text = "Opened the community page in your browser."; } catch { status.Text = "Could not open the browser."; } Build(); }));
+                r.Add(new("About this beta", "Read this first", () => Info("This is a big beta", "Mega Hub + is early. Nothing is final, and a lot of it does not work yet. It is shared only to see if people want it. Please tell us what you think on the community page (Send feedback). It is free: no payment and no donations.", null)));
                 if (s.DevMode) r.Add(new("Send report to GitHub", "Opens a ready-made issue; you press Submit", () => { try { AppLog.OpenIssue(s); status.Text = "Opened GitHub. Add what happened, then press Submit new issue."; } catch (Exception ex) { status.Text = "Could not open GitHub: " + ex.Message; } Build(); }));
                 if (s.DevMode) r.Add(new("Copy log", "", () => { _ = CopyLog(); }));
                 if (s.DevMode) r.Add(new("Open logs folder", "", () => { try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + AppLog.Dir + "\"") { UseShellExecute = true }); } catch { } }));
@@ -575,15 +577,16 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             line.Children.Add(Ui.Text(Cats[i].name, 19, sel));
             var item = new Border
             {
-                Padding = new Thickness(18, 13), Margin = new Thickness(0, 0, 0, 3), CornerRadius = new CornerRadius(10),
+                Padding = new Thickness(18, 10), Margin = new Thickness(0, 0, 0, 2), CornerRadius = new CornerRadius(10),
                 Background = Ui.B(sel ? (inRight ? "#22FFFFFF" : "#44408CFF") : "#00000000"),
                 BorderBrush = Ui.B(sel && !inRight ? "#4C8DFF" : "#00000000"), BorderThickness = new Thickness(sel ? 2 : 0),
                 Child = line,
             };
             item.PointerPressed += (_, _) => { cat = idx; ri = 0; inRight = false; Build(); };
             left.Children.Add(item);
+            if (sel) item.AttachedToVisualTree += (_, _) => item.BringIntoView();
         }
-        var leftBox = new Border { Background = Ui.B("#CC0C1830"), BorderBrush = Ui.B("#2A3B5C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(10), VerticalAlignment = VerticalAlignment.Top, Child = left };
+        var leftBox = new Border { Background = Ui.B("#CC0C1830"), BorderBrush = Ui.B("#2A3B5C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(10), VerticalAlignment = VerticalAlignment.Top, Child = new ScrollViewer { Content = left, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden } };
         Grid.SetRow(leftBox, 1);
         body.Children.Add(leftBox);
 
@@ -966,9 +969,9 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 }
                 VerifyInstaller(file, size, digest);
                 AppLog.Write("update: downloaded and checked " + size + " bytes");
-                Avalonia.Threading.Dispatcher.UIThread.Post(() => { status.Text = "Installing the update. Mega Hub + will restart."; Build(); });
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => { status.Text = "Installing the update. The screen goes blank and Mega Hub + opens again by itself in about 20 seconds."; Build(); });
                 await System.Threading.Tasks.Task.Delay(800);
-                Process.Start(new ProcessStartInfo(file, "/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS") { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(file, "/VERYSILENT /SUPPRESSMSGBOXES /NOCANCEL /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS") { UseShellExecute = true });
                 ShellControl.SkipRestore = true;
                 Environment.Exit(0);
             }

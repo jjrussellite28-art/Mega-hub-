@@ -19,6 +19,9 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     readonly StackPanel settingsPanel = new() { IsVisible = false };
     readonly StackPanel infoPanel = new() { IsVisible = true };
     readonly StackPanel fixPanel = new() { IsVisible = false };
+    readonly Border fixOverlay = new() { IsVisible = false, ZIndex = 50, Background = new SolidColorBrush(Color.Parse("#B3000000")) };
+    readonly TextBlock fixNote = Ui.Text("", 14, false, "#FFD479");
+    int fixFrom, fixTo, fixBtnIdx;
     readonly GameRowStyle.Wall wall = new(0);
     readonly Border fitBtn;
     readonly TextBlock fitText;
@@ -108,6 +111,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
         var modsBtn = Button("Mods", false, () => ModManager.Open?.Invoke(g));
         var fixBtn = Button("Fix game", false, () => TogglePanel(fixPanel, null));
+        fixBtnIdx = items.Count - 1;
         var trailerBtn = Button("Trailer", false, () =>
         {
             if (trailer != null) { StopTrailer(); return; }   // pressing it again closes the trailer
@@ -137,8 +141,9 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         settingsPanel.Children.Add(wallGrid);
         copy.Children.Add(Panel(settingsPanel));
         copy.Children.Add(Panel(infoPanel));
-        BuildFix();
-        copy.Children.Add(Panel(fixPanel));
+        fixFrom = items.Count; BuildFix(); fixTo = items.Count;
+        fixNote.TextWrapping = TextWrapping.Wrap; fixNote.MaxWidth = 520; fixNote.Margin = new Thickness(0, 10, 0, 0); fixPanel.Children.Add(fixNote);
+        fixOverlay.Child = new Border { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MinWidth = 600, Padding = new Thickness(32), CornerRadius = new CornerRadius(20), BorderThickness = new Thickness(2), BorderBrush = Ui.B("#79BDFF"), Background = Ui.B("#0E1A30"), Child = fixPanel };
         copy.Children.Add(notice);
         var copyScroll = new ScrollViewer { Content = copy, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetRow(copyScroll, 2);
@@ -154,7 +159,9 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         dock.Children.Add(src);
         Grid.SetRow(dock, 3);
         page.Children.Add(dock);
+        copyScroll.VerticalAlignment = VerticalAlignment.Top;
         Children.Add(page);
+        Children.Add(fixOverlay);
 
         // order for the controller: Back, Play, Settings, Info (then the fit button when Settings is open)
         RefreshFit(); FocusRing();
@@ -193,6 +200,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
             bool on = i == sel;
             items[i].box.BoxShadow = on ? BoxShadows.Parse("0 0 0 3 #89DBFF") : default;
         }
+        if (sel < items.Count) items[sel].box.BringIntoView();
         fitBtn.BoxShadow = settingsPanel.IsVisible && sel == items.Count ? BoxShadows.Parse("0 0 0 3 #89DBFF") : default;
     }
 
@@ -203,6 +211,11 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         if (show != fixPanel) fixPanel.IsVisible = false;
         if (show == fixPanel) { settingsPanel.IsVisible = false; infoPanel.IsVisible = false; }
         show.IsVisible = !show.IsVisible;
+        if (show == fixPanel)
+        {
+            fixOverlay.IsVisible = fixPanel.IsVisible; fixNote.Text = "";
+            if (fixPanel.IsVisible) sel = fixFrom; else sel = Math.Min(fixBtnIdx, items.Count - 1);
+        }
         FocusRing();
     }
 
@@ -384,7 +397,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     }
 
     void OnLaunchStatus(string m) => Avalonia.Threading.Dispatcher.UIThread.Post(() => ShowNotice(m));
-    void ShowNotice(string t) { settingsPanel.IsVisible = false; notice.Text = t; notice.IsVisible = true; }
+    void ShowNotice(string t) { if (fixOverlay.IsVisible) { fixNote.Text = t; return; } settingsPanel.IsVisible = false; notice.Text = t; notice.IsVisible = true; }
 
     void RefreshFit() => fitText.Text = fit == 0 ? "Show whole picture" : "Fill screen (crop edges)";
 
@@ -543,6 +556,15 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     public void OnKey(Key key)
     {
         if (osk != null) { osk.OnKey(key); return; }
+        if (fixOverlay.IsVisible)
+        {
+            if (key == Key.Escape) { TogglePanel(fixPanel, null); return; }
+            if (key == Key.Down || key == Key.Right) sel = sel + 1 >= fixTo ? fixFrom : sel + 1;
+            else if (key == Key.Up || key == Key.Left) sel = sel - 1 < fixFrom ? fixTo - 1 : sel - 1;
+            else if (key == Key.Enter || key == Key.Space) { items[sel].act(); return; }
+            FocusRing();
+            return;
+        }
         if (key == Key.Escape) { trailer?.Stop(); back(); return; }
         if (key == Key.Y || key == Key.F) { ToggleFav(); return; }
         int count = items.Count + (settingsPanel.IsVisible ? 1 : 0);   // the fit button comes last
