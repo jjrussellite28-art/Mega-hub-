@@ -105,12 +105,13 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         favBtn.Child = favText; favText.HorizontalAlignment = HorizontalAlignment.Center; RefreshFav();
         var settingsBtn = Button("Pictures", false, () => TogglePanel(settingsPanel, infoPanel));
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
+        var modsBtn = Button("Mods", false, () => ModManager.Open?.Invoke(g));
         var trailerBtn = Button("Trailer", false, () =>
         {
             if (trailer != null) { StopTrailer(); return; }   // pressing it again closes the trailer
             if (trailerUrl != null) StartTrailer(); else ShowNotice("No trailer found for this game yet.");
         });
-        actions.Children.Add(play); actions.Children.Add(favBtn); actions.Children.Add(quitBtn); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(trailerBtn);
+        actions.Children.Add(play); actions.Children.Add(favBtn); actions.Children.Add(quitBtn); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(modsBtn); actions.Children.Add(trailerBtn);
         copy.Children.Add(actions);
 
         // settings panel: background fit

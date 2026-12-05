@@ -476,4 +476,5 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Emulators tab (Tabs > Emulators): 36 badges + Libretro; Installed / Get it / Install it yourself; A opens or opens the official site; X downloads zip builds from official GitHub releases (12 emulators). Credits added.
 - Games: game files in added game folders (PS1/PS2/PSP/Wii/GameCube/Xbox/Wii U/Dreamcast by folder name for disc images; NES/SNES/GB/GBA/DS/N64 by ending) show as games grouped by system and open in their emulator.
 - News: optional RetroAchievements "New set" / "Coming soon" list (own API key in Settings; field names unverified against the real service).
-- Not done: system rows/headers on the Games screen, Game Mods button, button remapping, controls tutorial.
+- Settings > Controller: "Pad buttons" page (B, X, Y, Menu, View jobs; swap so no two share a job) and "Controls practice" (also after setup, once). Game page: "Mods" button opens a dedicated Mods screen (Nexus Mods link, Steam Workshop link, install a zip from Downloads with backup + one-button undo; refuses games with online anti-cheat).
+- Not done: system rows/headers on the Games screen, the Pictures panel layout fix (waiting to hear what exactly bothers the user).
