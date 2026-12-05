@@ -55,3 +55,4 @@ Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page
 - BUG: the mouse arrow shows up sometimes while moving through Settings with the pad. It should stay hidden when using the pad.
 - BUG: "Identify screens" shows its text twice (new help line + the old value on the right). Hide the old value when it repeats the help line; check other rows.
 - Choice popup (Couch mode shows on) otherwise works: Automatic, 1 (1920x1080, main), 2 (3840x2160, ticked) listed. He uses it to pick the TV.
+- FOUND: "Pad buttons" and "Controls practice" were never listed in any Settings page, so he could not find them (tests A8, A9). Fixed in the next build: Settings > Controller > "CONTROLLER MOUSE" section. Also help text left-aligned.

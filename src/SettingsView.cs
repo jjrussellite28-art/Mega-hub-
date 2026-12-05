@@ -27,6 +27,9 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ["Stays unlocked for"] = "How long Settings stays open after you unlock it. Then it locks itself again.",
         ["The lock covers"] = "Screens and modes only locks just this page. All of Settings (kids mode) locks every page.",
         ["Turn the lock off"] = "Deletes the combo and keyword. Anyone can change the screens again.",
+        ["Controller mouse"] = "Turns your controller into a mouse for Windows and other apps. Click both sticks to turn it on or off.",
+        ["Pad buttons"] = "Choose what B, X, Y, Menu and View do while the controller is a mouse (for example Back, Close, Switch window).",
+        ["Controls practice"] = "A short practice run: press each button and watch it turn green. Hold B for 1 second to leave.",
         ["Couch / PC picker at start"] = "Each time Mega Hub + starts, it asks Couch or PC on your TV screen first.",
         ["App fills the screen"] = "Mega Hub + covers the whole screen with no title bar or taskbar. Windows keeps running behind it, and the Windows key still works.",
     };
@@ -100,7 +103,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 Head("BUTTONS");
                 Whole(3);
                 Head("CONTROLLER MOUSE");
-                From(5, new[] { "Controller mouse" });
+                From(5, new[] { "Controller mouse", "Pad buttons", "Controls practice" });
                 Head("GUIDE BUTTON BAR");
                 From(5, new[] { "Guide button bar: minimize full-screen games", "Guide button bar: pause the game" });
                 Head("PAD KEYBOARD LOOK");
@@ -616,7 +619,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             var lab = Ui.Text(row.Label, 19, true); lab.TextWrapping = TextWrapping.Wrap; lab.VerticalAlignment = VerticalAlignment.Center;
             if (Help.TryGetValue(row.Label, out var help))
             {
-                var hl = Ui.Text(help, 14, false, "#9FB6D8"); hl.TextWrapping = TextWrapping.Wrap; hl.MaxWidth = 560; hl.Margin = new Thickness(0, 4, 0, 0);
+                var hl = Ui.Text(help, 14, false, "#9FB6D8"); hl.TextWrapping = TextWrapping.Wrap; hl.MaxWidth = 560; hl.HorizontalAlignment = HorizontalAlignment.Left; hl.Margin = new Thickness(0, 4, 0, 0);
                 var stk = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; stk.Children.Add(lab); stk.Children.Add(hl);
                 g.Children.Add(stk);
             }
