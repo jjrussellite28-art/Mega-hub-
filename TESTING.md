@@ -3,11 +3,11 @@ Status per item: [ ] not tested, [OK] works, [FIX] needs work (with his note).
 Build under test: e3db467 (green).
 
 ## Batch 1 (start here)
-1. [ ] Update works, build number changes (Settings > Update & Help > Builds)
-2. [ ] Restart: Couch / PC picker shows on the TV
-3. [ ] Couch pick: full screen on the TV, no title bar or taskbar
+1. [OK] Update works, build number changes (Settings > Update & Help > Builds)
+2. [OK] Restart: Couch / PC picker shows on the TV (he did not see how to change which screen; he will do it in Settings)
+3. [OK] Couch pick: full screen on the TV, no title bar or taskbar
 4. [ ] PC pick: normal window on the laptop screen
-5. [ ] Settings > Screens: help lines readable, green labels, roomy rows
+5. [FIX] Settings > Screens: help lines readable and green labels OK; BUT the other pages (Network, Power, Phone, Update & Help, and the rest) still need the same explanations; 2 rows look slightly misplaced (which ones: ask him)
 6. [ ] Pad keyboard: opens on a text box, keys move with the pad, B closes
 7. [ ] Pad mouse: RT click, LT options bar
 8. [ ] Pad buttons: change one button in Settings, it works
@@ -48,3 +48,5 @@ Build under test: e3db467 (green).
 ## Rule (his request)
 Everything he gave feedback on and I fixed goes back on the list as a RETEST. New things are NEW tests. Results get saved here as [OK] / [FIX] + his words.
 Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page help), 6 (keyboard cut off fix).
+- BUG (seen many times, app version): "Controller connected" notice splits across two screens. It must stay whole on one screen, the right-hand side of the screen Mega Hub + is on. (his note, 2026-12-05)
+- Picker at start: no visible way to choose which screen; only Settings > Screens. Consider a screen choice on the picker. (his note)
