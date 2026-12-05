@@ -16,7 +16,7 @@ public static class GameLibrary
     public static void Configure(AppSettings s) => settings = s;
     public static void Reload() => cached = null;
 
-    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(settings == null || settings.UseRockstar ? LoadRockstar() : Array.Empty<Game>()).Concat(LoadManual()).Select(WithCustomCover).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
+    public static Game[] Games => cached ??= (settings == null || settings.UseSteam ? LoadSteam() : Array.Empty<Game>()).Concat(settings == null || settings.UseEpic ? LoadEpic() : Array.Empty<Game>()).Concat(settings == null || settings.UseGog ? LoadGog() : Array.Empty<Game>()).Concat(settings == null || settings.UseXbox ? LoadXbox() : Array.Empty<Game>()).Concat(settings == null || settings.UseUbisoft ? LoadUbisoft() : Array.Empty<Game>()).Concat(settings == null || settings.UseEa ? LoadEa() : Array.Empty<Game>()).Concat(settings == null || settings.UseRockstar ? LoadRockstar() : Array.Empty<Game>()).Concat(LoadManual()).Concat(LoadRoms()).Select(WithCustomCover).OrderBy(g => g.Title, StringComparer.OrdinalIgnoreCase).ToArray();
     // a poster you picked yourself wins over the automatic one
     static Game WithCustomCover(Game g) { try { var f = GameRowStyle.CustomCover(g); return File.Exists(f) ? g with { CoverPath = f } : g; } catch { return g; } }
 
@@ -207,6 +207,35 @@ public static class GameLibrary
                 }
             }
             catch (Exception e) { AppLog.Write("manual games: " + e.Message); }
+        }
+        return list;
+    }
+
+    // game files for emulators inside the game folders you added (PlayStation, Nintendo and so on). You bring your own games.
+    static IEnumerable<Game> LoadRoms()
+    {
+        var list = new List<Game>();
+        if (settings == null) return list;
+        int n = 0;
+        var opts = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 4 };
+        foreach (var root in settings.GameFolders.ToList())
+        {
+            try
+            {
+                if (!Directory.Exists(root)) continue;
+                foreach (var f in Directory.EnumerateFiles(root, "*.*", opts))
+                {
+                    var id = EmuCatalog.EmuFor(f);
+                    if (id == null) continue;
+                    var emu = EmuCatalog.All.First(x => x.Id == id);
+                    var title = System.Text.RegularExpressions.Regex.Replace(Path.GetFileNameWithoutExtension(f), @"\s*[\(\[][^\)\]]*[\)\]]", "").Trim();
+                    if (title.Length == 0) title = Path.GetFileNameWithoutExtension(f);
+                    var pal = Palette[(n++) % Palette.Length];
+                    long size = 0; try { size = new FileInfo(f).Length; } catch { }
+                    list.Add(new Game(title, pal[0], pal[1], null, null, null, null, f, size, null, "Emu:" + id));
+                }
+            }
+            catch (Exception e) { AppLog.Write("rom games: " + e.Message); }
         }
         return list;
     }
@@ -465,6 +494,14 @@ public static class GameLibrary
                 using var p = Process.Start(ps)!; var pfn = p.StandardOutput.ReadToEnd().Trim(); p.WaitForExit(8000);
                 if (string.IsNullOrEmpty(pfn)) return false;
                 Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\\" + pfn + "!" + (parts.Length > 1 ? parts[1] : "Game")) { UseShellExecute = true });
+                return true;
+            }
+            if (g.Source != null && g.Source.StartsWith("Emu:") && g.Folder != null)
+            {
+                var emu = EmuCatalog.All.FirstOrDefault(x => x.Id == g.Source.Substring(4));
+                var exe = emu == null ? null : EmuCatalog.Find(emu);
+                if (exe == null) { Tell((emu?.Name ?? "The emulator") + " is not installed yet. Get it on the Emulators tab (X downloads it)."); return false; }
+                Process.Start(new ProcessStartInfo(exe, string.Format(EmuCatalog.Args(emu!.Id), g.Folder)) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) ?? "" });
                 return true;
             }
             if (g.Exe != null) Process.Start(new ProcessStartInfo(g.Exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Exe) ?? "" });

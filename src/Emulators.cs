@@ -56,6 +56,36 @@ public static class EmuCatalog
         new("redream", "redream", "Dreamcast", "More classic systems", "https://redream.io/", new[] { "redream*.exe" }),
     };
 
+    // how each emulator is told which game to open ({0} = the game file)
+    public static string Args(string id) => id switch
+    {
+        "pcsx2" => "-batch -- \"{0}\"", "dolphin" => "-b -e \"{0}\"", "cemu" => "-f -g \"{0}\"", "xemu" => "-dvd_path \"{0}\"", _ => "\"{0}\"",
+    };
+
+    // game files by ending (the ending alone says which system), and the ones that need a hint from the folder name (disc images)
+    static readonly Dictionary<string, string> RomExt = new()
+    {
+        [".nes"] = "mesen", [".fds"] = "mesen", [".sfc"] = "bsnes", [".smc"] = "bsnes", [".gb"] = "sameboy", [".gbc"] = "sameboy", [".gba"] = "mgba", [".nds"] = "melonds",
+        [".z64"] = "project64", [".n64"] = "project64", [".v64"] = "project64", [".gcm"] = "dolphin", [".rvz"] = "dolphin", [".wbfs"] = "dolphin", [".gcz"] = "dolphin",
+        [".pbp"] = "ppsspp", [".cso"] = "ppsspp", [".wud"] = "cemu", [".wux"] = "cemu", [".rpx"] = "cemu", [".cdi"] = "flycast", [".gdi"] = "flycast", [".xiso"] = "xemu", [".a26"] = "stella",
+    };
+    static readonly string[] DiscExt = { ".iso", ".cue", ".chd" };
+    static readonly (string word, string id)[] DiscHints =
+    {
+        ("wii u", "cemu"), ("wiiu", "cemu"), ("ps2", "pcsx2"), ("playstation 2", "pcsx2"), ("playstation2", "pcsx2"), ("psx", "duckstation"), ("ps1", "duckstation"), ("playstation 1", "duckstation"), ("psone", "duckstation"),
+        ("psp", "ppsspp"), ("gamecube", "dolphin"), ("wii", "dolphin"), ("xbox", "xemu"), ("dreamcast", "flycast"),
+    };
+    // which emulator plays this file (null = not a game file, or a disc image with no hint)
+    public static string? EmuFor(string file)
+    {
+        var ext = System.IO.Path.GetExtension(file).ToLowerInvariant();
+        if (RomExt.TryGetValue(ext, out var id)) return id;
+        if (!DiscExt.Contains(ext)) return null;
+        var path = file.ToLowerInvariant().Replace('\\', '/');
+        foreach (var (w, e) in DiscHints) if (path.Contains(w)) return e;
+        return null;
+    }
+
     static List<string>? exes;
     // every program file in the places emulators are usually put (read once; portable emulators are found too)
     static List<string> Exes()
