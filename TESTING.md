@@ -202,3 +202,20 @@ PRIVACY AUDIT (before public testers), 2026-12-05:
 - FOUND: 3 early commits (ba65942, 73bebe2, e9c97bd) carry his personal email as author. Needs his decision (rewrite history + force push, or leave).
 - FIXED (local, not pushed): log reports now hide Windows user name, profile folder and PC name.
 - TODO: NOTES.md line about "real name still in files" is stale; update. Add a one-line "Turn off Developer options" row.
+
+## Safety and removal note (user asked 05:40) - NOTES ONLY, not built
+Goal: plain-English, step-by-step removal; no jargon; goes in the README, the GitHub beta post and the Reddit post.
+
+What Mega Hub + changes on a PC (only if the user turns it on):
+1. Shell mode: Windows shows Mega Hub + instead of the normal desktop. Undo: Settings > (Start screen) choose PC mode, or uninstall (uninstaller restores it).
+2. "Stop Windows' white button box": one Windows controller setting. Undo: switch it off in the same row, or uninstall.
+3. "Run as administrator" on a game's Fix game popup: Windows remembers it for that game. Undo: press it again. (TODO: uninstaller should clear these.)
+4. Steam auto-login switch by the profile switcher.
+Left on purpose after uninstall: screenshots (Pictures > Mega Hub +), emulators downloaded through the app (Programs > Emulators). TODO: uninstaller asks whether to remove them too.
+
+Plain removal steps (draft for README/posts):
+1. Open Mega Hub + > Settings and switch Shell mode off (choose PC mode). If you can't open the app, sign out and in; Windows opens normally unless Shell mode was on.
+2. Windows Settings > Apps > Installed apps > Mega Hub + > Uninstall. This removes the app and everything it saved.
+3. Optional: delete the Pictures > Mega Hub + folder and Programs > Emulators if you don't want them.
+
+Wording rule: do NOT promise "it can never break your PC". Say: beta, free, as-is, GPL-3.0 includes no warranty; only changes what you switch on; here is how to undo each. Claude is not a lawyer; user may want to read the GPL warranty section (GPL-3.0 sections 15-16).
