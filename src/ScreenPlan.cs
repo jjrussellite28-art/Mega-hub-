@@ -140,7 +140,9 @@ public static class ScreenPlan
     // at start: put Mega Hub + back on the saved screen (only once the Screens page was used, and not in real Shell mode)
     public static void Reapply(AppSettings st)
     {
-        if (string.IsNullOrEmpty(st.ScreenMode) || st.ShellMode) return;
+        if (st.ShellMode) return;
+        // no mode saved yet, but a TV screen was picked: open on the TV (this is what the old start picker did)
+        if (string.IsNullOrEmpty(st.ScreenMode)) { if (!string.IsNullOrEmpty(st.CouchScreen)) PlaceStart(st, "couch"); return; }
         var t = Target(st, st.ScreenMode); if (t != null) Place(t, st.ScreenMode == "couch", false);
     }
 

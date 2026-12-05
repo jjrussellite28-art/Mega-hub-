@@ -487,3 +487,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Start picker: every start shows the Couch / PC picker on the TV screen (Settings: "Couch / PC picker at start"; Couch = full screen on TV, PC = normal window on the laptop screen): UNTESTED.
 - App mode fills the screen (no title bar/taskbar; Settings: "App fills the screen", default on): UNTESTED. Takes effect after a restart.
 - Settings: help line under rows (Screens page done; other pages still to do one by one), green section labels, roomier rows: UNTESTED.
+- Start on the TV screen again (was lost when the picker was removed): BUILT, UNTESTED. Opens on the screen picked for Couch mode in Settings > Screens.
