@@ -13,6 +13,10 @@ public static class VrOverlay
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    static void Tap(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
+    static readonly ulong[] prevBtn = new ulong[64];
+    static readonly long[] nextRep = new long[64];
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
 
     public static bool On { get; private set; }
@@ -92,6 +96,7 @@ public static class VrOverlay
                             mouse_event(0x0800, 0, 0, (int)(ev.data.scroll.ydelta * 120), UIntPtr.Zero); break;
                     }
                 }
+                Pads();
                 if (tick++ % 2 == 0 && GetWindowRect(hwnd, out var rr))
                 {
                     int nw = rr.R - rr.L, nh = rr.B - rr.T;
@@ -111,6 +116,33 @@ public static class VrOverlay
             try { ov.DestroyOverlay(handle); } catch { }
             try { OpenVR.Shutdown(); } catch { }
             handle = 0; On = false;
+        }
+    }
+
+    // Quest / Index / Vive controllers (through SteamVR): A or X = Enter, B or Y = Back (Esc), grip = right click, stick up/down = scroll, stick left/right = arrows. Trigger = click (laser).
+    static void Pads()
+    {
+        var sys = OpenVR.System; if (sys == null) return;
+        uint sz = (uint)Marshal.SizeOf(typeof(VRControllerState_t));
+        long now = Environment.TickCount64;
+        for (uint i = 1; i < 64; i++)
+        {
+            if (sys.GetTrackedDeviceClass(i) != ETrackedDeviceClass.Controller || !sys.IsTrackedDeviceConnected(i)) continue;
+            var st = new VRControllerState_t();
+            if (!sys.GetControllerState(i, ref st, sz)) continue;
+            ulong b = st.ulButtonPressed, was = prevBtn[i], down = b & ~was, up = was & ~b;
+            const ulong A = 1UL << 7, B = 1UL << 1, G = 1UL << 2;
+            if ((down & A) != 0) Tap(0x0D);
+            if ((down & B) != 0) Tap(0x1B);
+            if ((down & G) != 0) mouse_event(0x8, 0, 0, 0, UIntPtr.Zero);
+            if ((up & G) != 0) mouse_event(0x10, 0, 0, 0, UIntPtr.Zero);
+            prevBtn[i] = b;
+            float x = st.rAxis0.x, y = st.rAxis0.y;
+            if (now >= nextRep[i])
+            {
+                if (Math.Abs(y) > 0.6f && Math.Abs(y) >= Math.Abs(x)) { mouse_event(0x0800, 0, 0, y > 0 ? 120 : -120, UIntPtr.Zero); nextRep[i] = now + 90; }
+                else if (Math.Abs(x) > 0.7f) { Tap(x > 0 ? (byte)0x27 : (byte)0x25); nextRep[i] = now + 300; }
+            }
         }
     }
 
