@@ -61,3 +61,6 @@ MIT licence text for the four above: Permission is hereby granted, free of charg
 
 BSD-3-Clause part shipped inside Mega Hub + (VR overlay):
 - OpenVR (openvr_api.dll and the C# binding). Copyright (c) Valve Corporation. All rights reserved. https://github.com/ValveSoftware/openvr . Licence text: OPENVR-LICENSE.txt next to the app. Mega Hub + is not affiliated with or endorsed by Valve.
+
+GPL-3.0 tool the person can download (not shipped inside Mega Hub +):
+- Magpie (Blinue). https://github.com/Blinue/Magpie . Optional window upscaler, downloaded only when the person presses A in Remote, from its official GitHub release.

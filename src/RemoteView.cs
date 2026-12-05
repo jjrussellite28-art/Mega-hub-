@@ -1,3 +1,4 @@
+using System.Diagnostics;
 namespace MegaHubPlus;
 
 // The Remote tab: play this PC on a phone or TV, play your Xbox or PlayStation from here, cast to a TV.
@@ -25,6 +26,8 @@ public static class RemoteView
                 new("Update Xbox streaming (Greenlight)", "Gets the newest version from its official page", null, "xboxup"),
                 new("PlayStation (your console at home)", RemotePlay.ChInstalled ? "Installed.  A opens it" : "Not installed.  A installs it (free, open source)", null, "ps"),
                 new("Update PlayStation streaming", "Gets the newest version from its official page", null, "psup"),
+                new("Upscale the stream (Magpie)", RemotePlay.MagpieExe() != null ? (RemotePlay.MagpieRunning() ? "Running.  A opens it" : "Installed.  A starts it, then click your stream window and press its scale shortcut") : "Not installed.  A downloads it from its official GitHub page (free)", null, "magpie"),
+                new("Stop upscaling", "Closes Magpie. The Guide button menu has this too", null, "magpiestop"),
                 new("Cast this PC to a TV (Windows)", "Opens Windows' Cast panel for wireless TVs", null, "cast"),
                 new("How to set it all up", "Step by step, with a code to scan for your phone", null, "how"),
             });
@@ -61,6 +64,15 @@ public static class RemoteView
                     v!.Say("Getting PlayStation streaming...");
                     _ = Task.Run(async () => { var m = await RemotePlay.ChInstallOrUpdate(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { v.Say(m); Fill(); }); });
                     break;
+                case "magpie":
+                    {
+                        var mx = RemotePlay.MagpieExe();
+                        if (mx != null) { try { Process.Start(new ProcessStartInfo(mx) { UseShellExecute = true }); v!.Say("Magpie is open. Click your stream window, then use Magpie's scale shortcut (shown in its window). B or Stop upscaling ends it."); } catch { v!.Say("Could not start Magpie."); } Fill(); break; }
+                        v!.Say("Getting Magpie from its official GitHub page...");
+                        _ = Task.Run(async () => { var m = await RemotePlay.MagpieGet(); Avalonia.Threading.Dispatcher.UIThread.Post(() => { v.Say(m); Fill(); }); });
+                        break;
+                    }
+                case "magpiestop": RemotePlay.MagpieStop(); v!.Say("Upscaling stopped."); Fill(); break;
                 case "cast": RemotePlay.CastPanel(); v!.Say("Cast panel open. Pick your TV."); break;
                 case "how": howTo(); break;
             }

@@ -50,6 +50,7 @@ public class ControlCenter : Grid, IKeyHandler
             Card(cardRow, "Watch and listen", "Media", "#6B3FA0", "#2E1850", a.Media);
             Card(cardRow, "Headlines", "News", "#2A6B4A", "#123A2A", a.News);
         }
+        if (RemotePlay.MagpieRunning()) Card(cardRow, "Upscaling is on", "Stop upscaling", "#8A2430", "#4A1220", () => { RemotePlay.MagpieStop(); close(); });
         Card(cardRow, "Chat and voice", "Discord", "#5865F2", "#2E3590", a.Discord);
         Grid.SetRow(cardRow, 2); Children.Add(cardRow);
 

@@ -325,4 +325,38 @@ public static class RemotePlay
         keybd_event(0x5B, 0, 0, IntPtr.Zero); keybd_event(0x4B, 0, 0, IntPtr.Zero);
         keybd_event(0x4B, 0, 2, IntPtr.Zero); keybd_event(0x5B, 0, 2, IntPtr.Zero);
     }
+
+    // Optional window upscaler (Magpie, GPL-3, github.com/Blinue/Magpie): scales a streaming window (Moonlight, Greenlight, Remote Play) up on this PC.
+    public static string? MagpieExe()
+    {
+        try
+        {
+            var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Magpie");
+            if (Directory.Exists(d)) { var f = Directory.EnumerateFiles(d, "Magpie.exe", SearchOption.AllDirectories).FirstOrDefault(); if (f != null) return f; }
+            var r = AppShelf.Find(new ShelfEntry { Id = "magpie", Name = "Magpie" });
+            return r != null && r.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? r.Path : null;
+        }
+        catch { return null; }
+    }
+    public static bool MagpieRunning() { try { return Process.GetProcessesByName("Magpie").Length > 0; } catch { return false; } }
+    public static void MagpieStop() { try { foreach (var p in Process.GetProcessesByName("Magpie")) { try { p.Kill(); } catch { } } } catch { } }
+    public static async Task<string> MagpieGet()
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await http.GetStringAsync("https://api.github.com/repos/Blinue/Magpie/releases/latest"));
+            var a = doc.RootElement.GetProperty("assets").EnumerateArray()
+                .Select(x => (n: x.GetProperty("name").GetString() ?? "", u: x.GetProperty("browser_download_url").GetString() ?? ""))
+                .Where(x => x.n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && x.n.Contains("x64", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+            if (a.u == "") { Process.Start(new ProcessStartInfo("https://github.com/Blinue/Magpie/releases") { UseShellExecute = true }); return "No simple download found, so the official Magpie page is open in your browser. Install it there, then come back."; }
+            var dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Magpie");
+            var tmp = Path.Combine(Path.GetTempPath(), "mhp-" + a.n);
+            await using (var src = await http.GetStreamAsync(a.u)) await using (var fs = File.Create(tmp)) await src.CopyToAsync(fs);
+            Directory.CreateDirectory(dest);
+            System.IO.Compression.ZipFile.ExtractToDirectory(tmp, dest, true);
+            try { File.Delete(tmp); } catch { }
+            return MagpieExe() != null ? "Magpie is ready (from its official GitHub page). Press A on the upscaler row to start it." : "Downloaded, but could not find Magpie.exe inside. Open the official page and install it.";
+        }
+        catch (Exception ex) { AppLog.Write("magpie: " + ex.Message); return "Could not get Magpie. Check your internet connection."; }
+    }
 }
