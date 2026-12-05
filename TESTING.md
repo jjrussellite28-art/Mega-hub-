@@ -51,3 +51,7 @@ Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page
 - BUG (seen many times, app version): "Controller connected" notice splits across two screens. It must stay whole on one screen, the right-hand side of the screen Mega Hub + is on. (his note, 2026-12-05)
 - Picker at start: screen choice NOT confirmed as missing. He will look again before anything is decided. Do not build.
 - Settings help text: on rows with a short help line (Second screen helper, Screen lock, ...) the text sits in the middle instead of at the left edge like the other rows. Cause: text box with a max width gets centred. Fix: align the help line to the left. (his photo, 2026-12-05) FIX IN NEXT PASS
+- BUG (photos, 2026-12-05): in Settings, while a choice list is open (e.g. "Couch mode shows on") and the pad moves up/down, the page behind jiggles up and down for a split second. Likely the whole page is rebuilt on every move and the scroll position resets. Fix: only repaint the popup, keep the page and its scroll still.
+- BUG: the mouse arrow shows up sometimes while moving through Settings with the pad. It should stay hidden when using the pad.
+- BUG: "Identify screens" shows its text twice (new help line + the old value on the right). Hide the old value when it repeats the help line; check other rows.
+- Choice popup (Couch mode shows on) otherwise works: Automatic, 1 (1920x1080, main), 2 (3840x2160, ticked) listed. He uses it to pick the TV.
