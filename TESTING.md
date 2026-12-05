@@ -1,0 +1,41 @@
+# Mega Hub + : test list (results go here)
+Status per item: [ ] not tested, [OK] works, [FIX] needs work (with his note).
+Build under test: e3db467 (green).
+
+## Batch 1 (start here)
+1. [ ] Update works, build number changes (Settings > Update & Help > Builds)
+2. [ ] Restart: Couch / PC picker shows on the TV
+3. [ ] Couch pick: full screen on the TV, no title bar or taskbar
+4. [ ] PC pick: normal window on the laptop screen
+5. [ ] Settings > Screens: help lines readable, green labels, roomy rows
+6. [ ] Pad keyboard: opens on a text box, keys move with the pad, B closes
+7. [ ] Pad mouse: RT click, LT options bar
+8. [ ] Pad buttons: change one button in Settings, it works
+9. [ ] Controls practice runs and can be left (hold B)
+10. [ ] Fix game panel on a game page (Open game folder, Run as administrator on/off)
+
+## Batch 2
+11. [ ] Emulators tab opens, badges show, official site opens
+12. [ ] Emulator download (one small one)
+13. [ ] ROM game shows in Games and launches
+14. [ ] RetroAchievements news (needs his key)
+15. [ ] Files tab: Downloads, open, back, sort
+16. [ ] Files: recycle (X twice) on a test file
+17. [ ] Mods: install and undo on a test mod
+18. [ ] White-box switch in setup / Settings
+19. [ ] Remote tab: Magpie row (download, start, Stop upscaling)
+20. [ ] Guide menu shows "Stop upscaling" while Magpie runs
+
+## Batch 3
+21. [ ] Achievements tab (Exophase inside the app) opens and searches
+22. [ ] VR tab tiles open the right program / official page
+23. [ ] VR overlay: SteamVR starts by itself, Mega Hub + appears in headset
+24. [ ] VR overlay: laser click, scroll
+25. [ ] VR overlay: Quest buttons (A/X, B/Y, grip, stick)
+26. [ ] Memory in use (Developer options) after 10 minutes
+
+## Notes he gave (saved only, not worked on yet)
+- Settings: Developer options sits outside the list box; make it part of the hub
+- Settings: go through every page one by one with plain explanations (Screens done)
+- Memory 655 MB: look at trimming (web engine only when needed, picture cache limit)
+- Native Steam + RetroAchievements achievement search (he does not want the Exophase embed long term)
