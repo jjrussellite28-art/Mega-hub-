@@ -31,6 +31,11 @@ public class VrView : Grid, IKeyHandler
         }
         catch { return null; }
     }
+    static string? SteamApp(string folder, string id)
+    {
+        try { var sp = GameLibrary.SteamPath(); return !string.IsNullOrEmpty(sp) && Directory.Exists(Path.Combine(sp, "steamapps", "common", folder)) ? "steam://run/" + id : null; }
+        catch { return null; }
+    }
     static string? Exe(params string[] paths) => paths.FirstOrDefault(File.Exists);
     static string? ByName(string name) { var f = AppShelf.Find(new ShelfEntry { Id = "custom-vr", Name = name }); return f != null && f.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? f.Path : null; }
 
@@ -41,6 +46,8 @@ public class VrView : Grid, IKeyHandler
         items = new()
         {
             new("SteamVR", "Play VR games from Steam", "S", "#2E7BD6", "#16305E", "https://store.steampowered.com/app/250820/SteamVR/", SteamVr, true),
+            new("Desktop+", "Your PC screen in VR: move, resize, curve it, use the laser as a mouse", "D", "#4C8DFF", "#1B2F7A", "https://store.steampowered.com/app/1494460/Desktop/", () => SteamApp("DesktopPlus", "1494460"), true),
+            new("Bigscreen", "A free virtual movie theater to watch on a huge screen", "B", "#E0508A", "#5A1030", "https://store.steampowered.com/app/457550/Bigscreen_Beta/", () => SteamApp("Bigscreen", "457550"), true),
             new("Meta Quest Link", "Quest headset with a cable or Air Link", "M", "#6A5BE0", "#2A1F6B", "https://www.meta.com/help/quest/articles/headsets-and-accessories/oculus-link/set-up-link/", () => Exe(Path.Combine(pf, "Oculus", "Support", "oculus-client", "OculusClient.exe"))),
             new("Virtual Desktop", "Wireless VR for Quest (its PC streamer)", "V", "#27D6B8", "#0B4F55", "https://www.vrdesktop.net/", () => ByName("Virtual Desktop Streamer")),
             new("ALVR", "Free wireless VR streaming (community-made)", "A", "#FF9A3C", "#7A2F0B", "https://github.com/alvr-org/ALVR/releases", () => ByName("ALVR")),
