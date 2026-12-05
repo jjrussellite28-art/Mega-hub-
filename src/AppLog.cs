@@ -37,6 +37,15 @@ public static class AppLog
         var txt = Tail(lines);
         txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(?i)(apikey|api_key|access_token|token|password|pw|key)=[^&\s""]+", "$1=***");
         txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(?i)(Bearer|Basic)\s+[A-Za-z0-9._\-+/=]+", "$1 ***");
+        // also hide this PC's user name and profile folder, so a shared report holds nothing personal
+        try
+        {
+            var prof = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (!string.IsNullOrEmpty(prof)) txt = txt.Replace(prof, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(Environment.UserName)) txt = txt.Replace(Environment.UserName, "USER", StringComparison.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(Environment.MachineName)) txt = txt.Replace(Environment.MachineName, "PC", StringComparison.OrdinalIgnoreCase);
+        }
+        catch { }
         sb.Append(txt);
         return sb.ToString();
     }

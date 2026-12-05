@@ -192,3 +192,13 @@ R4 Settings left list stays inside its box (Developer options).
 R5 Game page: buttons scroll into view, not cut by the bottom; "Fix game" opens a centred solid popup (B closes).
 R6 Update is silent (no white installer window).
 R7 Settings > Update & Help: "Send feedback" (opens GitHub Discussions; turn Discussions on in the repo) and "About this beta".
+DECISION (his): the Desktop Mode / Windows tile goes on the HOME screen (replaces the top-right "Desktop Mode" button idea). Pressing it minimizes Mega Hub + to the normal Windows desktop; works in Shell mode too. Exact spot on Home: show a picture first.
+DECISION (README link row): only links that exist now: Download (latest release), Features, Discussions. No Website, Discord or Reddit until they exist.
+PHOTO (he is in full-screen mode, new build): R4 OK: Developer options is now inside the Settings list box. NOTIFICATION BUG still there: the "Controller connected / Battery: unavailable" popup is split across the two screens (small copy on the laptop, a ghost box over the TV banner). Keep it whole, on the screen the app is on, bottom/right.
+
+PRIVACY AUDIT (before public testers), 2026-12-05:
+- Repo files: no email, no API keys/tokens, no IPs, no Wi-Fi names, no city/street. No real full name found (only the handles jjrussellite28-art, russellite06 and "Russellite Studio"). Installer ships only exe, licences, OpenVR dll, mpv; none of his settings.
+- His keys, Wi-Fi and settings live only on his PC (%APPDATA%\MegaHubPlus), never in repo/installer. Developer options is OFF by default; it shows on his PC only because he turned it on (10 taps on Build number). Testers start with it off.
+- FOUND: 3 early commits (ba65942, 73bebe2, e9c97bd) carry his personal email as author. Needs his decision (rewrite history + force push, or leave).
+- FIXED (local, not pushed): log reports now hide Windows user name, profile folder and PC name.
+- TODO: NOTES.md line about "real name still in files" is stale; update. Add a one-line "Turn off Developer options" row.
