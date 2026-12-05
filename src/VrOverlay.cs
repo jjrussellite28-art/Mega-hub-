@@ -25,15 +25,52 @@ public static class VrOverlay
     static ulong handle;
     static IntPtr hwnd;
 
+    public static Action<string>? Say;
+    static bool starting;
+
+    // Starts SteamVR by itself when it is not running, then shows Mega Hub + in the headset.
     public static string Start(IntPtr window)
     {
         if (On) return "Already in VR.";
+        if (starting) return "Still starting SteamVR...";
+        hwnd = window;
+        var first = Setup();
+        if (first == null) return "Mega Hub + is in your headset. Point the laser at it and pull the trigger to click.";
+        if (!first.StartsWith("NOVR")) return first;
         try
         {
-            hwnd = window;
+            var sp = GameLibrary.SteamPath();
+            if (string.IsNullOrEmpty(sp) || !Directory.Exists(Path.Combine(sp, "steamapps", "common", "SteamVR"))) return "SteamVR is not installed. Open the SteamVR tile to get it from the official page.";
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://run/250820") { UseShellExecute = true });
+        }
+        catch { return "Could not start SteamVR."; }
+        starting = true;
+        new Thread(() =>
+        {
+            try
+            {
+                for (int i = 0; i < 45; i++)
+                {
+                    Thread.Sleep(2000);
+                    var r = Setup();
+                    if (r == null) { Say?.Invoke("Mega Hub + is in your headset now."); return; }
+                    if (!r.StartsWith("NOVR")) { Say?.Invoke(r); return; }
+                }
+                Say?.Invoke("SteamVR did not start in time. Put the headset on, wait for SteamVR, then press A again.");
+            }
+            finally { starting = false; }
+        }) { IsBackground = true }.Start();
+        return "Starting SteamVR for you... Mega Hub + will appear in the headset when it is ready.";
+    }
+
+    // null = ok, "NOVR..." = SteamVR not running yet, anything else = real error
+    static string? Setup()
+    {
+        try
+        {
             var err = EVRInitError.None;
             OpenVR.Init(ref err, EVRApplicationType.VRApplication_Overlay);
-            if (err != EVRInitError.None) { return "SteamVR is not running yet. Start SteamVR (VR tab) and put the headset on, then try again. (" + OpenVR.GetStringForHmdError(err) + ")"; }
+            if (err != EVRInitError.None) return "NOVR " + OpenVR.GetStringForHmdError(err);
             var ov = OpenVR.Overlay;
             if (ov == null) { OpenVR.Shutdown(); return "Could not reach the SteamVR overlay."; }
             var oe = ov.CreateOverlay("megahubplus.screen", "Mega Hub +", ref handle);
@@ -44,7 +81,7 @@ public static class VrOverlay
             On = true; cts = new CancellationTokenSource();
             var t = cts.Token;
             new Thread(() => Loop(t)) { IsBackground = true, Name = "vr-overlay" }.Start();
-            return "Mega Hub + is in your headset. Point the laser at it and pull the trigger to click.";
+            return null;
         }
         catch (DllNotFoundException) { return "openvr_api.dll is missing. Reinstall Mega Hub + from Settings > Update."; }
         catch (Exception e) { try { OpenVR.Shutdown(); } catch { } return "VR overlay failed: " + e.Message; }

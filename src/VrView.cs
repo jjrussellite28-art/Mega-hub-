@@ -43,10 +43,11 @@ public class VrView : Grid, IKeyHandler
     public VrView(AppSettings s, Action back, Action<string> launch, HintBar hints)
     {
         this.back = back; this.launch = launch;
+        VrOverlay.Say = m => Dispatcher.UIThread.Post(() => notice.Text = m);
         var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         items = new()
         {
-            new("Mega Hub + in VR", "Show this app inside your headset. A shows or hides it. Y/X: closer or farther, LB/RB: smaller or bigger, Start: flat or curved. Needs SteamVR running.", "H", "#27D6B8", "#0B4F55", "", () => "overlay"),
+            new("Mega Hub + in VR", "Show this app inside your headset. A shows or hides it. Y/X: closer or farther, LB/RB: smaller or bigger, Start: flat or curved. Starts SteamVR for you.", "H", "#27D6B8", "#0B4F55", "", () => "overlay"),
             new("SteamVR", "Play VR games from Steam", "S", "#2E7BD6", "#16305E", "https://store.steampowered.com/app/250820/SteamVR/", SteamVr, true),
             new("Desktop+", "Your PC screen in VR: move, resize, curve it, use the laser as a mouse", "D", "#4C8DFF", "#1B2F7A", "https://store.steampowered.com/app/1494460/Desktop/", () => SteamApp("DesktopPlus", "1494460"), true),
             new("Bigscreen", "A free virtual movie theater to watch on a huge screen", "B", "#E0508A", "#5A1030", "https://store.steampowered.com/app/457550/Bigscreen_Beta/", () => SteamApp("Bigscreen", "457550"), true),
