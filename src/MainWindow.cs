@@ -337,6 +337,7 @@ public class MainWindow : Window
             case 6: Content = new MusicView(st, ShowTabsScreen, u => Content = new BrowserView(st, u, ShowMusic, hints), hints); return true;
             case 7: Content = new BrowserView(st, "https://www.google.com", ShowTabsScreen, hints); return true;
             case 8: ShowRemote(); return true;
+            case 9: Content = new EmulatorsView(st, ShowTabsScreen, LaunchEmulator, hints); return true;
         }
         return false;
     }
@@ -379,6 +380,23 @@ public class MainWindow : Window
     {
         var f = NewFlow();
         Content = new MediaHome(st, ShowTabsScreen, k => RunMediaKey(f, k), ShowYouTube, hints, LaunchShelf, ShowShelfPicker);
+    }
+
+    // starts an emulator and comes back when it is closed (the Guide button also brings this app back)
+    void LaunchEmulator(string path)
+    {
+        Topmost = false; WindowState = WindowState.Minimized;
+        void ComeBack() { WindowState = st.ShellMode ? WindowState.FullScreen : WindowState.Normal; Topmost = true; Activate(); DispatcherTimer.RunOnce(() => Topmost = st.ShellMode, TimeSpan.FromMilliseconds(500)); }
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(path) ?? "" });
+                if (p != null) await p.WaitForExitAsync();
+            }
+            catch (Exception ex) { AppLog.Write("emulator start: " + ex.Message); }
+            Dispatcher.UIThread.Post(ComeBack);
+        });
     }
 
     // starts an app from Media home, fills the screen with it and comes back when it is closed (Guide also brings this app back)
