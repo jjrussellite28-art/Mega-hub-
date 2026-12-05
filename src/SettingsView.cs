@@ -32,7 +32,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ["Controls practice"] = "A short practice run: press each button and watch it turn green. Hold B for 1 second to leave.",
         ["Send feedback"] = "Opens our community page in your browser. Tell us what works, what does not and what you want next.",
         ["About this beta"] = "A short note: this app is early and unfinished, free to use, and we want your opinion.",
-        ["App fills the screen"] = "Mega Hub + covers the whole screen with no title bar or taskbar. Windows keeps running behind it, and the Windows key still works.",
+        ["App desktop mode / App window mode"] = "Mega Hub + covers the whole screen with no title bar or taskbar. Windows keeps running behind it, and the Windows key still works.",
     };
     public Action<bool>? OpenLock;   // set by MainWindow: opens the lock screen (true = make a new combo)
     public void Rebuild() => Build();
@@ -375,7 +375,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             case 1:
                 {
                     if (runSetup != null) r.Add(new("Setup assistant", "Run the first-time setup again", runSetup));
-                    r.Add(new("App fills the screen", s.FillScreen ? "On: full screen, no title bar or taskbar on top (Windows still runs behind)" : "Off: a normal window", () => { s.FillScreen = !s.FillScreen; s.Save(); Build(); }));
+                    r.Add(new("App desktop mode / App window mode", s.FillScreen ? "App desktop mode: full screen, no title bar or taskbar on top (Windows still runs behind). Press to switch to App window mode." : "App window mode: a normal window. Press to switch to App desktop mode.", () => { s.FillScreen = !s.FillScreen; s.Save(); Build(); }));
                     r.Add(new("Ask where to go at start", s.AskModeAtStart ? "On: Games, Media, YouTube... shows each time" : "Off: opens Games", () => { s.AskModeAtStart = !s.AskModeAtStart; s.Save(); Build(); }));
                     r.Add(new("Desktop mode (normal Windows)", s.ShellMode ? "" : "On", DesktopMode));
                     r.Add(new("Shell mode (replaces desktop)", s.ShellMode ? "On" : "Off", () => Ask("Make Mega Hub + your shell?", "Shell mode replaces your Windows desktop with Mega Hub + the next time you sign in (no taskbar, no Start menu). Switch back any time with Desktop mode. If Mega Hub + ever closes or crashes, the normal desktop comes back by itself.", "Yes, make it my shell", false, EnableShell)));

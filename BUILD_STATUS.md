@@ -488,3 +488,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - App mode fills the screen (no title bar/taskbar; Settings: "App fills the screen", default on): UNTESTED. Takes effect after a restart.
 - Settings: help line under rows (Screens page done; other pages still to do one by one), green section labels, roomier rows: UNTESTED.
 - Start on the TV screen again (was lost when the picker was removed): BUILT, UNTESTED. Opens on the screen picked for Couch mode in Settings > Screens.
+- Mode pill in the top bar is pressable: App Desktop Mode (full screen) <-> App Window Mode (normal window); Settings row renamed the same: BUILT, UNTESTED.

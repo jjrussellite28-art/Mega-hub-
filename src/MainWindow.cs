@@ -57,7 +57,7 @@ public class MainWindow : Window
         Hatch.Kill = st.KillKeys;
         Hatch.Start(ToggleDesktop);
         Hatch.PadHome = ShowControlCenter;
-        GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowFrontPage;
+        GameRowStyle.OpenTabs = ShowTabsScreen; GameRowStyle.GoHome = ShowFrontPage; GameRowStyle.AppFull = () => st.FillScreen; GameRowStyle.ToggleAppMode = () => { st.FillScreen = !st.FillScreen; st.Save(); ApplyMode(); chip.Flash(st.FillScreen ? "App desktop mode: full screen" : "App window mode: a normal window", 2500); };
         News.OpenSetup = () => Content = new NewsView(st, ShowTabsScreen, hints, true);
         Overlay.Freeze = st.OverlayFreeze;
         void BringFront() { WindowState = WindowState.FullScreen; Topmost = true; Activate(); var tt = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) }; tt.Tick += (_, _) => { tt.Stop(); Topmost = false; }; tt.Start(); }

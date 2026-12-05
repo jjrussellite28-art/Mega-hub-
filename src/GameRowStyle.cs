@@ -240,6 +240,8 @@ internal static class GameRowStyle
     public static Action? OpenWifi;
     public static Action? OpenTabs;
     public static Action? GoHome;
+    public static Action? ToggleAppMode;          // pressing the mode pill: App desktop mode <-> App window mode
+    public static Func<bool>? AppFull;
 
     static Border? logoBtn, plusBtn;
     static Action? homeAct;
@@ -325,7 +327,17 @@ internal static class GameRowStyle
         var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, VerticalAlignment = VerticalAlignment.Center };
         r.Children.Add(Notices.Chip());
         r.Children.Add(DevicesChip.Chip(true));
-        r.Children.Add(Pill(coupled ? "Couch Mode" : "Desktop Mode"));
+        var modePill = Pill(coupled ? "Couch Mode" : ((AppFull?.Invoke() ?? true) ? "App Desktop Mode" : "App Window Mode"));
+        if (!coupled && ToggleAppMode != null)
+        {
+            modePill.Cursor = new Cursor(StandardCursorType.Hand);
+            modePill.PointerPressed += (_, e) =>
+            {
+                ToggleAppMode(); e.Handled = true;
+                if (modePill.Child is TextBlock tb) tb.Text = (AppFull?.Invoke() ?? true) ? "App Desktop Mode" : "App Window Mode";
+            };
+        }
+        r.Children.Add(modePill);
         if (right != null) r.Children.Add(right);
         Grid.SetColumn(r, 1);
         g.Children.Add(r);
