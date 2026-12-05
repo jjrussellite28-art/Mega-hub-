@@ -481,3 +481,4 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - VR tab (Tabs > VR): SteamVR, Meta Quest Link, Virtual Desktop, ALVR tiles (start if installed, else official page). Detection untested.
 - Not done: system rows/headers on the Games screen, the Pictures panel layout fix (waiting to hear what exactly bothers the user).
 - VR overlay (VR tab, first tile "Mega Hub + in VR"): UNTESTED, needs SteamVR + headset. Window image via PrintWindow, laser = mouse.
+- Fix game button on the game page (Verify files, Run as administrator on/off, Open game folder, Reinstall): UNTESTED.

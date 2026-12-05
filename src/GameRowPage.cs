@@ -18,6 +18,7 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
     readonly TextBlock genre, desc, notice;
     readonly StackPanel settingsPanel = new() { IsVisible = false };
     readonly StackPanel infoPanel = new() { IsVisible = true };
+    readonly StackPanel fixPanel = new() { IsVisible = false };
     readonly GameRowStyle.Wall wall = new(0);
     readonly Border fitBtn;
     readonly TextBlock fitText;
@@ -106,12 +107,13 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         var settingsBtn = Button("Pictures", false, () => TogglePanel(settingsPanel, infoPanel));
         var infoBtn = Button("Info", false, () => TogglePanel(infoPanel, settingsPanel));
         var modsBtn = Button("Mods", false, () => ModManager.Open?.Invoke(g));
+        var fixBtn = Button("Fix game", false, () => TogglePanel(fixPanel, null));
         var trailerBtn = Button("Trailer", false, () =>
         {
             if (trailer != null) { StopTrailer(); return; }   // pressing it again closes the trailer
             if (trailerUrl != null) StartTrailer(); else ShowNotice("No trailer found for this game yet.");
         });
-        actions.Children.Add(play); actions.Children.Add(favBtn); actions.Children.Add(quitBtn); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(modsBtn); actions.Children.Add(trailerBtn);
+        actions.Children.Add(play); actions.Children.Add(favBtn); actions.Children.Add(quitBtn); actions.Children.Add(settingsBtn); actions.Children.Add(infoBtn); actions.Children.Add(modsBtn); actions.Children.Add(fixBtn); actions.Children.Add(trailerBtn);
         copy.Children.Add(actions);
 
         // settings panel: background fit
@@ -135,6 +137,8 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         settingsPanel.Children.Add(wallGrid);
         copy.Children.Add(Panel(settingsPanel));
         copy.Children.Add(Panel(infoPanel));
+        BuildFix();
+        copy.Children.Add(Panel(fixPanel));
         copy.Children.Add(notice);
         var copyScroll = new ScrollViewer { Content = copy, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetRow(copyScroll, 2);
@@ -192,12 +196,63 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         fitBtn.BoxShadow = settingsPanel.IsVisible && sel == items.Count ? BoxShadows.Parse("0 0 0 3 #89DBFF") : default;
     }
 
-    void TogglePanel(StackPanel show, StackPanel other)
+    void TogglePanel(StackPanel show, StackPanel? other)
     {
         notice.IsVisible = false;
-        other.IsVisible = false;
+        if (other != null) other.IsVisible = false;
+        if (show != fixPanel) fixPanel.IsVisible = false;
+        if (show == fixPanel) { settingsPanel.IsVisible = false; infoPanel.IsVisible = false; }
         show.IsVisible = !show.IsVisible;
         FocusRing();
+    }
+
+    string? FixExe()
+    {
+        try
+        {
+            if (!string.IsNullOrEmpty(g.Exe) && File.Exists(g.Exe)) return g.Exe;
+            if (string.IsNullOrEmpty(g.Folder) || !Directory.Exists(g.Folder)) return null;
+            return Directory.EnumerateFiles(g.Folder, "*.exe", SearchOption.TopDirectoryOnly)
+                .Where(f => { var n = Path.GetFileName(f).ToLowerInvariant(); return !n.StartsWith("unins") && !n.Contains("crash") && !n.Contains("redist") && !n.StartsWith("vc_") && !n.StartsWith("dxsetup"); })
+                .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
+        }
+        catch { return null; }
+    }
+
+    void BuildFix()
+    {
+        var lab = Ui.Text("Fix this game", 15, true); lab.Margin = new Thickness(0, 0, 0, 6);
+        fixPanel.Children.Add(lab);
+        var row = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 540 };
+        void Add(string t, Action a) { var b = Button(t, false, a); b.Margin = new Thickness(0, 0, 8, 8); row.Children.Add(b); }
+        void Steam(string verb, string done)
+        {
+            if (g.AppId == null) { ShowNotice("This only works for Steam games."); return; }
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://" + verb + "/" + g.AppId) { UseShellExecute = true }); ShowNotice(done); }
+            catch { ShowNotice("Could not reach Steam. Is it installed?"); }
+        }
+        Add("Verify files", () => Steam("validate", "Steam is checking the game files. Watch Steam for the progress."));
+        Add("Run as administrator", () =>
+        {
+            var exe = FixExe();
+            if (exe == null) { ShowNotice("Mega Hub + could not find the game program, so it cannot change this."); return; }
+            try
+            {
+                using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers");
+                if (k.GetValue(exe) is string v && v.Contains("RUNASADMIN")) { k.DeleteValue(exe, false); ShowNotice("Run as administrator is now OFF for " + Path.GetFileName(exe) + "."); }
+                else { k.SetValue(exe, "~ RUNASADMIN"); ShowNotice("Run as administrator is now ON for " + Path.GetFileName(exe) + ". Press this again to turn it off."); }
+            }
+            catch { ShowNotice("Could not change this setting."); }
+        });
+        Add("Open game folder", () =>
+        {
+            if (string.IsNullOrEmpty(g.Folder) || !Directory.Exists(g.Folder)) { ShowNotice("Mega Hub + does not know where this game is installed."); return; }
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + g.Folder + "\"") { UseShellExecute = true }); ShowNotice("Opened the game folder."); } catch { ShowNotice("Could not open the folder."); }
+        });
+        Add("Reinstall", () => Steam("install", "Steam opened the install window. Choose the same drive to repair the game, or uninstall it first for a clean install."));
+        fixPanel.Children.Add(row);
+        fixPanel.Children.Add(Ui.Text("Verify files and Reinstall use Steam's own tools. Run as administrator fixes many games that will not start; press it again to undo.", 13, false, "#B9CDEA"));
+        ((TextBlock)fixPanel.Children[^1]).TextWrapping = TextWrapping.Wrap; ((TextBlock)fixPanel.Children[^1]).MaxWidth = 520;
     }
 
     Border quitBtn = null!;
