@@ -50,3 +50,4 @@ Everything he gave feedback on and I fixed goes back on the list as a RETEST. Ne
 Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page help), 6 (keyboard cut off fix).
 - BUG (seen many times, app version): "Controller connected" notice splits across two screens. It must stay whole on one screen, the right-hand side of the screen Mega Hub + is on. (his note, 2026-12-05)
 - Picker at start: screen choice NOT confirmed as missing. He will look again before anything is decided. Do not build.
+- Settings help text: on rows with a short help line (Second screen helper, Screen lock, ...) the text sits in the middle instead of at the left edge like the other rows. Cause: text box with a max width gets centred. Fix: align the help line to the left. (his photo, 2026-12-05) FIX IN NEXT PASS
