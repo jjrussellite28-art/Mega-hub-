@@ -56,3 +56,6 @@ Retests in batch 1: 2, 3, 4, 5 (picker, fill screen, laptop window, Screens page
 - BUG: "Identify screens" shows its text twice (new help line + the old value on the right). Hide the old value when it repeats the help line; check other rows.
 - Choice popup (Couch mode shows on) otherwise works: Automatic, 1 (1920x1080, main), 2 (3840x2160, ticked) listed. He uses it to pick the TV.
 - FOUND: "Pad buttons" and "Controls practice" were never listed in any Settings page, so he could not find them (tests A8, A9). Fixed in the next build: Settings > Controller > "CONTROLLER MOUSE" section. Also help text left-aligned.
+- PROOF (photo 1, 2026-12-05): the mouse arrow shows in Settings > Controller next to the title while he uses the pad. Happens all over the app, not just here. Fix: hide the arrow while the pad is used; show it only when the real mouse moves.
+- BUG (photo 2): in the "Button icons" choice list the page behind shows through the popup, so labels like "Guide button bar: minimize full-screen games" overlap the choices. Make the popup background solid. Same popup is used for all choice lists.
+- Settings > Controller already has a "Test your buttons" row ("See every button light up") next to my new "Controls practice": two similar rows. Decide: merge or explain the difference in the help lines.
