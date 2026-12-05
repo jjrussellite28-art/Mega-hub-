@@ -42,3 +42,5 @@ Build under test: e3db467 (green).
 - Top-right "Desktop Mode" button: make it switch the app between Full screen and a small Window (so others can test in a window); the old "hide to desktop" job moves to the Windows key / Alt+Tab or a second small control. (his idea, 2026-12-05)
 - Show the build number (0.1.<run number>, newest 0.1.493 at 2b2ec69) in Settings: Developer options and an About line. Keep numbering 0.1.N as is, never reset. (his request)
 - Update: do not show the white Windows installer window on the desktop. Show the update progress inside the Mega Hub + screen instead (run the installer silently, app shows download/install progress, then restarts). (his note, 2026-12-05)
+- Poster/cover border (seen in his close-up photo): the picture has square corners but the glowing border is rounded, so they do not match. Clip the picture to the same rounded shape (inner radius = border radius minus thickness) so the border hugs it evenly. Check all tile shapes. (his note, 2026-12-05)
+- Background art: he thought an Xbox-site picture was a zoomed crop; that art is fine, no change needed.
