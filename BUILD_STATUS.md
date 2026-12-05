@@ -467,3 +467,13 @@ Report back: pass/fail per number, a photo plus exact error text for fails, whet
 - Settings > Screens: auto-detected screens, Couch/PC mode, screen per mode, Identify, Bring here, keep-or-undo (15 s), lock switch. Old duplicate rows moved here.
 - Mega Mobile: Screens tab (mode, screens, identify, bring here, keep/undo).
 - Not done: PIN (lock asks to confirm instead), Hz/refresh shown.
+
+## Built 2026-12-04, all UNTESTED on the user's PC (hand over when he says "I'm done")
+- Pad keyboard (Steam-style, full width, pad-navigated: D-pad/stick move, A type, X backspace, Y space, LB shift, RB symbols, Start Enter, B close). Opens by itself on Mega Hub + text boxes; in Windows apps A opens it only when the pointer is a text cursor.
+- Pad mouse: RT = click, LT = options bar (Double click, Click+hold, Right click, Scroll, Back, Close, Switch, Start, Desktop, Vol). Slow-mouse feel and drift fix unchanged. X no longer opens the keyboard.
+- Settings > Controller + setup step: "Stop Windows' white button box" (registry value, admin prompt, uninstaller restores it).
+- Games upscaling row (NVIDIA panel), Magpie and DLSS Swapper shelf apps, app shelf, Stremio Community tile, Guide back-out, Shell-mode hold, lock, Sunshine pick, Private browser.
+- Emulators tab (Tabs > Emulators): 36 badges + Libretro; Installed / Get it / Install it yourself; A opens or opens the official site; X downloads zip builds from official GitHub releases (12 emulators). Credits added.
+- Games: game files in added game folders (PS1/PS2/PSP/Wii/GameCube/Xbox/Wii U/Dreamcast by folder name for disc images; NES/SNES/GB/GBA/DS/N64 by ending) show as games grouped by system and open in their emulator.
+- News: optional RetroAchievements "New set" / "Coming soon" list (own API key in Settings; field names unverified against the real service).
+- Not done: system rows/headers on the Games screen, Game Mods button, button remapping, controls tutorial.
