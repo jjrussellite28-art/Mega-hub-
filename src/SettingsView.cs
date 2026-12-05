@@ -11,6 +11,25 @@ namespace MegaHubPlus;
 public class SettingsView : Grid, IKeyHandler, ITopAware
 {
     record Row(string Label, string Value, Action? Act);
+
+    // a short plain-English line shown under a row, so nobody has to guess what it does
+    static readonly Dictionary<string, string> Help = new()
+    {
+        ["Mode now"] = "Couch mode: Mega Hub + fills the whole screen and is built for the controller, like on a TV. PC mode: a normal window you use with the mouse and keyboard. Pick the one you want right now.",
+        ["Couch mode shows on"] = "Which screen Couch mode uses, normally your TV. Automatic lets Windows decide.",
+        ["PC mode shows on"] = "Which screen PC mode uses, normally your laptop or monitor. Automatic lets Windows decide.",
+        ["Identify screens"] = "Shows a big number on every screen for 3 seconds, so you can tell which screen is which in the lists above.",
+        ["Bring Mega Hub + to screen"] = "Moves Mega Hub + to the screen you pick, right now. Use it if the app opened on the wrong screen.",
+        ["Main screen (Couch mode)"] = "Windows has one main screen, where the taskbar and new windows appear. Couch mode can make your TV the main one. PC mode puts it back the way it was.",
+        ["Second screen helper"] = "Opens a small extra window on your other screen that shows what is playing, so a second screen is not left empty.",
+        ["Screen lock"] = "Stops other people (like kids) from changing your screens and modes. You make a button combo and a keyword, and they unlock it for a set time.",
+        ["Change combo"] = "Make a new button combo and keyword for the screen lock.",
+        ["Stays unlocked for"] = "How long Settings stays open after you unlock it. Then it locks itself again.",
+        ["The lock covers"] = "Screens and modes only locks just this page. All of Settings (kids mode) locks every page.",
+        ["Turn the lock off"] = "Deletes the combo and keyword. Anyone can change the screens again.",
+        ["Couch / PC picker at start"] = "Each time Mega Hub + starts, it asks Couch or PC on your TV screen first.",
+        ["App fills the screen"] = "Mega Hub + covers the whole screen with no title bar or taskbar. Windows keeps running behind it, and the Windows key still works.",
+    };
     public Action<bool>? OpenLock;   // set by MainWindow: opens the lock screen (true = make a new combo)
     public void Rebuild() => Build();
 
@@ -586,7 +605,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             {
                 if (heads.TryGetValue(i, out var head))
                 {
-                    var ht = Ui.Text(head, 14, true, "#F5C542"); ht.Margin = new Thickness(6, 18, 0, 8);
+                    var ht = Ui.Text(head, 14, true, "#4ADE80"); ht.Margin = new Thickness(6, 22, 0, 10);
                     right.Children.Add(ht);
                 }
                 grp = new StackPanel();
@@ -595,7 +614,13 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             bool f = inRight && i == ri;
             var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
             var lab = Ui.Text(row.Label, 19, true); lab.TextWrapping = TextWrapping.Wrap; lab.VerticalAlignment = VerticalAlignment.Center;
-            g.Children.Add(lab);
+            if (Help.TryGetValue(row.Label, out var help))
+            {
+                var hl = Ui.Text(help, 14, false, "#9FB6D8"); hl.TextWrapping = TextWrapping.Wrap; hl.MaxWidth = 560; hl.Margin = new Thickness(0, 4, 0, 0);
+                var stk = new StackPanel { VerticalAlignment = VerticalAlignment.Center }; stk.Children.Add(lab); stk.Children.Add(hl);
+                g.Children.Add(stk);
+            }
+            else g.Children.Add(lab);
             var val = Ui.Text(row.Value, 16, false, "#B9CDEA"); val.TextWrapping = TextWrapping.Wrap; val.MaxWidth = 420; val.VerticalAlignment = VerticalAlignment.Center;
             val.Margin = new Thickness(12, 0, 8, 0);
             Grid.SetColumn(val, 1);
@@ -608,7 +633,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
             }
             var rb = new Border
             {
-                Padding = new Thickness(22, 15), MinHeight = 58,
+                Padding = new Thickness(24, 18), MinHeight = 66,
                 Background = Ui.B(f ? "#552A4A86" : "#00000000"),
                 BorderBrush = Ui.B(f ? "#69B8FF" : "#00000000"), BorderThickness = new Thickness(2),
                 Child = g,
