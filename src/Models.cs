@@ -146,6 +146,7 @@ public class AppSettings
     public string? WeatherCity { get; set; }
     public string? NewsFeed { get; set; }
     public string? SgdbKey { get; set; }
+    public Dictionary<string, string> PadMap { get; set; } = new();   // pad button -> action while the pad is a mouse
     public string? RaKey { get; set; }   // RetroAchievements Web API key (your own, for the New and upcoming sets list in News)
     public string? IgdbId { get; set; }
     public string? IgdbSecret { get; set; }

@@ -78,6 +78,8 @@ public static class PcTools
     public static bool MouseOn { get; private set; }
     public static bool RightClick = true;
     public static Action<string>? Say;
+    public static AppSettings? Cfg;          // for the button map (Settings › Controller › Pad buttons)
+    public static Action? OpenMapPage;       // opens that page
     static DispatcherTimer? timer;
     static bool comboWas, aWas, bWas;
     static int ticks, lastX, lastY;
@@ -104,6 +106,25 @@ public static class PcTools
         if (!RightClick) return;   // inside the browser: no message
         var say = Say; if (say == null) return;
         Dispatcher.UIThread.Post(() => say(MouseOn ? "Controller mouse ON (left stick moves, right trigger = click, left trigger = options bar, hold LB = slow, hold RB = fast, right stick scrolls, X keyboard, Y closes the window). Click both sticks to turn off." : "Controller mouse OFF"));
+    }
+
+    // one pad button's job (chosen in Settings › Controller › Pad buttons)
+    static void Run(string id)
+    {
+        switch (id)
+        {
+            case "esc": Tap(0x1B); break;
+            case "enter": Tap(0x0D); break;
+            case "close": Combo(0x12, 0x73); break;
+            case "win": Tap(0x5B); break;
+            case "switch": Combo(0x12, 0x09); break;
+            case "desktop": Combo(0x5B, 0x44); break;
+            case "keyboard": Dispatcher.UIThread.Post(() => PadKeyboard.OpenKeyboard()); break;
+            case "rightclick": mouse_event(0x8, 0, 0, 0, UIntPtr.Zero); mouse_event(0x10, 0, 0, 0, UIntPtr.Zero); break;
+            case "backspace": Tap(0x08); break;
+            case "space": Tap(0x20); break;
+            case "tab": Tap(0x09); break;
+        }
     }
 
     static double Curve(short v)
@@ -178,10 +199,11 @@ public static class PcTools
                 void Edge(ushort mask, ref bool was, Action act) { bool on = (b & mask) != 0; if (on && !was) act(); was = on; }
                 // A only does something on a search box / address bar (the pointer is a text cursor): it clicks it and opens the keyboard
                 Edge(0x1000, ref pA, () => { if (OverTextBox()) { mouse_event(0x2, 0, 0, 0, UIntPtr.Zero); mouse_event(0x4, 0, 0, 0, UIntPtr.Zero); Dispatcher.UIThread.Post(() => PadKeyboard.OpenKeyboard()); } });
-                Edge(0x2000, ref pB, () => Tap(0x1B));                       // B = back out (Esc)
-                Edge(0x8000, ref yWas, () => Combo(0x12, 0x73));             // Y = close the window in front (Alt+F4)
-                Edge(0x0010, ref pS, () => Tap(0x5B));                       // Menu = Windows key
-                Edge(0x0020, ref pV, () => Combo(0x12, 0x09));               // View = switch window (Alt+Tab)
+                Edge(0x2000, ref pB, () => Run(PadActions.Get(Cfg, "B")));
+                Edge(0x4000, ref pX, () => Run(PadActions.Get(Cfg, "X")));
+                Edge(0x8000, ref yWas, () => Run(PadActions.Get(Cfg, "Y")));
+                Edge(0x0010, ref pS, () => Run(PadActions.Get(Cfg, "Menu")));
+                Edge(0x0020, ref pV, () => Run(PadActions.Get(Cfg, "View")));
             }
             else { pA = pB = pX = yWas = pU = pD = pL = pR = pS = pV = (b & 0xF03F) != 0; }
             if (++ticks % 3 == 0)

@@ -446,6 +446,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 break;
             default:
                 r.Add(new("Controller mouse", PcTools.MouseOn ? "On (click both sticks to turn off)" : "Off (click both sticks to turn on)", () => { PcTools.ToggleMouse(); Build(); }));
+                r.Add(new("Pad buttons", "Choose what B, X, Y, Menu and View do while the pad is a mouse", () => PcTools.OpenMapPage?.Invoke()));
                 r.Add(new("Windows Security quick scan", "", () => { status.Text = PcTools.QuickScan(); Build(); }));
                 r.Add(Pick("Keep the controller working (take focus back if it falls to the desktop)", new[] { "On", "Off" }, s.KeepFocus ? 0 : 1, i => { s.KeepFocus = i == 0; s.Save(); }));
                 r.Add(Pick("Shell mode: lock Windows key and Alt+Tab", new[] { "On", "Off" }, s.LockKeys ? 0 : 1, i => { s.LockKeys = i == 0; KeyLock.Enabled = s.LockKeys; s.Save(); }));
