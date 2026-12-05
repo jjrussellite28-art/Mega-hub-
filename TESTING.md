@@ -39,3 +39,4 @@ Build under test: e3db467 (green).
 - Settings: go through every page one by one with plain explanations (Screens done)
 - Memory 655 MB: look at trimming (web engine only when needed, picture cache limit)
 - Native Steam + RetroAchievements achievement search (he does not want the Exophase embed long term)
+- Top-right "Desktop Mode" button: make it switch the app between Full screen and a small Window (so others can test in a window); the old "hide to desktop" job moves to the Windows key / Alt+Tab or a second small control. (his idea, 2026-12-05)
