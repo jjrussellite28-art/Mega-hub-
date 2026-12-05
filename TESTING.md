@@ -219,3 +219,6 @@ Plain removal steps (draft for README/posts):
 3. Optional: delete the Pictures > Mega Hub + folder and Programs > Emulators if you don't want them.
 
 Wording rule: do NOT promise "it can never break your PC". Say: beta, free, as-is, GPL-3.0 includes no warranty; only changes what you switch on; here is how to undo each. Claude is not a lawyer; user may want to read the GPL warranty section (GPL-3.0 sections 15-16).
+
+## Note 05:45 - mode button (NOTES ONLY, not built)
+The black "Desktop mode" bar should be pressable and switch the app between modes. Names must say it is the APP, not the shell: "App desktop mode" (full screen) and "App window mode" (a normal window). Shell mode stays separate (Windows start-up). Open: what is the third one? Picture first before building.
