@@ -32,7 +32,7 @@ public class MainWindow : Window
         base.Content = root;
         shield.PointerMoved += (_, e) => { var p = e.GetPosition(this); if (shieldFrom == null) { shieldFrom = p; return; } if (Math.Abs(p.X - shieldFrom.Value.X) + Math.Abs(p.Y - shieldFrom.Value.Y) > 6) shield.IsVisible = false; };
         shield.PointerPressed += (_, _) => shield.IsVisible = false;
-        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) { Cursor = new Cursor(StandardCursorType.None); HidePointer(); } Sfx.ForKey(k); hints.Flash(k); if (GameRowStyle.HeaderKey(k, Content)) return; if (k == Key.S && (Content is ConsoleRowLook || Content is GameRowLook || Content is LibraryLook || Content is PosterLook)) { ShowOptions(); return; } if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
+        pad = new Gamepad(k => { if (IsActive) { if (!PcTools.MouseOn) { Cursor = new Cursor(StandardCursorType.None); HidePointer(); } Sfx.ForKey(k); hints.Flash(k); if (powerMenu != null) { powerMenu.OnKey(k); return; } if (updPrompt != null) { updPrompt.OnKey(k); return; } if (GameRowStyle.HeaderKey(k, Content)) return; if (k == Key.S && (Content is ConsoleRowLook || Content is GameRowLook || Content is LibraryLook || Content is PosterLook)) { ShowOptions(); return; } if (Content is IKeyHandler h) h.OnKey(k); } }, () => Environment.Exit(0));
         hints = new HintBar(() => pad.Connected, () => pad.Kind, k => { hints!.Flash(k); if (Content is IKeyHandler h) h.OnKey(k); }, () => PadIcons.Resolve(st.PadIcons, pad.Connected, pad.Preset));
         Opened += (_, _) =>
         {
@@ -41,6 +41,12 @@ public class MainWindow : Window
             var ok = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
             ok.Tick += (_, _) => { ok.Stop(); Startup.MarkOk(); };
             ok.Start();
+            if (!Startup.Smoke)
+            {
+                var chk = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+                chk.Tick += async (_, _) => { chk.Stop(); var info = await Updater.CheckAsync(st); if (info != null) ShowUpdatePrompt(info); };
+                chk.Start();
+            }
             if (Startup.Smoke)
             {
                 var done = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
@@ -64,7 +70,9 @@ public class MainWindow : Window
         Overlay.GoHome = () => { BringFront(); ShowFrontPage(); };
         Overlay.OpenSettings = () => { BringFront(); ShowSettings(); };
         Overlay.OpenWifi = () => { BringFront(); ShowWifi(); };
+        Overlay.OpenPower = () => { BringFront(); ShowPower(); };
         GameRowStyle.OpenWifi = ShowWifi;
+        GameRowStyle.OpenPower = ShowPower;
         // when a game that Mega Hub + started closes, come back to the front on the home screen
         {
             Game? watched = null; bool seen = false, busy = false; int missing = 0;
@@ -138,9 +146,22 @@ public class MainWindow : Window
         try { MainScreen.Restore(st); } catch { }   // PC mode: screens back as they were
         ShellControl.SkipRestore = true;
         ShellControl.StartExplorer();
+        if (st.PcController) { PcHelper(); return; }
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
         t.Tick += (_, _) => Environment.Exit(0);
         t.Start();
+    }
+
+    // PC mode with the Controller switch on: no window and no pictures stay loaded. Only the small pad mouse and keyboard watcher runs.
+    // Clicking both sticks turns the mouse off, and then Mega Hub + closes completely (no memory used).
+    void PcHelper()
+    {
+        Content = null; ShowInTaskbar = false; Topmost = false; Hide();
+        if (!PcTools.MouseOn) PcTools.ToggleMouse();
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        t.Tick += (_, _) => { if (!PcTools.MouseOn && !PadKeyboard.Active) Environment.Exit(0); };
+        t.Start();
+        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
     }
 
     // opened from a running game with View + Menu held on the pad
@@ -231,6 +252,29 @@ public class MainWindow : Window
         else { WindowState = (st.ShellMode || st.FillScreen) ? WindowState.FullScreen : WindowState.Normal; Topmost = st.ShellMode; Activate(); }
     }
 
+    PowerMenu? powerMenu;
+    void ShowPower()
+    {
+        if (powerMenu != null) return;
+        powerMenu = new PowerMenu(() => { if (powerMenu != null) { root.Children.Remove(powerMenu); powerMenu = null; } });
+        root.Children.Add(powerMenu);
+    }
+
+    UpdatePrompt? updPrompt;
+    void ShowUpdatePrompt(Updater.Info info)
+    {
+        if (updPrompt != null) return;
+        void Close() { if (updPrompt != null) { root.Children.Remove(updPrompt); updPrompt = null; } }
+        updPrompt = new UpdatePrompt(info,
+            () => System.Threading.Tasks.Task.Run(async () =>
+            {
+                try { await Updater.InstallAsync(m => Dispatcher.UIThread.Post(() => updPrompt?.Say(m))); }
+                catch (Exception ex) { Dispatcher.UIThread.Post(() => updPrompt?.Fail("Update failed: " + ex.Message + " (nothing was changed)")); }
+            }),
+            () => { st.SkippedUpdate = info.Version; st.Save(); Close(); });
+        root.Children.Add(updPrompt);
+    }
+
     // current screen sits under the hint bar
     new object? Content
     {
@@ -239,6 +283,8 @@ public class MainWindow : Window
         {
             root.Children.Clear();
             if (value is Control c) { root.Children.Add(c); root.Children.Add(hints); root.Children.Add(chip); root.Children.Add(shield); }
+            if (updPrompt != null) root.Children.Add(updPrompt);
+            if (powerMenu != null) root.Children.Add(powerMenu);
         }
     }
 
@@ -611,6 +657,8 @@ public class MainWindow : Window
         else if (e.Key == Key.F7) { if (Content is NoticesView) { } else Notices.OpenPage?.Invoke(); e.Handled = true; }   // pad View button / F7 = Notifications
         else if (e.Key == Key.F11)
             WindowState = WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
+        else if (powerMenu != null) { powerMenu.OnKey(e.Key); e.Handled = true; }
+        else if (updPrompt != null) { updPrompt.OnKey(e.Key); e.Handled = true; }
         else if (GameRowStyle.HeaderKey(e.Key, Content)) e.Handled = true;
         else if (Content is IKeyHandler h)
             h.OnKey(e.Key);

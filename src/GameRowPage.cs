@@ -42,8 +42,11 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         // the sharp 16:9 picture from the game database is preferred when we have it
         wallPath = GameRowStyle.WallPath(g);
         var bmp = GameLibrary.LoadBitmap(wallPath);
+        // no wide picture: show the whole cover, and fill the rest of the screen with a border (same automatic look as a wide picture that is not the screen's shape)
+        bool coverOnly = false;
+        if (bmp == null && GameLibrary.LoadBitmap(g.CoverPath) is { } coverBmp) { bmp = coverBmp; coverOnly = true; }
         // wide pictures fill the screen by default, so they are not shown as a squashed strip; a saved choice wins
-        fit = s.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : (bmp != null && bmp.PixelSize.Height > 0 && (double)bmp.PixelSize.Width / bmp.PixelSize.Height >= 1.4 ? 1 : 0);
+        fit = s.GameFit.TryGetValue(GameRowStyle.Key(g), out var f) ? f : (bmp != null && bmp.PixelSize.Height > 0 && (double)bmp.PixelSize.Width / bmp.PixelSize.Height >= 1.4 || coverOnly ? 1 : 0);
         Background = Ui.B("#07111E");
         Children.Add(GameRowStyle.Atmosphere(ambient));
 
@@ -52,12 +55,6 @@ public class GameRowPage : Grid, IKeyHandler, ITopAware
         wall.Show(bmp, fit, 760, true);
         Opacity = 1;
         SizeChanged += (_, _) => wall.Show(bmp, fit, Bounds.Height, true);
-        if (bmp == null && GameLibrary.LoadBitmap(g.CoverPath) is { } cv)
-        {
-            // no wide picture: the cover sits on the right, whole
-            var im = new Image { Source = cv, Stretch = Stretch.Uniform, MaxHeight = 520, Margin = new Thickness(0, 0, 90, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.95 };
-            Children.Add(im);
-        }
         Children.Add(GameRowStyle.Scrims(true));
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), Margin = new Thickness(64, 26, 64, 70) };

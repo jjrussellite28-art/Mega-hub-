@@ -1,0 +1,6 @@
+- Update screen: when a new version is out, a dimmed card asks if you want it
+- Power button on every screen: Sleep, Restart, Shut down, Lock
+- Optional controller mouse in PC mode (off by default)
+- Calmer setup screens and a button test laid out like a real controller
+- Posters fill their tiles, with a glow on the selected one
+- Controller reaches the App Desktop / Window mode button at the top

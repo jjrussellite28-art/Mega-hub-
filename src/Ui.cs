@@ -73,12 +73,12 @@ public static class Ui
             CornerRadius = new CornerRadius(12),
             Background = art ?? Grad(g.C1, g.C2),
             ClipToBounds = true,
-            BorderBrush = B(selected ? glow : "#00000000"),
-            BorderThickness = new Thickness(3),
+            BorderBrush = B(selected && art == null ? glow : "#00000000"),
+            BorderThickness = new Thickness(art == null ? 3 : 0),   // a poster has no frame: the glow shows which one is picked
             Margin = new Thickness(6),
             VerticalAlignment = VerticalAlignment.Top,
         };
-        if (selected) tile.BoxShadow = BoxShadows.Parse("0 0 28 4 " + glow);
+        if (selected) tile.BoxShadow = BoxShadows.Parse("0 0 30 6 " + glow);
         if (art == null)
         {
             var label = Text(g.Title, 14, true);

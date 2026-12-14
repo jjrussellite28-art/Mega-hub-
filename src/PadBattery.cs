@@ -129,7 +129,8 @@ public static class PadBattery
         {
             try
             {
-                var sc = (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.Screens?.Primary;
+                var mw = (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+                var sc = (mw != null ? mw.Screens?.ScreenFromWindow(mw) : null) ?? mw?.Screens?.Primary;   // the screen Mega Hub + is on (the TV), not always the main one
                 var wa = sc?.WorkingArea ?? new PixelRect(0, 0, 1920, 1080);
                 double sf = sc?.Scaling ?? 1;
                 var card = new Border
@@ -143,7 +144,7 @@ public static class PadBattery
                     ShowInTaskbar = false, Topmost = true, CanResize = false, ShowActivated = false, Focusable = false,
                     WindowStartupLocation = WindowStartupLocation.Manual, Width = 460, Height = 110, Content = card,
                 };
-                w.Position = new PixelPoint(wa.X + wa.Width - (int)(480 * sf), wa.Y + (int)(20 * sf));
+                w.Position = new PixelPoint(wa.X + wa.Width - (int)((460 + 24) * sf), wa.Y + (int)(20 * sf));   // the whole card (460 wide) plus a margin stays inside that screen
                 w.Show();
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
                 t.Tick += (_, _) => { t.Stop(); try { w.Close(); } catch { } };

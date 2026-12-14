@@ -238,6 +238,7 @@ internal static class GameRowStyle
     public static bool HeaderActive => headerFocus >= 0;
     public static void LeaveHeader() { if (headerFocus >= 0) { headerFocus = -1; PaintHeader(); } }   // the controller is on the banner
     public static Action? OpenWifi;
+    public static Action? OpenPower;   // the Power button in the top bar
     public static Action? OpenTabs;
     public static Action? GoHome;
     public static Action? ToggleAppMode;          // pressing the mode pill: App desktop mode <-> App window mode
@@ -296,7 +297,19 @@ internal static class GameRowStyle
     }
 
     // The top banner: logo (Home), name, green plus (Tabs), then mode pill and whatever the screen puts on the right.
-    public static Control Header(bool coupled, Control? right, Action? logo = null)
+    public static Border PowerButton()
+    {
+        var b = new Border
+        {
+            Width = 42, Height = 42, CornerRadius = new CornerRadius(21), Background = Ui.B("#E8101C30"), BorderBrush = Ui.B("#558BC4FF"), BorderThickness = new Thickness(1),
+            Child = new TextBlock { Text = "\uE7E8", FontFamily = new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons"), FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.White },
+            Cursor = new Cursor(StandardCursorType.Hand),
+        };
+        b.PointerPressed += (_, e) => { OpenPower?.Invoke(); e.Handled = true; };
+        return b;
+    }
+
+    public static Control Header(bool coupled, Control? right, Action? logo = null, bool addPower = true)
     {
         headerFocus = -1; extras.Clear(); ShowHeaderNow = null;
         var bar = new Border
@@ -331,14 +344,13 @@ internal static class GameRowStyle
         if (!coupled && ToggleAppMode != null)
         {
             modePill.Cursor = new Cursor(StandardCursorType.Hand);
-            modePill.PointerPressed += (_, e) =>
-            {
-                ToggleAppMode(); e.Handled = true;
-                if (modePill.Child is TextBlock tb) tb.Text = (AppFull?.Invoke() ?? true) ? "App Desktop Mode" : "App Window Mode";
-            };
+            Action flip = () => { ToggleAppMode!(); if (modePill.Child is TextBlock tb) tb.Text = (AppFull?.Invoke() ?? true) ? "App Desktop Mode" : "App Window Mode"; };
+            modePill.PointerPressed += (_, e) => { flip(); e.Handled = true; };
+            AddHeaderItem(modePill, flip);   // the controller reaches it too: Up to the banner, Right to the pill, A
         }
         r.Children.Add(modePill);
         if (right != null) r.Children.Add(right);
+        if (addPower) { var pw = PowerButton(); r.Children.Add(pw); AddHeaderItem(pw, () => OpenPower?.Invoke()); }   // every screen's top bar has the Power button
         Grid.SetColumn(r, 1);
         g.Children.Add(r);
         bar.Child = g;

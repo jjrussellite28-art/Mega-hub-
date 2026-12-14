@@ -27,7 +27,7 @@ public class SetupView : Grid, IKeyHandler
         this.openAddons = openAddons;
         this.s = s; this.applyMode = applyMode; this.done = done; this.hints = hints;
         wantShell = s.ShellMode;
-        Background = Ui.Grad("#0A1430", "#0B2F70");
+        Background = Ui.Grad("#0A1220", "#0E1A33");   // calm dark blue like the rest of the app
 
         steps.Add(new("Welcome!", "Your PC as a console. A few questions, then you're ready.", "Settings › Startup & Modes",
             new() { new("English", "Interface in English", Array.Empty<string>(), null, true, "") },
@@ -43,11 +43,11 @@ public class SetupView : Grid, IKeyHandler
             shapes.Select(x => new Card(x.name, x.sub, Array.Empty<string>(), null, s.Shape == x.v, "")).ToList(),
             i => { s.Shape = shapes[i].v; }, true));
 
-        steps.Add(new("How should Mega Hub + run?", "You can switch any time.", "Settings › Startup & Modes",
+        steps.Add(new("What should happen when this PC starts?", "You can change this any time in Settings.", "Settings › Startup & Modes",
             new()
             {
-                new("App", "Alongside Windows", new[] { "Starts like any other app", "Windows stays as it is", "Steam & co. stay untouched" }, null, !s.ShellMode, ""),
-                new("Shell", "As a console", new[] { "Replaces the desktop, starts at sign-in", "Back to Windows any time (Ctrl+Alt+Q)" }, "Takes effect the next time you sign in.", s.ShellMode, ""),
+                new("Normal Windows", "I open Mega Hub + myself", new[] { "Windows starts as it always does", "Steam & co. stay untouched" }, null, !s.ShellMode, ""),
+                new("Ask me", "Mega Hub mode or PC mode", new[] { "Mega Hub + opens after you sign in", "You choose Mega Hub mode or PC mode each time", "Back to Windows any time (Ctrl+Alt+Q)" }, "Takes effect the next time you sign in.", s.ShellMode, ""),
             },
             i => { wantShell = i == 1; }));
 
@@ -105,8 +105,8 @@ public class SetupView : Grid, IKeyHandler
         for (int i = 0; i < steps.Count; i++)
             dots.Children.Add(new Border
             {
-                Width = i == step ? 34 : 10, Height = 10, CornerRadius = new CornerRadius(5), Margin = new Thickness(4, 0),
-                Background = Ui.B(i == step ? "#46D2FF" : i < step ? "#2E9CCB" : "#55FFFFFF"),
+                Width = i == step ? 34 : 10, Height = 8, CornerRadius = new CornerRadius(4), Margin = new Thickness(4, 0),
+                Background = Ui.B(i == step ? "#79BDFF" : i < step ? "#3F6FA8" : "#2B3A52"),
             });
         col.Children.Add(dots);
 
@@ -116,24 +116,28 @@ public class SetupView : Grid, IKeyHandler
             brand.HorizontalAlignment = HorizontalAlignment.Center;
             col.Children.Add(brand);
         }
-        var title = Ui.Text(st.Title, step == 0 ? 30 : 38, true);
+        var title = Ui.Text(st.Title, step == 0 ? 28 : 34, true);
         title.HorizontalAlignment = HorizontalAlignment.Center;
         title.Margin = new Thickness(0, 6, 0, 4);
         col.Children.Add(title);
-        var line = Ui.Text(st.Line, 21, false, "#DDFFFFFF");
+        var line = Ui.Text(st.Line, 19, false, "#9FB6DA");
         line.HorizontalAlignment = HorizontalAlignment.Center;
-        line.Margin = new Thickness(0, 0, 0, 34);
+        line.Margin = new Thickness(0, 0, 0, 30);
         col.Children.Add(line);
 
         var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 1240 };
         for (int i = 0; i < st.Cards.Count; i++) row.Children.Add(MakeCard(st, i));
         col.Children.Add(row);
 
-        var later = Ui.Text("Change it later: " + st.Later, 17, false, "#CCFFFFFF");
+        var later = Ui.Text("Change it later: " + st.Later, 16, false, "#8FA3BD");
         later.HorizontalAlignment = HorizontalAlignment.Center;
         later.Margin = new Thickness(0, 34, 0, 0);
         col.Children.Add(later);
         Children.Add(new ScrollViewer { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = col });
+
+        var tag = Ui.Text("Mega Hub setup   ·   Step " + (step + 1) + " of " + steps.Count, 16, false, "#8FA3BD");
+        tag.HorizontalAlignment = HorizontalAlignment.Left; tag.VerticalAlignment = VerticalAlignment.Top; tag.Margin = new Thickness(40, 34, 0, 0);
+        Children.Add(tag);
 
         var clock = Ui.Clock(); clock.FontSize = 22;
         clock.HorizontalAlignment = HorizontalAlignment.Right; clock.VerticalAlignment = VerticalAlignment.Top;
@@ -154,7 +158,7 @@ public class SetupView : Grid, IKeyHandler
         top.Children.Add(new TextBlock { Text = c.Icon, FontFamily = new FontFamily(Icons), FontSize = 26, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Left });
         if (c.Current)
         {
-            var badge = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 2), Child = Ui.Text("Current", 14, true, "#0B2F70") };
+            var badge = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 2), Child = Ui.Text("Current", 14, true, "#0A1220") };
             Grid.SetColumn(badge, 1);
             top.Children.Add(badge);
         }
@@ -177,17 +181,17 @@ public class SetupView : Grid, IKeyHandler
         name.Margin = new Thickness(0, 14, 0, 2);
         name.TextWrapping = TextWrapping.Wrap;
         inner.Children.Add(name);
-        inner.Children.Add(Ui.Text(st.Small ? c.Sub : c.Sub.ToUpperInvariant(), 16, true, on ? "#FFFFFF" : "#46D2FF"));
+        inner.Children.Add(Ui.Text(st.Small ? c.Sub : c.Sub, 16, false, on ? "#FFFFFF" : "#9FB6DA"));
         foreach (var b in c.Bullets)
         {
-            var bl = Ui.Text("•  " + b, 18, false, "#EEFFFFFF");
+            var bl = Ui.Text("•  " + b, 17, false, "#CFD8E6");
             bl.TextWrapping = TextWrapping.Wrap;
             bl.Margin = new Thickness(0, 8, 0, 0);
             inner.Children.Add(bl);
         }
         if (c.Note != null)
         {
-            var n = Ui.Text(c.Note, 16, false, "#CCFFFFFF");
+            var n = Ui.Text(c.Note, 15, false, "#9FB6DA");
             n.TextWrapping = TextWrapping.Wrap;
             n.Margin = new Thickness(0, 14, 0, 0);
             inner.Children.Add(n);
@@ -195,13 +199,13 @@ public class SetupView : Grid, IKeyHandler
         var card = new Border
         {
             Width = w, MinHeight = st.Small ? 200 : 230, Margin = new Thickness(10), Padding = new Thickness(22, 18),
-            CornerRadius = new CornerRadius(20),
-            Background = Ui.B(on ? "#2A9AD0" : "#30294A7A"),
-            BorderBrush = Ui.B(on ? "#7FE3FF" : "#554A7FB8"),
-            BorderThickness = new Thickness(on ? 3 : 1),
+            CornerRadius = new CornerRadius(14),
+            Background = Ui.B(on ? "#13203A" : "#101A2D"),
+            BorderBrush = Ui.B(on ? "#79BDFF" : "#2B3A52"),
+            BorderThickness = new Thickness(on ? 2 : 1),
             Child = inner,
         };
-        if (on) card.BoxShadow = BoxShadows.Parse("0 0 30 4 #8846D2FF");
+        if (on) card.BoxShadow = BoxShadows.Parse("0 0 24 3 #6679BDFF");
         card.PointerPressed += (_, _) => { sel = i; Choose(); };
         return card;
     }

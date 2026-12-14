@@ -37,6 +37,7 @@ public class AppSettings
     // false = App mode (normal window). true = Shell mode (full screen, always on top). Switch any time.
     public bool ShellMode { get; set; }
     public bool AskModeAtStart { get; set; }
+    public bool PcController { get; set; }                // Shell mode, PC mode: keep the pad as a mouse and keyboard on the Windows desktop (off by default)
     public bool FillScreen { get; set; } = true;          // app mode: full screen, no title bar or taskbar on top (Windows keeps running behind)
     public bool PickerAtStart { get; set; } = true;       // at every start: the Couch / PC picker, shown on the TV screen
     public bool SetupDone { get; set; }
@@ -81,6 +82,7 @@ public class AppSettings
     public string? SteamKey { get; set; }
     public string? SteamId64 { get; set; }
     public bool DevMode { get; set; } = false;
+    public string? SkippedUpdate { get; set; }            // the version you chose "Keep this version" for: the update screen stays quiet about it
     public string? PpUser { get; set; }
     public string? PpToken { get; set; }
     public string? PpRefresh { get; set; }

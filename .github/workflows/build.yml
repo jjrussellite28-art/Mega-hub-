@@ -109,6 +109,11 @@ jobs:
         run: |
           ls -la installer-out || true
           set +e
+          # make the Beta release once if it does not exist
+          gh release view Beta --repo "${{ github.repository }}" > /dev/null 2>&1 || gh release create Beta --repo "${{ github.repository }}" --title "Beta" --notes "Latest build. Installer: MegaHubPlus-Setup.exe" || true
+          # the release text carries the version and the main new things; the app reads it to show its update screen
+          { echo "Version 0.1.${{ github.run_number }}"; echo; echo "What's new"; cat docs/WHATS-NEW.md; } > release-notes.md
+          gh release edit Beta --repo "${{ github.repository }}" --notes-file release-notes.md || true
           for i in 1 2 3; do
             out=$(gh release upload Beta installer-out/MegaHubPlus-Setup.exe --clobber --repo "${{ github.repository }}" 2>&1)
             code=$?

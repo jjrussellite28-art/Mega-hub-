@@ -32,7 +32,7 @@ public static class Overlay
     static IntPtr targetWnd;
     static bool minimized;
     public static bool Freeze = true;          // pause the game while the bar is open
-    public static Action? GoHome, OpenSettings, OpenWifi; // set by the main window
+    public static Action? GoHome, OpenSettings, OpenWifi, OpenPower; // set by the main window
     static OverlayWindow? win;
     static int targetPid;
     static bool suspended;
@@ -74,6 +74,7 @@ public static class Overlay
             var mon = MonitorFromWindow(fg, 2);
             if (mon == IntPtr.Zero || !GetMonitorInfo(mon, ref mi)) { mi.Monitor = new RECT { L = 0, T = 0, R = 1920, B = 1080 }; }
             double scale = Math.Max(1, GetDpiForSystem() / 96.0);
+            try { var scr = (Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow?.Screens?.All.FirstOrDefault(x => x.Bounds.X == mi.Monitor.L && x.Bounds.Y == mi.Monitor.T); if (scr != null && scr.Scaling > 0) scale = scr.Scaling; } catch { }   // that screen's own scale, so the bar fits it (it was cut off on a TV with a different scale)
             win = new OverlayWindow(new PixelPoint(mi.Monitor.L, mi.Monitor.T), (mi.Monitor.R - mi.Monitor.L) / scale, (mi.Monitor.B - mi.Monitor.T) / scale, targetPid != 0);
             Gamepad.Intercept = k => win?.OnKey(k) ?? false;
             win.Show(); win.Activate();
@@ -130,6 +131,7 @@ public static class Overlay
     internal static void Resume() => Close();
     internal static void Home() { Close(false); GoHome?.Invoke(); }
     internal static void Settings() { Close(false); OpenSettings?.Invoke(); }
+    internal static void Power() { Close(false); OpenPower?.Invoke(); }
     internal static void WiFi() { Close(false); if (OpenWifi != null) OpenWifi(); else try { Process.Start(new ProcessStartInfo("ms-settings:network-wifi") { UseShellExecute = true }); } catch { } }
     internal static void Switch()
     {
@@ -191,7 +193,7 @@ class OverlayWindow : Window
         });
         if (!hasGame) items.Remove(closeGame);
 
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         bar.Children.Add(new Border { Width = 46, Height = 46, Margin = new Thickness(0, 0, 8, 0), Child = GameRowStyle.Mark() });
         foreach (var it in items)
         {

@@ -30,6 +30,8 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         ["Controller mouse"] = "Turns your controller into a mouse for Windows and other apps. Click both sticks to turn it on or off.",
         ["Pad buttons"] = "Choose what B, X, Y, Menu and View do while the controller is a mouse (for example Back, Close, Switch window).",
         ["Controls practice"] = "A short practice run: press each button and watch it turn green. Hold B for 1 second to leave.",
+        ["Get newest and restart"] = "Developer only. Gets the newest changes from GitHub, rebuilds the app on this laptop and reopens it. Takes about a minute. Needs the quick-build folder on this laptop.",
+        ["Restart app"] = "Developer only. Closes Mega Hub + and opens it again, the same version. Use it to reset the app without touching any file.",
         ["Send feedback"] = "Opens our community page in your browser. Tell us what works, what does not and what you want next.",
         ["About this beta"] = "A short note: this app is early and unfinished, free to use, and we want your opinion.",
         ["App desktop mode / App window mode"] = "Mega Hub + covers the whole screen with no title bar or taskbar. Windows keeps running behind it, and the Windows key still works.",
@@ -460,6 +462,8 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
                 if (s.DevMode) r.Add(new("Installed on", BuildInfo.Installed, null));
                 if (s.DevMode) r.Add(new("Web engine (browser)", BuildInfo.WebEngine(), null));
                 r.Add(new("Update Mega Hub +", "", DoUpdate));
+                if (s.DevMode && DevLoop.Available) r.Add(new("Get newest and restart", "Gets my newest changes, rebuilds and reopens (about a minute)", () => { var e = DevLoop.GetNewest(); if (e != null) status.Text = e; }));
+                if (s.DevMode) r.Add(new("Restart app", "Closes and reopens Mega Hub +", () => { var e = DevLoop.Restart(); if (e != null) status.Text = e; }));
                 if (s.DevMode) r.Add(new("Memory in use", "Mega Hub +: " + GpuInfo.MemoryMb().ToString("0") + " MB  ·  video player: " + GpuInfo.PlayerMb().ToString("0") + " MB. Press A to refresh.", Build));
                 r.Add(new("Report a problem", "Saves a log file on your Desktop to send", () => { try { var f = AppLog.SaveReport(s); status.Text = "Saved: " + f + ". Send that file to report the problem."; } catch (Exception ex) { status.Text = "Could not save the log: " + ex.Message; } Build(); }));
                 r.Add(new("Send feedback", "Opens the Mega Hub + community page on GitHub", () => { try { Process.Start(new ProcessStartInfo("https://github.com/jjrussellite28-art/Mega-hub-/discussions") { UseShellExecute = true }); status.Text = "Opened the community page in your browser."; } catch { status.Text = "Could not open the browser."; } Build(); }));
@@ -899,7 +903,7 @@ public class SettingsView : Grid, IKeyHandler, ITopAware
         Build();
     }
 
-    static void VerifyInstaller(string file, long size, string? digest)
+    internal static void VerifyInstaller(string file, long size, string? digest)
     {
         var fi = new FileInfo(file);
         if (fi.Length < 5_000_000 || (size > 0 && fi.Length != size)) throw new Exception("the download is incomplete");

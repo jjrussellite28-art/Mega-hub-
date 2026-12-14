@@ -111,7 +111,7 @@ public sealed class PosterLook : LookBase
 
         // big cover with a glowing outline
         var cover = PlusParts.Art(g, g.CoverPath ?? GameRowStyle.WallPath(g), 20);
-        cover.Width = 330; cover.Height = 495; cover.BorderThickness = new Thickness(3); cover.BorderBrush = Ui.B("#69B8FF");
+        cover.Width = 330; cover.Height = 495; cover.BorderThickness = new Thickness(0); cover.BoxShadow = BoxShadows.Parse("0 0 30 4 #6669B8FF");
         cover.BoxShadow = BoxShadows.Parse("0 0 30 4 #884DC8FF");
         var vb = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = new Border { Padding = new Thickness(14), Child = cover }, HorizontalAlignment = HorizontalAlignment.Left };
         body.Children.Add(vb);

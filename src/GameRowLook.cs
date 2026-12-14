@@ -106,12 +106,12 @@ public class GameRowLook : LookBase, ITopAware
 
         // header: brand, mode, clock, settings
         var clock = Ui.Clock(); clock.FontSize = 20;
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 18 };
         right.Children.Add(clock);
         var gear = new Border
         {
-            Padding = new Thickness(9), CornerRadius = new CornerRadius(8), Background = Ui.B("#E8101C30"), BorderBrush = Ui.B("#558BC4FF"), BorderThickness = new Thickness(1),
-            Child = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons"), FontSize = 18, Foreground = Brushes.White },
+            Width = 42, Height = 42, CornerRadius = new CornerRadius(21), Background = Ui.B("#E8101C30"), BorderBrush = Ui.B("#558BC4FF"), BorderThickness = new Thickness(1),
+            Child = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons"), FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.White },
             Cursor = new Cursor(StandardCursorType.Hand),
         };
         gear.PointerPressed += (_, e) => { OpenSettings?.Invoke(); e.Handled = true; };
@@ -121,8 +121,8 @@ public class GameRowLook : LookBase, ITopAware
             bool online = !wifi || System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable();
             var ic = new Border
             {
-                Padding = new Thickness(9), CornerRadius = new CornerRadius(8), Background = Ui.B("#E8101C30"), BorderBrush = Ui.B("#558BC4FF"), BorderThickness = new Thickness(1),
-                Child = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons"), FontSize = 18, Foreground = Ui.B(online ? "#FFFFFF" : "#66FFFFFF") },
+                Width = 42, Height = 42, CornerRadius = new CornerRadius(21), Background = Ui.B("#E8101C30"), BorderBrush = Ui.B("#558BC4FF"), BorderThickness = new Thickness(1),
+                Child = new TextBlock { Text = glyph, FontFamily = new FontFamily("Segoe MDL2 Assets, Segoe Fluent Icons"), FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = Ui.B(online ? "#FFFFFF" : "#66FFFFFF") },
                 Cursor = new Cursor(StandardCursorType.Hand),
             };
             var u = uri;
@@ -138,9 +138,12 @@ public class GameRowLook : LookBase, ITopAware
         var tabsBtn = GameRowStyle.Pill("Tabs  \u25BE  (LB)");
         tabsBtn.Cursor = new Cursor(StandardCursorType.Hand);
         tabsBtn.PointerPressed += (_, e) => { ShowTabs?.Invoke(); e.Handled = true; };
+        var power = GameRowStyle.PowerButton();
+        right.Children.Add(power);
         right.Children.Add(gear);
-        var header = GameRowStyle.Header(s.ShellMode, right);
+        var header = GameRowStyle.Header(s.ShellMode, right, null, false);
         foreach (var (hb, ha) in headerItems) GameRowStyle.AddHeaderItem(hb, ha);
+        GameRowStyle.AddHeaderItem(power, () => GameRowStyle.OpenPower?.Invoke());
         GameRowStyle.AddHeaderItem(gear, () => OpenSettings?.Invoke());
         page.Children.Add(header);
         // the blue banner stays hidden (full screen look) until LB is pressed; it hides again after 10 seconds
@@ -222,7 +225,7 @@ public class GameRowLook : LookBase, ITopAware
         for (int i = 0; i < Games.Length; i++)
         {
             int idx = i; var g = Games[i];
-            var art = GameLibrary.ArtBrush(g.CoverPath, Stretch.Uniform);
+            var art = GameLibrary.ArtBrush(g.CoverPath, Stretch.UniformToFill);   // the poster fills its whole tile: no bars, no frame
             var inner = new Grid();
             if (art == null)
             {
@@ -239,12 +242,12 @@ public class GameRowLook : LookBase, ITopAware
             }
             var card = new Border
             {
-                Background = art ?? Ui.B("#152A43"), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2),
+                Background = art ?? Ui.B("#152A43"), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(art == null ? 2 : 0),
                 BorderBrush = Ui.B("#55A1BBDF"), Opacity = 0.82, ClipToBounds = true, Transitions = new Avalonia.Animation.Transitions { new Avalonia.Animation.DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(500) } }, Child = inner, Cursor = new Cursor(StandardCursorType.Hand),
             };
             if (art is ImageBrush ib) { ib.AlignmentY = AlignmentY.Center; }
             card.Background = art != null ? new SolidColorBrush(Color.Parse("#152A43")) : Ui.B("#152A43");
-            if (art != null) inner.Background = art;
+            if (art != null) { if (art is ImageBrush fb) fb.AlignmentY = AlignmentY.Center; inner.Background = art; }
             card.PointerEntered += (_, _) => { Sel = idx; LastSel = idx; reveal?.Select(Games[idx]); };
             card.PointerPressed += (_, e) => { Sel = idx; LastSel = idx; reveal?.Select(Games[idx], true); Open(); e.Handled = true; };
             cards.Add(card); row.Children.Add(card);
@@ -296,8 +299,8 @@ public class GameRowLook : LookBase, ITopAware
             cards[i].Opacity = on ? 1 : 0.82;
             cards[i].RenderTransform = on ? new ScaleTransform(1.1, 1.1) : null;
             cards[i].ZIndex = on ? 10 : 0;
-            cards[i].BorderBrush = Ui.B(on ? accent : "#55A1BBDF");
-            cards[i].BoxShadow = on ? BoxShadows.Parse("0 0 20 2 " + accent + "AA") : default;
+            cards[i].BorderBrush = Ui.B(on ? accent : "#55A1BBDF");   // only tiles with no picture have a frame; a poster is picked with the glow
+            cards[i].BoxShadow = on ? BoxShadows.Parse("0 0 26 5 " + accent + "CC") : default;
         }
         if (Sel < cards.Count) cards[Sel].BringIntoView();
     }

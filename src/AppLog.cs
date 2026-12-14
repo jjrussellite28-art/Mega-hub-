@@ -36,6 +36,7 @@ public static class AppLog
         sb.AppendLine("---");
         var txt = Tail(lines);
         txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(?i)(apikey|api_key|access_token|token|password|pw|key)=[^&\s""]+", "$1=***");
+        txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(ghp_|github_pat_)[A-Za-z0-9_]+", "$1***");
         txt = System.Text.RegularExpressions.Regex.Replace(txt, @"(?i)(Bearer|Basic)\s+[A-Za-z0-9._\-+/=]+", "$1 ***");
         // also hide this PC's user name and profile folder, so a shared report holds nothing personal
         try
